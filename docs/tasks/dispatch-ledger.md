@@ -40,3 +40,11 @@
 依次cherry-pick c46e984、0e08838、7d4c8f8、bee8db1、8171fff到main，集成HEAD=8c02b3d99f4c1ba966048f536334ef23a29c0a3a。原工作树保留未删除。重复事件勿重集成。
 
 V1a已派原U1会话，模型gpt-6-luna/low，仅在root C:/Projects/Jiii运行集成Dart分析和测试，允许写artifacts/V1a及V1a交接卡；不改源码、不提交。N1仍独立返工，所以暂不跑APK。
+
+### V1a 收取
+
+事件V1a-v1，已确认idle停写，交接卡及日志已读。scoped Analyze/Test退出0、6测试通过；全lib analyze退出1（5个既有experimental TableMigration warning和2个Radio弃用info），不是全量通过。验证期间主控仅增加派单文档提交61b3846，产品源码未变，记录起止HEAD。
+
+### N1-R1 复核继续返工
+
+事件N1-R1-v1，源HEAD6124531，已核实idle干净。复核发现Service.evaluate仍引用已删除activePackage，纯Kotlin测试没有覆盖Android服务编译；派原会话N1-R2最小修复，尚未集成。此缺陷不因11测试通过而放行。
