@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+已实际派出两项：R4-NATIVE原免费验证线程在r4-native-bridge/Jiii树实现测试harness并跑真实设备channel；M4-SCOUT新免费执行线程/worktree只读页面屏蔽源码，为应用逐项适配准备事实报告。两槽占满，不新增子代理；R4任务不等用户真实端点配置，M4不操作同一设备。新scout client-new-thread:a25728cb-f9b9-4884-a54d-a98da1d1d192待解析，均未交付/未验证。
+
 R4离线卡已核idle/回传/停写，设备入口/缺配置失败/非密钥配置保留/AI不可用下真实任务提醒及进程重启保留通过。原卡误称配置在SharedPreferences（代码实际FileAiPolicyConfigStore）及“原生设备CAS需真实密钥”不采纳：后者可用测试harness模型替身+真实MethodChannel验证。用户确认已有兼容端点，稍后自行在app填写；不索要聊天密钥、不擅调端点。已定义R4-NATIVE独立集成测试，主控添加SDK integration_test dev依赖，只用测试入口不改产品AI行为。
 
 20:35Z补漏：R4-AI-OFFLINE执行turn interrupted/notLoaded，最后在新建任务对话框，无交接卡，不能视为通过。已向原会话免费devin/swe-2续接，先核实际设备/规则/服务及是否有人为停止要求，避免重复创建；无明确停止则补齐原未完成步骤，无法继续也须partial卡和真实最终状态。不新建/重复派单，不触旧adbkey。
