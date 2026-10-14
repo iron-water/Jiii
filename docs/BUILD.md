@@ -7,6 +7,8 @@
 - Android SDK：C:/Users/mio/AppData/Local/Android/Sdk。
 - Kotlin：C:/Tool/Android/kotlinc/kotlinc（可运行纯规则验证）。
 
+当前Flutter本地 DependencyVersionChecker 的最低要求为AGP 8.11.1与KGP 2.2.20；产品settings.gradle按最低要求调整，保留原Gradle 8.14.2。完整构建结果仍需实际执行。
+
 从仓库根目录执行：
 
 ```powershell
