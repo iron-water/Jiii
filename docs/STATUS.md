@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+V5-PRE真实轻量编译通过但JUnit9项7过2失败：allMetadata泄露可变map写穿，第二失败为同一污染副作用，候选不集成。已返工原M4A免费会话/树，强不可变map与urlMarkers元素替换路径反例（add不支持不等于set不支持），不删除测试不再Gradle盲等。manager/service行为差异审查保持原语义，原55和APP运行仍未验证。
+
 M4A已收partial，worker2571 clean/idle、实现f5ef8c7与卡3c851be一致，主控审查manager/service仅注册元数据迁移，未集成。两次Gradle未跑测试，已停止归属会话不动全局锁；免费V5-PRE已实际派轻量K2/JUnit9项及差异独立审查，检查只读map/list泄露与原行为保持，不再盲等Gradle。原55及真实APP运行未验证。
 
 R4-SAFE-RUNNER收取：worker idle/clean/最终2ea7d8e与卡一致，主控审查先serial5586→AVD名JiiiIntegrationOnly→无原包/产品debug包再调用flutter；仅替身拒绝测试通过，未触设备。已集成测试/lock/历史卡及安全runner，旧卡“未删数据”由R4-DATA/SAFE更正覆盖，不能按旧completed宣称保护通过。主控另限TestTarget为唯一已审查fixture。真实隔离AVD不存在，当前不跑；JiiiM1恢复后数据不触碰。M4A仍待交付/限时诊断。
