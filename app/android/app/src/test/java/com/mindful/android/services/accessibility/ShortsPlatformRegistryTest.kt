@@ -142,13 +142,286 @@ class ShortsPlatformRegistryTest {
     }
 
     @Test
-    fun containsSemanticsArePreservedEvenOnCraftedUrls() {
-        // Documents the pre-existing substring risk instead of pretending the
-        // matching is a proper host check.
-        assertTrue(
+    fun craftedUrlWithTargetInQueryNoLongerMatches() {
+        // Red evidence for the old contains() semantics: this exact URL was
+        // asserted `true` by the removed test
+        // `containsSemanticsArePreservedEvenOnCraftedUrls`. It must now be
+        // `false` — the target URL inside a foreign host's query is not a
+        // real shorts page.
+        assertFalse(
             ShortsPlatformRegistry.matchesExistingUrl(
                 PlatformFeatures.YOUTUBE_SHORTS,
                 "https://evil.example/?u=youtube.com/shorts/x"
+            )
+        )
+    }
+
+    @Test
+    fun foreignHostsAndUserinfoAreRejected() {
+        // Host suffix/prefix lookalikes must not match.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://evil-youtube.com/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com.evil.example/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://notyoutube.com/shorts/x"
+            )
+        )
+        // Arbitrary subdomains are not allowed (only the explicit list).
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://evil.youtube.com.evil.example/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.INSTAGRAM_REELS,
+                "https://api.instagram.com/reels/x"
+            )
+        )
+        // userinfo smuggling: the real host is evil.example.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com@evil.example/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://user:pass@youtube.com.evil.example/shorts/x"
+            )
+        )
+    }
+
+    @Test
+    fun embeddedTargetInQueryOrFragmentIsRejected() {
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://evil.example/?next=youtube.com/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://evil.example/#youtube.com/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://google.com/redirect?u=https://youtube.com/shorts/x"
+            )
+        )
+        // Even on a real host, a marker-looking query string is not a path.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/watch?v=/shorts/x"
+            )
+        )
+    }
+
+    @Test
+    fun nonHttpSchemesAndMalformedUrlsAreRejected() {
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "javascript://youtube.com/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "data:text/html,youtube.com/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "intent://youtube.com/shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "ftp://youtube.com/shorts/x"
+            )
+        )
+        // No host at all.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https:///shorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                ""
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "   "
+            )
+        )
+    }
+
+    @Test
+    fun similarPathPrefixesAndEncodedSegmentsAreRejected() {
+        // Path prefix must align to a segment boundary.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/shortsfoo/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/shortz/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.INSTAGRAM_REELS,
+                "https://www.instagram.com/reelsxyz/"
+            )
+        )
+        // Encoded slashes / dot segments are never decoded into a match.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://evil.example/youtube.com%2Fshorts%2Fx"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/watch%2f..%2fshorts/x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/%73horts/x"
+            )
+        )
+    }
+
+    @Test
+    fun realTargetUrlsStillMatch() {
+        // https / http / no scheme; www / m / bare host variants.
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/shorts/abc123"
+            )
+        )
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "http://youtube.com/shorts/abc123"
+            )
+        )
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "m.youtube.com/shorts/abc123"
+            )
+        )
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "www.youtube.com/shorts/abc123"
+            )
+        )
+        // Segment root without trailing slash is still a shorts page.
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/shorts"
+            )
+        )
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.SNAPCHAT_SPOTLIGHT,
+                "https://web.snapchat.com/spotlight/x"
+            )
+        )
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.FACEBOOK_REELS,
+                "m.facebook.com/reel/123"
+            )
+        )
+        // Host matching is case-insensitive.
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://WWW.YouTube.COM/shorts/abc123"
+            )
+        )
+        // A legit shorts URL keeps matching even with a real query/fragment.
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/shorts/abc123?feature=share#frag"
+            )
+        )
+    }
+
+    @Test
+    fun ordinaryNonTargetPagesStayNegative() {
+        // Normal watch / search / home pages must not be treated as shorts.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/watch?v=abc123"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/results?search_query=shorts"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com/"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://www.youtube.com"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.INSTAGRAM_EXPLORE,
+                "https://www.instagram.com/"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.FACEBOOK_REELS,
+                "https://www.facebook.com/watch/"
             )
         )
     }

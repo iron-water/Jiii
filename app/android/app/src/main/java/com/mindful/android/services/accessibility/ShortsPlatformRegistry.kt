@@ -6,6 +6,8 @@ import com.mindful.android.AppConstants.REDDIT_PACKAGE
 import com.mindful.android.AppConstants.SNAPCHAT_PACKAGE
 import com.mindful.android.AppConstants.YOUTUBE_PACKAGE
 import com.mindful.android.enums.PlatformFeatures
+import java.net.URI
+import java.net.URISyntaxException
 import java.util.Collections
 
 /**
@@ -16,11 +18,12 @@ import java.util.Collections
  * added feature cannot silently ship without an official package name, a session
  * gap duration or its existing URL markers.
  *
- * Known limitation carried over from the previous implementation:
- * [PlatformMetadata.urlMarkers] are matched with plain `contains` (not a proper
- * host check), so crafted URLs containing these substrings can also match.
- * That pre-existing behaviour is preserved on purpose and must not be treated as
- * correct domain matching.
+ * URL matching is now a real host + path check (see [matchesExistingUrl]):
+ * `urlMarkers` still describe the per-feature `<host>/<path>/` prefixes, but
+ * a URL only matches when its parsed host belongs to the feature's allow-list
+ * and its path starts with a marker path at a segment boundary. Crafted URLs
+ * that merely contain a marker inside the query, fragment or a foreign host
+ * no longer match.
  */
 internal object ShortsPlatformRegistry {
 
@@ -102,6 +105,39 @@ internal object ShortsPlatformRegistry {
     )
 
     /**
+     * Parsed form of [PlatformMetadata.urlMarkers]:
+     * [allowedHosts] is the explicit set of hosts this feature answers for —
+     * the marker hosts themselves plus the official bare domain and its `www`
+     * / `m` variants (Snapchat's `web` host already appears in its markers).
+     * No other subdomains or suffixes are allowed.
+     * [pathPrefixes] keeps each marker's `/path/` prefix verbatim.
+     */
+    private class UrlRule(
+        val allowedHosts: Set<String>,
+        val pathPrefixes: List<String>,
+    )
+
+    private val urlRules: Map<PlatformFeatures, UrlRule> =
+        metadata.mapValues { (_, meta) ->
+            val hosts = linkedSetOf<String>()
+            for (marker in meta.urlMarkers) {
+                hosts.add(marker.substringBefore('/'))
+            }
+            if (hosts.isNotEmpty()) {
+                val base = hosts.minByOrNull { it.length }!!
+                hosts.add(base)
+                hosts.add("www.$base")
+                hosts.add("m.$base")
+            }
+            UrlRule(
+                allowedHosts = Collections.unmodifiableSet(hosts),
+                pathPrefixes = Collections.unmodifiableList(
+                    meta.urlMarkers.map { "/" + it.substringAfter('/') }
+                ),
+            )
+        }
+
+    /**
      * `mapOf` still returns a LinkedHashMap at runtime on the JVM; wrap it so a
      * leaked `allMetadata` view cannot be cast to `MutableMap` and written
      * through into registry state.
@@ -142,14 +178,41 @@ internal object ShortsPlatformRegistry {
     internal fun maxSessionGapForPackage(packageName: String): Long? =
         metadata.values.firstOrNull { it.packageName == packageName }?.maxSessionGapMs
 
-    /**
-     * Keeps the previous `contains`-based URL matching semantics for [feature].
-     */
     internal fun matchesExistingUrl(feature: PlatformFeatures, url: String): Boolean {
-        val markers = metadata[feature]?.urlMarkers ?: return false
-        for (marker in markers) {
-            if (url.contains(marker)) return true
+        val rule = urlRules[feature] ?: return false
+        if (rule.allowedHosts.isEmpty()) return false
+        val trimmed = url.trim()
+        if (trimmed.isEmpty()) return false
+
+        val candidate =
+            if (SCHEME_PATTERN.matcher(trimmed).find()) trimmed
+            else "https://$trimmed"
+
+        val uri = try {
+            URI(candidate)
+        } catch (e: URISyntaxException) {
+            return false
+        }
+
+        val scheme = uri.scheme?.lowercase() ?: return false
+        if (scheme != "http" && scheme != "https") return false
+        // Never trust URLs that smuggle credentials or fail to carry a host.
+        if (uri.userInfo != null) return false
+        val host = uri.host?.lowercase() ?: return false
+        if (host.isEmpty() || host !in rule.allowedHosts) return false
+
+        // rawPath is never decoded: encoded slashes / segments therefore
+        // cannot fake a marker prefix, and the query / fragment are ignored.
+        val path = uri.rawPath ?: return false
+        for (prefix in rule.pathPrefixes) {
+            if (path.startsWith(prefix)) return true
+            // Allow the segment root without its trailing slash
+            // ("/shorts" for prefix "/shorts/").
+            if (path == prefix.dropLast(1)) return true
         }
         return false
     }
+
+    private val SCHEME_PATTERN =
+        java.util.regex.Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:")
 }
