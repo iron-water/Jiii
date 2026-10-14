@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+N2-R1已审核集成：确认idle/clean、HEAD2f6b433与卡一致，主控读回4套Gradle XML共27测试、0失败/错误/跳过，并审核真实JSON+fake prefs测试及参数修复。集成N2及R1四提交至d189952；U2已有集成。核心持久化是内存fake证据，物理磁盘/崩溃/OS进程重启仍未验证。V2-INTEGRATION已向原U2会话显式请求devin/swe-2免费模型，工具接受派单；实际运行模型与验证结果待回传，不先宣称调用通过。整合源码冻结，主控只更新文档。
+
 N2已收到partial交付，确认idle/干净与fcae205b卡一致，暂未集成。19原生测试通过仅覆盖规则/状态/参数，核心Store未验证。主控查到现有缓存org.json:json:20180813，新增仅测试JSON依赖b7d377d并送入原N2树；派N2-R1 gpt-6-luna/low补真实JSON+fake prefs的迁移/幂等/版本/共享锁/失败commit测试及显式null分钟参数反例。无APK或设备通过结论。
 
 U2-M2a已审核集成：原会话idle/停写、独立树干净、implementation c9810d9与卡0efb44e一致。主控审查字段兼容、UUID、反馈动作及异步读写保护，独立核对U2 APK hash与卡一致；cherry-pick实现及卡。15项fake测试及独立APK通过是模块证据，未证明N2原生、持久化、服务或整包运行。N2仍在执行，待交付后核协议并做集成验证；U2不重复派工。

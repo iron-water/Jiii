@@ -87,6 +87,8 @@ R1-SMOKE已派原N1会话，gpt-6-luna/low，使用本项目独立JiiiM1 AVD，�
 
 ### P1 权限入口
 
+N2-R1事件已处理：审核27项XML及Store反例、idle/卡/HEAD齐全，集成a744963/fcae205b/42c9c31/2f6b433，未重复cherry-pick已在主控的JSON配置。V2复用U2会话显式devin/swe-2，派单工具接受，等待真实运行证据，不仅依据目录判成功。允许root验证输出和交接卡，无产品源码写权限。
+
 N2首次交付a744963+fcae205b已核idle/卡一致，未集成：关键持久化测试缺失。N2-R1复用原树原会话，以gpt-6-luna/low执行定向Store验证；主控单写Gradle增加缓存已有JSON测试依赖后cherry-pick进worker。禁止用移除失败Store测试代替验证。U2保持已停写，不重复派工。
 
 事件U2-M2a-feedback-ui已处理：确认idle/干净、HEAD0efb44e及卡一致，主控代码审查与APK hash读回后集成c9810d9+0efb44e。尚未N2集成，不把worker包当完整M2交付。重复回传不重集成。
