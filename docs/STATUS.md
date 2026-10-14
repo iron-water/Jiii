@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+22:38Z心跳收取R4-DATA：原免费会话idle、卡/停写在，未主动消息项通过wait已发现并收取追补。只读证据确认firstInstallTime重置且shared_prefs不存在，监督数据确实被harness自动卸载清除；R1“未删旧数据”错误，不验收。已派R4-RESTORE免费原会话只恢复已验证R4离线完整监督XML（8规则/20事件/6反馈等），先备份当前状态、检测新数据、防覆盖，原子写入后实际核对enabled=false/无服务。非监督Drift/其他配置无备份不宣称恢复。M4A仍active独立推进，不碰设备；禁止再次在保留产品包执行卸载型测试。
+
 R4-NATIVE-R1数据保护事件：回传3/3通过但承认flutter test自动卸载后重装空目录，与“未删旧数据”矛盾，暂拒绝completed验收/集成。主控已立即停止该会话设备写入/重跑/安装/卸载，仅派免费R4-DATA只读审计当前数据、实际卸载目标/时点及现存备份，不自行恢复。已有R4离线prefs-after-restart.xml可作为恢复候选，具体损失/范围待核实；不能用测试绿灯抵消保护失败。后续测试必须独立app ID或隔离AVD，不再在保留数据产品包上执行可能自动卸载的harness。
 
 R4-NATIVE初交付已核idle/clean、881b938+8ef084e及测试源码/日志，但未集成：实测2项可证明controller生成+直接API真实通道，未调用controller.confirmDraft；仅有integration日志，声称prefs落盘与恢复缺原始文件；app.main重复初始化warning及工具尝试卸载上游原包失败也需准确记录。已返工原免费会话R1补真实controller确认和只读设备证据、单次初始化，不改产品/删旧数据，不把fake推理当真实AI。并行M4A继续。
