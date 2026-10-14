@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+N4-R1收取：原树idle/clean与最终6ee591d一致，主控审查f1c99b2仅递归结构断言修复、保留全部字段/数组顺序，轻量Android-first编译+55测试通过；已集成。立即派原免费V4线程续跑Gradle55及APK，不重复未变化的Flutter44/分析。原失败证据保留，整包/设备仍未验证。
+
 V4-INTEGRATION阻断：免费验证分析7项/Flutter44通过；Gradle原生测试编译在SupervisionDraftTest JSONObject.similar失败，Android编译stub无该API，55原生未执行、APK未运行，非资源。已返工原N4会话/树/模型，仅改结构断言兼容，不删测试、不按toString字段顺序比较；免费线程待修复提交后复验，不重复已绿Flutter步骤。
 
 N4已审核收取：新树clean/idle，implementation1f7c1ad与最终cc67f7c卡一致；主控读回55项轻量JUnit日志与CAS/同事务/失败pending重试代码，集成为候选，未宣称Android运行通过。已实际派原免费验证线程V4-INTEGRATION独立复核及Gradle55/Flutter44/新M3a APK串行验证，源码冻结。真实AI、设备导航/原生桥接、物理磁盘/崩溃仍未验证；旧adbkey不触碰。
