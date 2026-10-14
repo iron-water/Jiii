@@ -4,7 +4,7 @@
 - 起点：`5f4d5c91c226e2968388ec03371af3c5bfbdc263`
 - 实现提交：`03f0bb58437e3d9c5a38aa6c295bb6f35b27369d`
 - 原始 N1 交接卡提交：`1e65c5bf2be81c73057a71e0ef982b8448aa74e5`。
-- 当前有效交付以文末 N1-R1 补充为准；R1 最终 HEAD 由主控消息回传。
+- 当前有效交付以文末 N1-R2 补充为准；最终 HEAD 由主控消息回传。
 
 ## 改动
 
@@ -64,5 +64,21 @@ stoppedWriting=true
 - 未验证系统通知设置页实际导航结果、被禁用频道下的真实通知/历史表现，以及 `startForeground` 真实异常路径。
 - 未验证 UsageEvents 在目标 Android/OEM 上对锁屏、熄屏和 Activity 生命周期的事件顺序；纯 reducer 测试不等价于设备行为。
 - 主控仍需在实际 Manifest/Gradle/MethodChannel 接线后构建并运行模拟器和目标机型验证。
+
+stoppedWriting=true
+
+## N1-R2 最小编译修正
+
+- 返工起点：`6124531fdf84f33ae0e9dbfbcf6be9b824c7a925`。
+- R2 实现提交：`2d93eb454cc11b63042de6e36fa632cf851ab726`。
+- 主控复核指出的编译缺陷：R1 删除 `activePackage` 后，`SupervisionService.evaluate` 仍读取该字段。
+- 修正：`evaluate` 改为读取 `reducer.current().packageName`；在 `SupervisionRules` 增加 reducer 当前状态访问器。已检索 supervision 包，`activePackage`/`activeAt` 无残留。
+
+### R2 实际验证
+
+- 整个 supervision Kotlin 源码编译：通过，使用 Kotlin 编译器、Android SDK 36.1 `android.jar`，并对生成的 `R`、Flutter MethodChannel、AndroidX 通知/权限类使用临时接口桩。该结果证明源码编译，不证明 Gradle 集成或 Android 设备运行。
+- 纯 Kotlin/JUnit：11 tests，0 failures。
+- `git diff --check`：通过；残留字段搜索无匹配（`rg` exit 1，为预期无匹配）。
+- Android Gradle/APK/模拟器运行留给主控 V1b 验证。
 
 stoppedWriting=true
