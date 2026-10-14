@@ -3,7 +3,8 @@
 - worktree：`C:\Users\mio\.codex\worktrees\c0b7\Jiii`
 - 起点：`5f4d5c91c226e2968388ec03371af3c5bfbdc263`
 - 实现提交：`03f0bb58437e3d9c5a38aa6c295bb6f35b27369d`
-- 当前交接卡提交：待本卡提交后回填至主控消息；该提交后本执行会话停止写入。
+- 原始 N1 交接卡提交：`1e65c5bf2be81c73057a71e0ef982b8448aa74e5`。
+- 当前有效交付以文末 N1-R1 补充为准；R1 最终 HEAD 由主控消息回传。
 
 ## 改动
 
@@ -34,5 +35,34 @@
 - 在 Manifest 声明适用的使用情况访问、通知、前台服务及开机恢复权限；注册 `SupervisionService`、`SupervisionBootReceiver` 和开机/应用更新广播。根据项目 target SDK 核实 Android 14+ 前台服务类型与声明要求。
 - 配置 Android 单元测试依赖（若当前 Gradle 配置没有 JUnit），运行真实 Gradle 测试与 debug APK 构建；随后完成模拟器/目标机型服务、通知、锁屏、重启和权限撤销验证。
 - Dart API 应传递规则字段；`cooldownMinutes` 可省略并默认为 10。启用前 UI 检查 `usageAccess` 与 `notificationsAllowed`；权限请求返回后重新读取快照。
+
+stoppedWriting=true
+
+## N1-R1 返工补充
+
+- 返工起点：`1e65c5bf2be81c73057a71e0ef982b8448aa74e5`；原worktree保持不变。
+- R1 实现提交：`9a9b44910afecbbb945faaafb9a8be7501f68140`、`f7739ddc0051ee2bac0e6c45f9b94d357c34b47c`。
+- 主控复核提出的五项问题均已处理；当前R1代码和验证结果覆盖此前正文的实现状态。
+
+### R1 改动
+
+- 通知：启用前检查提醒频道；`IMPORTANCE_NONE` 或频道缺失不会调用成功记录路径。只有频道可用且 `notify()` 正常返回时才记录事件/持久去重。频道关闭时快照给出 `reminder_channel_disabled`。
+- 通知设置：Android 13+首次/可再次请求时弹系统权限请求；系统不再允许请求时打开本应用通知设置。Android 13 以下全局通知关闭时打开本应用设置；单独提醒频道关闭时打开该频道设置。设置页返回后由上层重查快照。
+- 前台观察：提取纯 Kotlin `ForegroundReducer`；只接受服务进程开始后的时间戳。暂停、停止、锁屏、熄屏、空包名/无效包名恢复事件以及 `queryEvents == null` 都清为未知；avoidApp规则和观察包名都必须符合 Android 包名语法。屏幕/锁屏状态仍由系统服务额外复核。
+- 指纹：规则字段使用长度前缀编码，消除字段内容含分隔符时的拼接碰撞。
+- 启动失败：服务捕获 `onCreate`/`startForeground` 异常；先保持 `running=false`，失败时设置错误、清空观察、持久关闭 enabled 并停止服务。只有前台通知和广播接收器启动完成后才报告运行中。
+
+### R1 实际验证
+
+- 纯 Kotlin/JUnit：通过，11 tests，0 failures。覆盖原有规则边界及分隔符指纹碰撞、进程开始时间过滤、暂停/停止/锁屏/熄屏/null/无效包名清未知、关闭提醒频道不计成功发送、旧系统/永久拒绝/频道关闭的设置页决策。
+- `git diff --check`：通过。
+- 使用 Android SDK 36.1 `android.jar` 的 `javap` 确认本次引用的 UsageEvents 状态常量与通知设置 Intent 常量存在；已连接模拟器 API 36，但本次没有安装或运行本模块。
+- 本机 Flutter 3.47.7 可运行；工作树 Android 目录缺少 `gradlew.bat` 和 `gradle-wrapper.jar`，且无 `local.properties`。因此未执行 Android Gradle 编译、APK 构建或模拟器行为测试；没有使用接口桩宣称 Android 运行通过。
+
+### R1 未验证边界
+
+- 未验证系统通知设置页实际导航结果、被禁用频道下的真实通知/历史表现，以及 `startForeground` 真实异常路径。
+- 未验证 UsageEvents 在目标 Android/OEM 上对锁屏、熄屏和 Activity 生命周期的事件顺序；纯 reducer 测试不等价于设备行为。
+- 主控仍需在实际 Manifest/Gradle/MethodChannel 接线后构建并运行模拟器和目标机型验证。
 
 stoppedWriting=true
