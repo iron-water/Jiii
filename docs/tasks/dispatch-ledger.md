@@ -87,6 +87,8 @@ R1-SMOKE已派原N1会话，gpt-6-luna/low，使用本项目独立JiiiM1 AVD，�
 
 ### P1 权限入口
 
+P2-permission-refresh已收取：U1 idle/stoppedWriting，输入结束ee6b0f7，新增测试与交接一致，无产品源码差异；主控独立核对APK hash，接受测试。P2-RUNTIME复用原N1、gpt-6-luna/low，只运行验证和证据，不重复构建或集成。同一设备只有该会话操作。风险项provider重叠读取尚未复现，待独立定向核查，不扩大当前修复。
+
 收取事件P1-permission-entry：U1已idle停写。报告0992a82为执行起点与结束HEAD；执行期间主控仅前进文档提交34f3252，执行者未提交。实际差异仅dart format与早退花括号，主控核对卡及包hash一致后接受；构建产物包含该格式化工作区差异。派原N1会话执行P1-RUNTIME，显式gpt-6-luna/low，只写独立运行证据，不改产品；不会重复构建或重复集成。
 
 2026-10-14 heartbeat对账：main起点fee9485，clean；原U1 idle，未重复处理V1d。主控0992a82增加监督独立入口及前台路由守卫。已向原U1会话派P1验证，显式gpt-6-luna/low，任务书P1-permission-entry.md，允许主控树限定测试/格式化/构建证据，不允许其他产品源码或提交。此为已有树验证，不新增开发执行worktree。原N1待构建依赖满足后做运行验证，当前不抢同一模拟器。P1尚无构建或运行结论。
