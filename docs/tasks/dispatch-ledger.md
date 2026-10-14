@@ -64,3 +64,9 @@ V1b派原U1会话，gpt-6-luna/low，在root跑整合后scoped分析/测试及�
 D1只读旧PID31924，诊断时旧构建已主动结束，无线程栈，未证实旧卡顿原因；不将其当成新构建诊断。V1b真实崩溃则已有日志确认。
 
 主控接受Flutter生成的两项Gradle迁移标记，因实际OOM降低本项目Gradle堆和并行度，增加进程内代理传递。准备V1c验证，不改变产品语义。
+
+### V1c 收取与 V1d
+
+事件V1c-v1已确认idle停写，真实Build退出1，670.7秒，daemon34468 native malloc失败。Android资源与Dex阶段已进入，但无APK，条件性Gradle单元测试未运行。交接卡及hs_err保留；不是代码编译通过的证据。
+
+主控按hs_err明确建议将堆基址提高到8GB并加Xms256m（ca8bc07），V1d派同一验证会话gpt-6-luna/low，仅运行一次APK构建；成功后跑Gradle单元测试。失败记录首个真实错误，禁止无因盲试。原生运行和整体产品仍未验收。
