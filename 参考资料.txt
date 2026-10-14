@@ -1,0 +1,3 @@
+mindful:https://github.com/akaMrNagar/Mindful/releases/tag/v1.3.5%2B145
+activitywatch:https://github.com/ActivityWatch/activitywatch
+stayfree:https://stayfreeapps.com
