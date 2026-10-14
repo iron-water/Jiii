@@ -114,6 +114,8 @@ internal class ForegroundReducer(private val startedAtMs: Long) {
         return State(packageName, observedAtMs)
     }
 
+    fun current(): State = State(packageName, observedAtMs)
+
     fun clear() { packageName = null; observedAtMs = null }
 }
 

@@ -136,7 +136,7 @@ class SupervisionService : Service() {
     }
 
     private fun evaluate(now: Long) {
-        val packageName = activePackage
+        val packageName = reducer.current().packageName
         val rules = store.rules()
         for (rule in rules) {
             if (!SupervisionRules.isActive(rule, now)) continue
