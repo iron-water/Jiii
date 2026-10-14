@@ -161,9 +161,15 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     /// Skip button
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                    Wrap(
+                      alignment: WrapAlignment.end,
                       children: [
+                        TextButton.icon(
+                          onPressed: () => Navigator.of(context)
+                              .pushNamed(AppRoutes.aiPolicyPath),
+                          icon: const Icon(Icons.auto_awesome_outlined),
+                          label: const Text('AI 策略草案'),
+                        ),
                         TextButton.icon(
                           onPressed: () async {
                             await Navigator.of(context)
