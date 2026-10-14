@@ -84,3 +84,7 @@ R1-SMOKE已派原N1会话，gpt-6-luna/low，使用本项目独立JiiiM1 AVD，�
 事件R1-SMOKE-v1，已核实执行结束与stoppedWriting卡，主控独立查看主页、监督空状态与history截图。真实UI创建R1SmokeTaski，API36自然到点出现系统通知并进入历史，停用后服务消失。没有产品源码改动，无重复集成动作。运行卡保留英文原始交接，中文结论见STATUS与M1-DELIVERY。
 
 测试使用ADB授权；原生用户授权UI、supervision页settings跳转未通过验收（缺权限后被上游onboarding截走），avoidApp/重启/OEM未运行。AVD JiiiM1/emulator-5584保留运行，服务停止，GET_USAGE_STATS最终ignore、通知最终状态未独立证实。不是整项产品验收。
+
+### P1 权限入口
+
+2026-10-14 heartbeat对账：main起点fee9485，clean；原U1 idle，未重复处理V1d。主控0992a82增加监督独立入口及前台路由守卫。已向原U1会话派P1验证，显式gpt-6-luna/low，任务书P1-permission-entry.md，允许主控树限定测试/格式化/构建证据，不允许其他产品源码或提交。此为已有树验证，不新增开发执行worktree。原N1待构建依赖满足后做运行验证，当前不抢同一模拟器。P1尚无构建或运行结论。
