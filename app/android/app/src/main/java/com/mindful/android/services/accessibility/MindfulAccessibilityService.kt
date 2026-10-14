@@ -24,12 +24,8 @@ import android.view.accessibility.AccessibilityEvent.TYPE_WINDOWS_CHANGED
 import android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
-import com.mindful.android.AppConstants.FACEBOOK_PACKAGE
-import com.mindful.android.AppConstants.INSTAGRAM_PACKAGE
 import com.mindful.android.AppConstants.REDDIT_PACKAGE
 import com.mindful.android.AppConstants.SETTINGS_PACKAGE
-import com.mindful.android.AppConstants.SNAPCHAT_PACKAGE
-import com.mindful.android.AppConstants.YOUTUBE_PACKAGE
 import com.mindful.android.R
 import com.mindful.android.enums.PlatformFeatures
 import com.mindful.android.helpers.device.PermissionsHelper
@@ -255,28 +251,12 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
 
             wellbeing.blockedFeatures.forEach { feature ->
                 when (feature) {
-                    /// Instagram
-                    PlatformFeatures.INSTAGRAM_REELS,
-                    PlatformFeatures.INSTAGRAM_EXPLORE,
-                        -> shortsPlatformPackages.add(INSTAGRAM_PACKAGE)
-
-                    // Snapchat
-                    PlatformFeatures.SNAPCHAT_SPOTLIGHT,
-                    PlatformFeatures.SNAPCHAT_DISCOVER,
-                        -> shortsPlatformPackages.add(SNAPCHAT_PACKAGE)
-
-                    // Facebook
-                    PlatformFeatures.FACEBOOK_REELS ->
-                        shortsPlatformPackages.add(FACEBOOK_PACKAGE)
-
-                    // Reddit
-                    PlatformFeatures.REDDIT_SHORTS ->
-                        shortsPlatformPackages.add(REDDIT_PACKAGE)
-
                     // Youtube
                     PlatformFeatures.YOUTUBE_SHORTS -> {
                         // Add official package
-                        shortsPlatformPackages.add(YOUTUBE_PACKAGE)
+                        ShortsPlatformRegistry.packageFor(feature)?.let {
+                            shortsPlatformPackages.add(it)
+                        }
 
                         // Now add other unofficial clients
                         val ytIntent =
@@ -286,6 +266,12 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                             .forEach {
                                 shortsPlatformPackages.add(it.activityInfo.packageName)
                             }
+                    }
+
+                    // Every other shorts platform resolves its official
+                    // package from the registry
+                    else -> ShortsPlatformRegistry.packageFor(feature)?.let {
+                        shortsPlatformPackages.add(it)
                     }
                 }
             }

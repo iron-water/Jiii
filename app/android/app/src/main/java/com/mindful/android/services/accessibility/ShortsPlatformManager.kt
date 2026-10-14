@@ -12,7 +12,6 @@ import com.mindful.android.AppConstants.YOUTUBE_PACKAGE
 import com.mindful.android.enums.PlatformFeatures
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.models.Wellbeing
-import org.jetbrains.annotations.Contract
 
 
 class ShortsPlatformManager(
@@ -59,7 +58,7 @@ class ShortsPlatformManager(
         }
 
         if (isFeatureOpen) {
-            maxAllowedDuration[resolvedPackage]?.let {
+            ShortsPlatformRegistry.maxSessionGapForPackage(resolvedPackage)?.let {
                 updateShortsScreenTime(wellbeing.allowedShortsTimeMs, it)
             }
         }
@@ -75,22 +74,34 @@ class ShortsPlatformManager(
     fun checkAndBlockShortsOnBrowser(wellbeing: Wellbeing, url: String): Boolean {
         when {
             PlatformFeatures.INSTAGRAM_REELS in wellbeing.blockedFeatures
-                    && doesUrlContainsAnyElement(mInstaReelUrls, url) -> true
+                    && ShortsPlatformRegistry.matchesExistingUrl(
+                        PlatformFeatures.INSTAGRAM_REELS, url
+                    ) -> true
 
             PlatformFeatures.INSTAGRAM_EXPLORE in wellbeing.blockedFeatures
-                    && doesUrlContainsAnyElement(mInstaExploreUrls, url) -> true
+                    && ShortsPlatformRegistry.matchesExistingUrl(
+                        PlatformFeatures.INSTAGRAM_EXPLORE, url
+                    ) -> true
 
             PlatformFeatures.YOUTUBE_SHORTS in wellbeing.blockedFeatures
-                    && doesUrlContainsAnyElement(mYtShortUrls, url) -> true
+                    && ShortsPlatformRegistry.matchesExistingUrl(
+                        PlatformFeatures.YOUTUBE_SHORTS, url
+                    ) -> true
 
             PlatformFeatures.FACEBOOK_REELS in wellbeing.blockedFeatures
-                    && doesUrlContainsAnyElement(mFbReelUrls, url) -> true
+                    && ShortsPlatformRegistry.matchesExistingUrl(
+                        PlatformFeatures.FACEBOOK_REELS, url
+                    ) -> true
 
             PlatformFeatures.SNAPCHAT_SPOTLIGHT in wellbeing.blockedFeatures
-                    && doesUrlContainsAnyElement(mSnapSpotlightUrls, url) -> true
+                    && ShortsPlatformRegistry.matchesExistingUrl(
+                        PlatformFeatures.SNAPCHAT_SPOTLIGHT, url
+                    ) -> true
 
             PlatformFeatures.SNAPCHAT_DISCOVER in wellbeing.blockedFeatures
-                    && doesUrlContainsAnyElement(mSnapDiscoverUrls, url) -> true
+                    && ShortsPlatformRegistry.matchesExistingUrl(
+                        PlatformFeatures.SNAPCHAT_DISCOVER, url
+                    ) -> true
 
             else -> false
         }.let {
@@ -144,35 +155,6 @@ class ShortsPlatformManager(
 
         // The minimum interval between saving short content's screen time in shared preferences
         private const val SAVING_INTERVAL_MS = (30 * 1000L)
-
-        /**
-         * Max allowed duration for each short content platform (based on the highest short length or duration)
-         * If the interval between two short content block event is <= DURATION then it is considered that user is watching short content
-         **/
-        private val maxAllowedDuration = mapOf(
-            INSTAGRAM_PACKAGE to (90 * 1000L),
-            SNAPCHAT_PACKAGE to (60 * 1000L),
-            FACEBOOK_PACKAGE to (90 * 1000L),
-            REDDIT_PACKAGE to (60 * 1000L),
-            YOUTUBE_PACKAGE to (3 * 60 * 1000L),
-        )
-
-        // Possible URLs of different short-form content platforms
-        private val mInstaReelUrls = listOf("instagram.com/reels/", "m.instagram.com/reels/")
-        private val mInstaExploreUrls = listOf("instagram.com/explore/", "m.instagram.com/explore/")
-
-        private val mYtShortUrls = listOf("youtube.com/shorts/", "m.youtube.com/shorts/")
-        private val mFbReelUrls = listOf("facebook.com/reel/", "m.facebook.com/reel/")
-        private val mSnapSpotlightUrls = listOf(
-            "snapchat.com/spotlight/",
-            "m.snapchat.com/spotlight/",
-            "web.snapchat.com/spotlight/"
-        )
-        private val mSnapDiscoverUrls = listOf(
-            "snapchat.com/discover/",
-            "m.snapchat.com/discover/",
-            "web.snapchat.com/discover/"
-        )
 
         private val mFbNodeTexts = listOf("Add a comment", "कमेंट जोड़ें…")
 
@@ -261,21 +243,6 @@ class ShortsPlatformManager(
             blockedFeatures: Set<PlatformFeatures>,
         ): Boolean {
             return PlatformFeatures.REDDIT_SHORTS in blockedFeatures && node.viewIdResourceName == "feed_vertical_pager"
-        }
-
-        /**
-         * Checks if the URL contains any of the elements from the provided list of URLs.
-         *
-         * @param urlList The list of URL substrings to check against.
-         * @param url     The URL to check.
-         * @return True if the URL contains any element from the list, false otherwise.
-         */
-        @Contract(pure = true)
-        private fun doesUrlContainsAnyElement(urlList: List<String>, url: String): Boolean {
-            for (element in urlList) {
-                if (url.contains(element)) return true
-            }
-            return false
         }
 
         /**
