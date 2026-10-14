@@ -1,73 +1,256 @@
 package com.mindful.android.supervision
 
 import android.content.Context
+import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
 /** Single persisted source of truth. Every update is one synchronous preferences commit. */
-internal class SupervisionStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("jiii_supervision_v1", Context.MODE_PRIVATE)
+internal class SupervisionStore internal constructor(private val prefs: SharedPreferences) {
+    constructor(context: Context) : this(context.applicationContext.getSharedPreferences(
+        "jiii_supervision_v1", Context.MODE_PRIVATE
+    ))
 
-    @Synchronized fun enabled() = prefs.getBoolean("enabled", false)
-    @Synchronized fun setEnabled(value: Boolean) { check(prefs.edit().putBoolean("enabled", value).commit()) }
+    @Throws(StorageException::class)
+    fun enabled(): Boolean = synchronized(PROCESS_LOCK) { prefs.getBoolean("enabled", false) }
 
-    @Synchronized fun rules(): List<SupervisionRules.Rule> = readRules()
-
-    @Synchronized fun saveRules(rules: List<SupervisionRules.Rule>) {
-        val old = readRules().associateBy { it.id }
-        val newIds = rules.map { it.id }.toSet()
-        val state = stateObject()
-        val states = state.optJSONObject("rules") ?: JSONObject()
-        rules.forEach { rule ->
-            if (old[rule.id]?.fingerprint() != rule.fingerprint()) states.remove(rule.id)
-        }
-        states.keys().asSequence().toList().filter { it !in newIds }.forEach(states::remove)
-        state.put("rules", states)
-        val rulesJson = JSONArray().apply { rules.forEach { put(ruleJson(it)) } }
-        check(prefs.edit().putString("rules", rulesJson.toString()).putString("state", state.toString()).commit())
+    @Throws(StorageException::class)
+    fun setEnabled(value: Boolean) = synchronized(PROCESS_LOCK) {
+        commit(prefs.edit().putBoolean("enabled", value))
     }
 
-    @Synchronized fun events(): List<SupervisionRules.Event> {
+    @Throws(StorageException::class)
+    fun rules(): List<SupervisionRules.Rule> = synchronized(PROCESS_LOCK) { readRulesLocked() }
+
+    @Throws(StorageException::class)
+    fun saveRules(rules: List<SupervisionRules.Rule>) = synchronized(PROCESS_LOCK) {
+        val oldRules = readRulesRawLocked()
+        val oldById = oldRules.associateBy { it.id }
+        val oldState = stateObject()
+        val oldStates = oldState.optJSONObject("rules") ?: JSONObject()
+        val nextStates = JSONObject()
+        rules.forEach { rule ->
+            val previous = oldById[rule.id]
+            val previousState = oldStates.optJSONObject(rule.id)
+            val currentFingerprint = previous?.fingerprint()
+            if (previous != null && currentFingerprint == rule.fingerprint() &&
+                previousState?.optString("fingerprint") == currentFingerprint
+            ) {
+                nextStates.put(rule.id, withVersion(previousState))
+            } else {
+                nextStates.put(rule.id, newRuleState(rule))
+            }
+        }
+        val state = JSONObject(oldState.toString()).put("rules", nextStates)
+        val rulesJson = JSONArray().apply { rules.forEach { put(ruleJson(it)) } }
+        commit(prefs.edit().putString("rules", rulesJson.toString()).putString("state", state.toString()))
+    }
+
+    @Throws(StorageException::class)
+    fun events(): List<SupervisionRules.Event> = synchronized(PROCESS_LOCK) {
         val array = try { JSONArray(prefs.getString("events", "[]")) } catch (_: Exception) { JSONArray() }
-        return (0 until array.length()).mapNotNull { index ->
+        (0 until array.length()).mapNotNull { index ->
             runCatching { eventFromJson(array.getJSONObject(index)) }.getOrNull()
         }
     }
 
-    @Synchronized fun lastAlert(rule: SupervisionRules.Rule): Long? {
-        val obj = stateObject().optJSONObject("rules")?.optJSONObject(rule.id) ?: return null
-        if (obj.optString("fingerprint") != rule.fingerprint()) return null
-        return if (obj.has("lastAlert")) obj.optLong("lastAlert") else null
+    @Throws(StorageException::class)
+    fun lastAlert(rule: SupervisionRules.Rule): Long? = synchronized(PROCESS_LOCK) {
+        val obj = currentRuleStateLocked(rule) ?: return@synchronized null
+        if (obj.has("lastAlert")) obj.optLong("lastAlert") else null
     }
 
-    @Synchronized fun markTaskSent(rule: SupervisionRules.Rule) {
-        val state = stateObject(); val states = state.optJSONObject("rules") ?: JSONObject().also { state.put("rules", it) }
-        states.put(rule.id, JSONObject().put("fingerprint", rule.fingerprint()).put("taskSent", true))
-        check(prefs.edit().putString("state", state.toString()).commit())
+    @Throws(StorageException::class)
+    fun taskWasSent(rule: SupervisionRules.Rule): Boolean = synchronized(PROCESS_LOCK) {
+        currentRuleStateLocked(rule)?.optBoolean("taskSent") == true
     }
 
-    @Synchronized fun taskWasSent(rule: SupervisionRules.Rule): Boolean {
-        val obj = stateObject().optJSONObject("rules")?.optJSONObject(rule.id) ?: return false
-        return obj.optString("fingerprint") == rule.fingerprint() && obj.optBoolean("taskSent")
+    @Throws(StorageException::class)
+    fun shouldSuppress(rule: SupervisionRules.Rule, nowMs: Long): Boolean = synchronized(PROCESS_LOCK) {
+        val state = currentRuleStateLocked(rule) ?: return@synchronized false
+        val feedbackState = feedbackState(state)
+        if (SupervisionFeedback.isSuppressed(feedbackState, nowMs)) return@synchronized true
+        val currentUntil = feedbackState.suppressedUntilMs ?: return@synchronized false
+        val expired = SupervisionFeedback.clearExpired(feedbackState, nowMs)
+        if (expired.suppressedUntilMs == currentUntil) return@synchronized false
+        applyFeedbackState(state, expired)
+        val root = stateObject()
+        val states = root.optJSONObject("rules") ?: JSONObject()
+        states.put(rule.id, state)
+        root.put("rules", states)
+        commit(prefs.edit().putString("state", root.toString()))
+        false
     }
 
-    @Synchronized fun recordAlert(rule: SupervisionRules.Rule, event: SupervisionRules.Event) {
-        val state = stateObject(); val states = state.optJSONObject("rules") ?: JSONObject().also { state.put("rules", it) }
-        states.put(rule.id, JSONObject().put("fingerprint", rule.fingerprint()).put("lastAlert", event.atMs)
-            .put("taskSent", rule.kind == "task" || taskWasSent(rule)))
-        val all = JSONArray().apply {
-            put(eventJson(event))
-            events().take(99).forEach { put(eventJson(it)) }
+    @Throws(StorageException::class)
+    fun ruleStates(nowMs: Long): List<RuleState> = synchronized(PROCESS_LOCK) {
+        val rules = readRulesLocked()
+        rules.mapNotNull { rule ->
+            val state = currentRuleStateLocked(rule) ?: return@mapNotNull null
+            val beforeExpiry = feedbackState(state)
+            val afterExpiry = SupervisionFeedback.clearExpired(beforeExpiry, nowMs)
+            val until = afterExpiry.suppressedUntilMs
+            if (until != beforeExpiry.suppressedUntilMs) {
+                applyFeedbackState(state, afterExpiry)
+                persistRuleStateLocked(rule.id, state)
+            }
+            RuleState(rule.id, state.optString("ruleVersion"),
+                if (until != null && nowMs < until) until else null, state.optBoolean("completed"))
         }
-        check(prefs.edit().putString("state", state.toString()).putString("events", all.toString()).commit())
     }
 
-    private fun stateObject() = try { JSONObject(prefs.getString("state", "{}")) } catch (_: Exception) { JSONObject() }
-    private fun readRules(): List<SupervisionRules.Rule> = try {
+    @Throws(StorageException::class)
+    fun feedback(): List<Feedback> = synchronized(PROCESS_LOCK) {
+        val array = try { JSONArray(prefs.getString("feedback", "[]")) } catch (_: Exception) { JSONArray() }
+        (0 until array.length()).mapNotNull { index ->
+            runCatching { feedbackFromJson(array.getJSONObject(index)) }.getOrNull()
+        }
+    }
+
+    @Throws(StorageException::class)
+    fun applyFeedback(request: FeedbackRequest, nowMs: Long) = synchronized(PROCESS_LOCK) {
+        val operations = operationArray()
+        for (index in 0 until operations.length()) {
+            val operation = runCatching { operations.getJSONObject(index) }.getOrNull() ?: continue
+            if (operation.optString("operationId") != request.operationId) continue
+            if (runCatching { requestFromJson(operation.getJSONObject("request")) }.getOrNull() != request) {
+                throw FeedbackException("operation_conflict")
+            }
+            return@synchronized
+        }
+
+        val rules = readRulesLocked()
+        val rule = rules.firstOrNull { it.id == request.ruleId } ?: throw FeedbackException("stale_rule")
+        val state = currentRuleStateLocked(rule) ?: throw FeedbackException("stale_rule")
+        if (state.optString("ruleVersion") != request.ruleVersion) throw FeedbackException("stale_rule")
+        if (!rule.enabled) throw FeedbackException("rule_disabled")
+        if (nowMs >= rule.endsAtMs) throw FeedbackException("rule_expired")
+
+        val nextFeedbackState = try {
+            SupervisionFeedback.transition(rule, request.action, request.minutes, nowMs, feedbackState(state))
+        } catch (e: IllegalArgumentException) {
+            throw FeedbackException("invalid_argument", e.message ?: "invalid feedback")
+        }
+        applyFeedbackState(state, nextFeedbackState)
+        val untilMs = nextFeedbackState.suppressedUntilMs
+
+        val entry = Feedback(request.operationId, rule.id, request.ruleVersion, request.action, nowMs, untilMs)
+        val nextFeedback = JSONArray().put(feedbackJson(entry))
+        feedback().take(99).forEach { nextFeedback.put(feedbackJson(it)) }
+        val nextOperations = JSONArray().put(JSONObject()
+            .put("operationId", request.operationId)
+            .put("request", requestJson(request)))
+        for (index in 0 until minOf(operations.length(), 99)) {
+            nextOperations.put(operations.getJSONObject(index))
+        }
+        val root = stateObject()
+        val states = root.optJSONObject("rules") ?: JSONObject()
+        states.put(rule.id, state)
+        root.put("rules", states)
+        commit(prefs.edit()
+            .putString("state", root.toString())
+            .putString("feedback", nextFeedback.toString())
+            .putString("feedbackOperations", nextOperations.toString()))
+    }
+
+    @Throws(StorageException::class)
+    fun markTaskSent(rule: SupervisionRules.Rule) = synchronized(PROCESS_LOCK) {
+        val state = currentRuleStateLocked(rule) ?: return@synchronized
+        state.put("taskSent", true)
+        persistRuleStateLocked(rule.id, state)
+    }
+
+    @Throws(StorageException::class)
+    fun recordAlert(rule: SupervisionRules.Rule, event: SupervisionRules.Event) = synchronized(PROCESS_LOCK) {
+        val state = currentRuleStateLocked(rule) ?: return@synchronized
+        state.put("lastAlert", event.atMs)
+            .put("taskSent", rule.kind == "task" || state.optBoolean("taskSent"))
+        val all = JSONArray().put(eventJson(event))
+        events().take(99).forEach { all.put(eventJson(it)) }
+        val root = stateObject()
+        val states = root.optJSONObject("rules") ?: JSONObject()
+        states.put(rule.id, state)
+        root.put("rules", states)
+        commit(prefs.edit().putString("state", root.toString()).putString("events", all.toString()))
+    }
+
+    private fun readRulesLocked(): List<SupervisionRules.Rule> {
+        val rules = readRulesRawLocked()
+        val root = stateObject()
+        val states = root.optJSONObject("rules") ?: JSONObject()
+        var changed = root.optJSONObject("rules") == null
+        val validIds = rules.map { it.id }.toSet()
+        states.keys().asSequence().toList().filter { it !in validIds }.forEach { states.remove(it); changed = true }
+        rules.forEach { rule ->
+            val old = states.optJSONObject(rule.id)
+            val fingerprint = rule.fingerprint()
+            if (old == null || old.optString("fingerprint") != fingerprint) {
+                states.put(rule.id, newRuleState(rule)); changed = true
+            } else if (!isUuid(old.optString("ruleVersion"))) {
+                states.put(rule.id, withVersion(old)); changed = true
+            }
+        }
+        if (changed) {
+            root.put("rules", states)
+            commit(prefs.edit().putString("state", root.toString()))
+        }
+        return rules
+    }
+
+    private fun readRulesRawLocked(): List<SupervisionRules.Rule> = try {
         val array = JSONArray(prefs.getString("rules", "[]"))
         (0 until array.length()).map { ruleFromJson(array.getJSONObject(it)) }
     } catch (_: Exception) { emptyList() }
+
+    private fun currentRuleStateLocked(rule: SupervisionRules.Rule): JSONObject? {
+        val current = readRulesLocked().firstOrNull { it.id == rule.id } ?: return null
+        if (current.fingerprint() != rule.fingerprint()) return null
+        return stateObject().optJSONObject("rules")?.optJSONObject(rule.id)
+    }
+
+    private fun persistRuleStateLocked(ruleId: String, state: JSONObject) {
+        val root = stateObject()
+        val states = root.optJSONObject("rules") ?: JSONObject()
+        states.put(ruleId, state)
+        root.put("rules", states)
+        commit(prefs.edit().putString("state", root.toString()))
+    }
+
+    private fun feedbackState(value: JSONObject) = SupervisionFeedback.State(
+        completed = value.optBoolean("completed"),
+        suppressedUntilMs = if (value.has("suppressedUntilMs")) value.optLong("suppressedUntilMs") else null,
+        taskSent = value.optBoolean("taskSent"),
+    )
+
+    private fun applyFeedbackState(target: JSONObject, value: SupervisionFeedback.State) {
+        target.put("completed", value.completed).put("taskSent", value.taskSent)
+        if (value.suppressedUntilMs == null) target.remove("suppressedUntilMs")
+        else target.put("suppressedUntilMs", value.suppressedUntilMs)
+    }
+
+    private fun withVersion(source: JSONObject): JSONObject = JSONObject(source.toString()).apply {
+        if (!isUuid(optString("ruleVersion"))) put("ruleVersion", UUID.randomUUID().toString())
+    }
+
+    private fun newRuleState(rule: SupervisionRules.Rule) = JSONObject()
+        .put("fingerprint", rule.fingerprint())
+        .put("ruleVersion", UUID.randomUUID().toString())
+        .put("completed", false)
+        .put("taskSent", false)
+
+    private fun stateObject() = try { JSONObject(prefs.getString("state", "{}") ?: "{}") } catch (_: Exception) { JSONObject() }
+    private fun operationArray() = try { JSONArray(prefs.getString("feedbackOperations", "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
+
+    private fun commit(editor: SharedPreferences.Editor) {
+        try {
+            if (!editor.commit()) throw StorageException()
+        } catch (_: StorageException) {
+            throw StorageException()
+        } catch (_: Exception) {
+            throw StorageException()
+        }
+    }
 
     private fun ruleJson(r: SupervisionRules.Rule) = JSONObject().put("id", r.id).put("title", r.title)
         .put("kind", r.kind).put("packageName", r.packageName).put("startsAtMs", r.startsAtMs)
@@ -79,8 +262,67 @@ internal class SupervisionStore(context: Context) {
         .put("atMs", e.atMs).put("title", e.title).put("message", e.message).put("packageName", e.packageName)
     private fun eventFromJson(o: JSONObject) = SupervisionRules.Event(o.getString("id"), o.getString("ruleId"),
         o.getLong("atMs"), o.getString("title"), o.getString("message"), o.optString("packageName"))
+    private fun feedbackJson(f: Feedback) = JSONObject().put("operationId", f.operationId).put("ruleId", f.ruleId)
+        .put("ruleVersion", f.ruleVersion).put("action", f.action).put("atMs", f.atMs)
+        .put("untilMs", f.untilMs ?: JSONObject.NULL)
+    private fun feedbackFromJson(o: JSONObject) = Feedback(o.getString("operationId"), o.getString("ruleId"),
+        o.getString("ruleVersion"), o.getString("action"), o.getLong("atMs"),
+        if (o.isNull("untilMs")) null else o.getLong("untilMs"))
+    private fun requestJson(r: FeedbackRequest) = JSONObject().put("operationId", r.operationId)
+        .put("ruleId", r.ruleId).put("ruleVersion", r.ruleVersion).put("action", r.action)
+        .put("minutes", r.minutes ?: JSONObject.NULL)
+    private fun requestFromJson(o: JSONObject) = FeedbackRequest(o.getString("operationId"), o.getString("ruleId"),
+        o.getString("ruleVersion"), o.getString("action"), if (o.isNull("minutes")) null else o.getInt("minutes"))
+
+    data class RuleState(val ruleId: String, val ruleVersion: String, val suppressedUntilMs: Long?, val completed: Boolean)
+    data class Feedback(val operationId: String, val ruleId: String, val ruleVersion: String,
+        val action: String, val atMs: Long, val untilMs: Long?)
+    data class FeedbackRequest(val operationId: String, val ruleId: String, val ruleVersion: String,
+        val action: String, val minutes: Int?)
+
+    class StorageException : RuntimeException("storage_error")
+    class FeedbackException(val code: String, message: String = code) : RuntimeException(message)
 
     companion object {
+        private val PROCESS_LOCK = Any()
+        private fun isUuid(value: String): Boolean = runCatching {
+            UUID.fromString(value).toString().equals(value, ignoreCase = true)
+        }.getOrDefault(false)
+
+        fun parseFeedbackRequest(value: Any?): FeedbackRequest {
+            require(value is Map<*, *>) { "arguments must be a map" }
+            require(value.keys.all { it is String && it in setOf(
+                "operationId", "ruleId", "ruleVersion", "action", "minutes"
+            ) }) { "feedback arguments contain unknown fields" }
+            fun string(key: String): String = value[key] as? String
+                ?: throw IllegalArgumentException("$key must be a string")
+            val operationId = string("operationId")
+            require(isUuid(operationId)) { "operationId must be a UUID" }
+            val ruleId = string("ruleId")
+            require(ruleId.isNotBlank()) { "ruleId is invalid" }
+            val ruleVersion = string("ruleVersion")
+            require(ruleVersion.isNotBlank()) { "ruleVersion is invalid" }
+            val action = string("action")
+            require(action in setOf("complete", "snooze", "allow", "resume")) { "action is invalid" }
+            val needsMinutes = action == "snooze" || action == "allow"
+            val rawMinutes = value["minutes"]
+            val minutes = if (needsMinutes) {
+                val number = when (rawMinutes) {
+                    is Byte -> rawMinutes.toLong()
+                    is Short -> rawMinutes.toLong()
+                    is Int -> rawMinutes.toLong()
+                    is Long -> rawMinutes
+                    else -> throw IllegalArgumentException("minutes must be an integer")
+                }
+                require(number in 1..1440) { "minutes is invalid" }
+                number.toInt()
+            } else {
+                require(!value.containsKey("minutes") || rawMinutes == null) { "minutes is not accepted for this action" }
+                null
+            }
+            return FeedbackRequest(operationId, ruleId, ruleVersion, action, minutes)
+        }
+
         fun newEvent(rule: SupervisionRules.Rule, now: Long, packageName: String?) = SupervisionRules.Event(
             UUID.randomUUID().toString(), rule.id, now, rule.title,
             if (rule.kind == "task") "请完成：${rule.title}" else "你正在使用设定的提醒应用：${rule.title}",

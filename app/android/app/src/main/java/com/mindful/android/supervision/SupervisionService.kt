@@ -139,7 +139,7 @@ class SupervisionService : Service() {
         val packageName = reducer.current().packageName
         val rules = store.rules()
         for (rule in rules) {
-            if (!SupervisionRules.isActive(rule, now)) continue
+            if (!SupervisionRules.isActive(rule, now) || store.shouldSuppress(rule, now)) continue
             val eligible = when (rule.kind) {
                 "task" -> !store.taskWasSent(rule)
                 "avoidApp" -> SupervisionRules.shouldAlertAvoidApp(

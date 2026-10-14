@@ -29,6 +29,11 @@ class SupervisionBridge(private val activity: Activity) {
                     store.saveRules(rules)
                     result.success(snapshot())
                 }
+                "applyFeedback" -> {
+                    val request = SupervisionStore.parseFeedbackRequest(call.arguments)
+                    store.applyFeedback(request, System.currentTimeMillis())
+                    result.success(snapshot())
+                }
                 "setEnabled" -> {
                     val args = call.arguments as? Map<*, *> ?: error("arguments must be a map")
                     val enabled = args["enabled"] as? Boolean ?: error("enabled must be a boolean")
@@ -67,6 +72,10 @@ class SupervisionBridge(private val activity: Activity) {
                 }
                 else -> result.notImplemented()
             }
+        } catch (e: SupervisionStore.FeedbackException) {
+            result.error(e.code, e.message, null)
+        } catch (_: SupervisionStore.StorageException) {
+            result.error("storage_error", "storage_error", null)
         } catch (e: IllegalArgumentException) {
             result.error("invalid_argument", e.message, null)
         } catch (e: IllegalStateException) {
@@ -78,7 +87,9 @@ class SupervisionBridge(private val activity: Activity) {
 
     fun dispose() = Unit
 
-    private fun snapshot(): Map<String, Any?> = mapOf(
+    private fun snapshot(): Map<String, Any?> {
+        val now = System.currentTimeMillis()
+        return mapOf(
         "schemaVersion" to 1,
         "enabled" to store.enabled(),
         "rules" to store.rules().map { r -> mapOf("id" to r.id, "title" to r.title, "kind" to r.kind,
@@ -86,13 +97,20 @@ class SupervisionBridge(private val activity: Activity) {
             "enabled" to r.enabled, "cooldownMinutes" to r.cooldownMinutes) },
         "events" to store.events().map { e -> mapOf("id" to e.id, "ruleId" to e.ruleId, "atMs" to e.atMs,
             "title" to e.title, "message" to e.message, "packageName" to e.packageName) },
+        "ruleStates" to store.ruleStates(now).map { state -> mapOf("ruleId" to state.ruleId,
+            "ruleVersion" to state.ruleVersion, "suppressedUntilMs" to state.suppressedUntilMs,
+            "completed" to state.completed) },
+        "feedback" to store.feedback().map { feedback -> mapOf("operationId" to feedback.operationId,
+            "ruleId" to feedback.ruleId, "ruleVersion" to feedback.ruleVersion, "action" to feedback.action,
+            "atMs" to feedback.atMs, "untilMs" to feedback.untilMs) },
         "usageAccess" to hasUsageAccess(),
         "notificationsAllowed" to reminderNotificationsAllowed(),
         "serviceRunning" to SupervisionService.isRunning(),
         "lastObservedPackage" to SupervisionService.lastObservedPackage(),
         "lastObservedAtMs" to SupervisionService.lastObservedAtMs(),
         "error" to (SupervisionService.currentError() ?: permissionError()),
-    )
+        )
+    }
 
     private fun hasUsageAccess(): Boolean {
         val ops = activity.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
