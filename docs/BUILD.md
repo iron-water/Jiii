@@ -19,6 +19,7 @@ V1c仍出现native malloc失败，hs_err_pid34468.log明确堆处于前4GB（Uns
 pwsh -NoProfile -File scripts/verify.ps1 -Task Dependencies
 pwsh -NoProfile -File scripts/verify.ps1 -Task Analyze
 pwsh -NoProfile -File scripts/verify.ps1 -Task Test
+pwsh -NoProfile -File scripts/verify.ps1 -Task NativeTest
 pwsh -NoProfile -File scripts/verify.ps1 -Task Build
 ```
 

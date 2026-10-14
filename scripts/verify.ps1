@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Dependencies', 'Analyze', 'Test', 'Build')]
+    [ValidateSet('Dependencies', 'Analyze', 'Test', 'NativeTest', 'Build')]
     [string]$Task = 'Analyze',
     [string]$FlutterRoot = 'C:\Projects\Jiii\.tools\flutter',
     [string]$AndroidSdk = 'C:\Users\mio\AppData\Local\Android\Sdk',
@@ -36,6 +36,11 @@ try {
         'Analyze' { & $flutterExe analyze --no-pub lib/features/supervision test/features/supervision }
         'Test' { & $flutterExe test --no-pub test/features/supervision }
         'Build' { & $flutterExe build apk --debug --no-pub }
+        'NativeTest' {
+            Push-Location 'android'
+            try { & '.\gradlew.bat' ':app:testDebugUnitTest' }
+            finally { Pop-Location }
+        }
     }
     if ($LASTEXITCODE -ne 0) { throw "Flutter $Task failed with exit code $LASTEXITCODE" }
 } finally { Pop-Location }
