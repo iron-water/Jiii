@@ -87,6 +87,8 @@ R1-SMOKE已派原N1会话，gpt-6-luna/low，使用本项目独立JiiiM1 AVD，�
 
 ### P1 权限入口
 
+N2首次交付a744963+fcae205b已核idle/卡一致，未集成：关键持久化测试缺失。N2-R1复用原树原会话，以gpt-6-luna/low执行定向Store验证；主控单写Gradle增加缓存已有JSON测试依赖后cherry-pick进worker。禁止用移除失败Store测试代替验证。U2保持已停写，不重复派工。
+
 事件U2-M2a-feedback-ui已处理：确认idle/干净、HEAD0efb44e及卡一致，主控代码审查与APK hash读回后集成c9810d9+0efb44e。尚未N2集成，不把worker包当完整M2交付。重复回传不重集成。
 
 N2主动报告独立树缺ignored local.properties，Gradle在编译前失败，非测试断言失败。主控扩展N2/U2本地构建准备允许范围，仅各自树ignored配置/标准输出，不改主控或全局；已向两会话协调，无需用户额外批准。实现继续，尚无测试通过结论。
