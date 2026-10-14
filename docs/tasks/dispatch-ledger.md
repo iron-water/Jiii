@@ -70,3 +70,11 @@ D1只读旧PID31924，诊断时旧构建已主动结束，无线程栈，未证�
 事件V1c-v1已确认idle停写，真实Build退出1，670.7秒，daemon34468 native malloc失败。Android资源与Dex阶段已进入，但无APK，条件性Gradle单元测试未运行。交接卡及hs_err保留；不是代码编译通过的证据。
 
 主控按hs_err明确建议将堆基址提高到8GB并加Xms256m（ca8bc07），V1d派同一验证会话gpt-6-luna/low，仅运行一次APK构建；成功后跑Gradle单元测试。失败记录首个真实错误，禁止无因盲试。原生运行和整体产品仍未验收。
+
+### V1d 收取与 R1-SMOKE
+
+事件V1d-v1已确认idle停写、卡一致。APK构建成功，205.3秒，主控独立读回原APK SHA256与交付副本记录一致；175094257字节。实际Gradle XML确认SupervisionRulesTest 11项、0失败/错误/跳过。首次两次直接单元测试调用的cwd/Java8错误均保留，随后主控统一脚本NativeTest后真实任务成功，不算测试断言失败。
+
+交付路径artifacts/releases/Jiii-M1-debug.apk；SHA256 B9E9EAC8FCBA6AC27A55A3FA0452C17E4ACF80A0DB644359E8B8952E889E3167。构建产品输入ca8bc07，ab5564d只改测试脚本。未做设备验收，重复交付不重跑。
+
+R1-SMOKE已派原N1会话，gpt-6-luna/low，使用本项目独立JiiiM1 AVD，仅已有镜像，不占用wakeup等其他模拟器；验证安装/入口/权限/持久化/实际通知，证据和卡单独保存，不修改产品源码。
