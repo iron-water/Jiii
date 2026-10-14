@@ -192,18 +192,18 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   }
 
   Future<int?> _chooseFeedbackMinutes(String action) => showDialog<int>(
-        context: context,
-        builder: (context) => SimpleDialog(
-          title: Text(action == 'snooze' ? '延期多长时间？' : '放行多长时间？'),
-          children: [
-            for (final minutes in [10, 30, 60, 120, 1440])
-              SimpleDialogOption(
-                onPressed: () => Navigator.pop(context, minutes),
-                child: Text(minutes == 10 ? '10 分钟（默认）' : '$minutes 分钟'),
-              ),
-          ],
-        ),
-      );
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(action == 'snooze' ? '延期多长时间？' : '放行多长时间？'),
+      children: [
+        for (final minutes in [10, 30, 60, 120, 1440])
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, minutes),
+            child: Text(minutes == 10 ? '10 分钟（默认）' : '$minutes 分钟'),
+          ),
+      ],
+    ),
+  );
 
   SupervisionRuleState? _ruleStateFor(
     SupervisionSnapshot snapshot,
@@ -320,26 +320,26 @@ class _SupervisionScreenState extends State<SupervisionScreen>
       body: _loading && snapshot == null
           ? const Center(child: CircularProgressIndicator())
           : snapshot == null
-              ? _loadFailure()
-              : _content(snapshot),
+          ? _loadFailure()
+          : _content(snapshot),
     );
   }
 
   Widget _loadFailure() => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.cloud_off_outlined, size: 40),
-              const SizedBox(height: 12),
-              Text(_loadError ?? '无法读取监督状态。'),
-              const SizedBox(height: 12),
-              FilledButton(onPressed: _load, child: const Text('重试')),
-            ],
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.cloud_off_outlined, size: 40),
+          const SizedBox(height: 12),
+          Text(_loadError ?? '无法读取监督状态。'),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: _load, child: const Text('重试')),
+        ],
+      ),
+    ),
+  );
 
   Widget _content(SupervisionSnapshot snapshot) {
     final observed = snapshot.lastObservedPackage;
@@ -363,8 +363,8 @@ class _SupervisionScreenState extends State<SupervisionScreen>
                 snapshot.serviceRunning
                     ? '后台监督服务正在运行'
                     : snapshot.enabled
-                        ? '已开启配置，服务当前未运行'
-                        : '监督服务已停止',
+                    ? '已开启配置，服务当前未运行'
+                    : '监督服务已停止',
               ),
               value: snapshot.enabled,
               onChanged: _busy || _loading ? null : _setEnabled,
@@ -410,8 +410,8 @@ class _SupervisionScreenState extends State<SupervisionScreen>
                           onPressed: _busy
                               ? null
                               : () => _permissionAction(
-                                    _api.requestNotifications,
-                                  ),
+                                  _api.requestNotifications,
+                                ),
                           child: const Text('请求权限'),
                         ),
                 ),
@@ -454,6 +454,28 @@ class _SupervisionScreenState extends State<SupervisionScreen>
           else
             ...snapshot.events.map(_eventTile),
           const SizedBox(height: 8),
+          _sectionTitle(context, '观察时间线'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                '约每 5 秒抽样记录一次前台状态变化，不记录正文或使用时长；'
+                '未知、熄屏或服务停止的记录可能出现，'
+                '服务被系统终止时记录可能中断。',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ),
+          if (snapshot.observations.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(18),
+                child: Text('尚无观察记录。启用监督后才会开始记录。'),
+              ),
+            )
+          else
+            ...snapshot.observations.map(_observationTile),
+          const SizedBox(height: 8),
           _sectionTitle(context, '操作记录'),
           if (snapshot.feedback.isEmpty)
             const Card(
@@ -484,7 +506,8 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   Widget _ruleTile(SupervisionRule rule) {
     final snapshot = _snapshot;
     final state = snapshot == null ? null : _ruleStateFor(snapshot, rule);
-    final canFeedback = rule.enabled &&
+    final canFeedback =
+        rule.enabled &&
         rule.endsAtMs > DateTime.now().millisecondsSinceEpoch &&
         state != null &&
         state.ruleVersion.isNotEmpty;
@@ -570,15 +593,48 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   }
 
   Widget _eventTile(SupervisionEvent event) => Card(
-        child: ListTile(
-          leading: const Icon(Icons.notifications_none),
-          title: Text(event.title),
-          subtitle: Text(
-            '${event.message}\n${_dateTime(event.atMs)}${event.packageName.isEmpty ? '' : ' · ${event.packageName}'}',
-          ),
-          isThreeLine: true,
+    child: ListTile(
+      leading: const Icon(Icons.notifications_none),
+      title: Text(event.title),
+      subtitle: Text(
+        '${event.message}\n${_dateTime(event.atMs)}${event.packageName.isEmpty ? '' : ' · ${event.packageName}'}',
+      ),
+      isThreeLine: true,
+    ),
+  );
+
+  Widget _observationTile(SupervisionObservation observation) {
+    final kind = switch (observation.kind) {
+      'foreground' => '前台应用',
+      'unknown' => '无法确定前台应用',
+      'screenOff' => '熄屏/锁屏',
+      'serviceStarted' => '监督服务已启动',
+      'serviceStopped' => '监督服务已停止',
+      _ => observation.kind,
+    };
+    final reason = switch (observation.reason) {
+      'usage_event' => '使用情况事件',
+      'foreground_unknown' => '无法读取前台应用',
+      'screen_off' => '屏幕已关闭',
+      'keyguard_locked' => '锁屏未解锁',
+      'query_unavailable' => '查询不可用',
+      'service_started' => '服务启动',
+      'service_disabled' => '监督已停用',
+      'permission_revoked' => '权限被撤销',
+      'service_destroyed' => '服务已被销毁',
+      _ => observation.reason,
+    };
+    final package = observation.packageName;
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.timeline),
+        title: Text(
+          package == null || package.isEmpty ? kind : '$kind · $package',
         ),
-      );
+        subtitle: Text('${_dateTime(observation.atMs)} · $reason'),
+      ),
+    );
+  }
 
   Widget _feedbackTile(SupervisionFeedback feedback) {
     final action = switch (feedback.action) {
@@ -603,9 +659,9 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   }
 
   Widget _sectionTitle(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-      );
+    padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
 
   String _dateTime(int ms) {
     final date = DateTime.fromMillisecondsSinceEpoch(ms);
@@ -629,20 +685,20 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   }
 
   String _statusMessage(String message) => switch (message) {
-        'usage_access_required' => '请先授权使用情况访问。',
-        'notifications_required' => '请先允许监督提醒通知。',
-        'usage_access_revoked' => '使用情况访问权限已撤销，监督已停止。',
-        'notifications_revoked' => '通知权限已关闭，监督已停止。',
-        'reminder_channel_disabled' => '监督提醒频道已关闭，请打开通知设置恢复。',
-        'reminder_post_failed' => '本次提醒未能发送，请检查通知设置。',
-        'service_start_failed' => '后台监督未能启动，请重试。',
-        'supervision_runtime_error' => '后台监督已中断，请重新启用。',
-        'rule_expired' => '此规则已结束，无法应用反馈。',
-        'stale_rule' => '规则已更新，请刷新状态后重试。',
-        'operation_conflict' => '反馈请求标识冲突，请重试。',
-        'storage_error' => '反馈状态未能保存，请稍后重试。',
-        _ => message,
-      };
+    'usage_access_required' => '请先授权使用情况访问。',
+    'notifications_required' => '请先允许监督提醒通知。',
+    'usage_access_revoked' => '使用情况访问权限已撤销，监督已停止。',
+    'notifications_revoked' => '通知权限已关闭，监督已停止。',
+    'reminder_channel_disabled' => '监督提醒频道已关闭，请打开通知设置恢复。',
+    'reminder_post_failed' => '本次提醒未能发送，请检查通知设置。',
+    'service_start_failed' => '后台监督未能启动，请重试。',
+    'supervision_runtime_error' => '后台监督已中断，请重新启用。',
+    'rule_expired' => '此规则已结束，无法应用反馈。',
+    'stale_rule' => '规则已更新，请刷新状态后重试。',
+    'operation_conflict' => '反馈请求标识冲突，请重试。',
+    'storage_error' => '反馈状态未能保存，请稍后重试。',
+    _ => message,
+  };
 }
 
 class _RuleEditor extends StatefulWidget {
@@ -768,7 +824,8 @@ class _RuleEditorState extends State<_RuleEditor> {
     }
     setState(() => _saving = true);
     final rule = SupervisionRule(
-      id: widget.existing?.id ??
+      id:
+          widget.existing?.id ??
           DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
       kind: _kind,
@@ -784,76 +841,77 @@ class _RuleEditorState extends State<_RuleEditor> {
     if (!saved && mounted) return;
   }
 
-  void _message(String message) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(message)));
+  void _message(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.existing == null ? '新建规则' : '编辑规则'),
-        content: SizedBox(
-          width: 420,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _title,
-                  maxLength: 120,
-                  decoration: const InputDecoration(labelText: '标题'),
+    title: Text(widget.existing == null ? '新建规则' : '编辑规则'),
+    content: SizedBox(
+      width: 420,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _title,
+              maxLength: 120,
+              decoration: const InputDecoration(labelText: '标题'),
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'task', label: Text('任务提醒')),
+                ButtonSegment(value: 'avoidApp', label: Text('应用提醒')),
+              ],
+              selected: {_kind},
+              onSelectionChanged: _saving
+                  ? null
+                  : (value) => setState(() => _kind = value.first),
+            ),
+            if (_kind == 'avoidApp') ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _saving || _choosingApp ? null : _chooseApp,
+                icon: const Icon(Icons.apps),
+                label: Text(
+                  _choosingApp
+                      ? '正在读取…'
+                      : _packageName.isEmpty
+                      ? '选择应用'
+                      : _packageName,
                 ),
-                const SizedBox(height: 8),
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'task', label: Text('任务提醒')),
-                    ButtonSegment(value: 'avoidApp', label: Text('应用提醒')),
-                  ],
-                  selected: {_kind},
-                  onSelectionChanged: _saving
-                      ? null
-                      : (value) => setState(() => _kind = value.first),
-                ),
-                if (_kind == 'avoidApp') ...[
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: _saving || _choosingApp ? null : _chooseApp,
-                    icon: const Icon(Icons.apps),
-                    label: Text(
-                      _choosingApp
-                          ? '正在读取…'
-                          : _packageName.isEmpty
-                              ? '选择应用'
-                              : _packageName,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: _saving ? null : () => _pickDateTime(true),
-                  child: Text('开始：${_format(_start)}'),
-                ),
-                OutlinedButton(
-                  onPressed: _saving ? null : () => _pickDateTime(false),
-                  child: Text('结束：${_format(_end)}'),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<int>(
-                  initialValue: _cooldown,
-                  decoration: const InputDecoration(labelText: '提醒冷却时间'),
-                  items: (<int>{
-                    1,
-                    5,
-                    10,
-                    15,
-                    30,
-                    60,
-                    120,
-                    360,
-                    720,
-                    1440,
-                    _cooldown,
-                  }.toList()
-                        ..sort())
+              ),
+            ],
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: _saving ? null : () => _pickDateTime(true),
+              child: Text('开始：${_format(_start)}'),
+            ),
+            OutlinedButton(
+              onPressed: _saving ? null : () => _pickDateTime(false),
+              child: Text('结束：${_format(_end)}'),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<int>(
+              initialValue: _cooldown,
+              decoration: const InputDecoration(labelText: '提醒冷却时间'),
+              items:
+                  (<int>{
+                        1,
+                        5,
+                        10,
+                        15,
+                        30,
+                        60,
+                        120,
+                        360,
+                        720,
+                        1440,
+                        _cooldown,
+                      }.toList()..sort())
                       .map(
                         (value) => DropdownMenuItem(
                           value: value,
@@ -861,32 +919,32 @@ class _RuleEditorState extends State<_RuleEditor> {
                         ),
                       )
                       .toList(),
-                  onChanged: _saving
-                      ? null
-                      : (value) {
-                          if (value != null) setState(() => _cooldown = value);
-                        },
-                ),
-              ],
+              onChanged: _saving
+                  ? null
+                  : (value) {
+                      if (value != null) setState(() => _cooldown = value);
+                    },
             ),
-          ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: _saving ? null : () => Navigator.pop(context),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: _saving ? null : _submit,
-            child: _saving
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('保存'),
-          ),
-        ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: _saving ? null : () => Navigator.pop(context),
+        child: const Text('取消'),
+      ),
+      FilledButton(
+        onPressed: _saving ? null : _submit,
+        child: _saving
+            ? const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Text('保存'),
+      ),
+    ],
+  );
 
   String _format(DateTime value) =>
       '${MaterialLocalizations.of(context).formatShortDate(value)} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(value))}';

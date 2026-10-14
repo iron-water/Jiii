@@ -16,6 +16,7 @@ class SupervisionSnapshot {
     required this.lastObservedAtMs,
     this.ruleStates = const [],
     this.feedback = const [],
+    this.observations = const [],
     this.error,
   });
 
@@ -30,6 +31,7 @@ class SupervisionSnapshot {
   final int? lastObservedAtMs;
   final List<SupervisionRuleState> ruleStates;
   final List<SupervisionFeedback> feedback;
+  final List<SupervisionObservation> observations;
   final String? error;
 
   factory SupervisionSnapshot.fromMap(Map<dynamic, dynamic> map) {
@@ -46,6 +48,10 @@ class SupervisionSnapshot {
         map,
         'feedback',
       ).map(SupervisionFeedback.fromMap).toList(),
+      observations: _optionalList(
+        map,
+        'observations',
+      ).map(SupervisionObservation.fromMap).toList(),
       usageAccess: _bool(map, 'usageAccess'),
       notificationsAllowed: _bool(map, 'notificationsAllowed'),
       serviceRunning: _bool(map, 'serviceRunning'),
@@ -60,14 +66,44 @@ class SupervisionSnapshot {
   static List<Map<dynamic, dynamic>> _list(
     Map<dynamic, dynamic> map,
     String key,
-  ) =>
-      (map[key] as List).cast<Map<dynamic, dynamic>>();
+  ) => (map[key] as List).cast<Map<dynamic, dynamic>>();
 
   static List<Map<dynamic, dynamic>> _optionalList(
     Map<dynamic, dynamic> map,
     String key,
-  ) =>
-      ((map[key] as List?) ?? const []).cast<Map<dynamic, dynamic>>();
+  ) => ((map[key] as List?) ?? const []).cast<Map<dynamic, dynamic>>();
+}
+
+/// One sampled observation from the native supervision timeline (M2b).
+class SupervisionObservation {
+  const SupervisionObservation({
+    required this.id,
+    required this.sessionId,
+    required this.atMs,
+    required this.elapsedMs,
+    required this.kind,
+    required this.packageName,
+    required this.reason,
+  });
+
+  final String id;
+  final String sessionId;
+  final int atMs;
+  final int elapsedMs;
+  final String kind;
+  final String? packageName;
+  final String reason;
+
+  factory SupervisionObservation.fromMap(Map<dynamic, dynamic> map) =>
+      SupervisionObservation(
+        id: map['id'] as String,
+        sessionId: map['sessionId'] as String,
+        atMs: map['atMs'] as int,
+        elapsedMs: map['elapsedMs'] as int,
+        kind: map['kind'] as String,
+        packageName: map['packageName'] as String?,
+        reason: map['reason'] as String,
+      );
 }
 
 class SupervisionRuleState {
@@ -142,26 +178,26 @@ class SupervisionRule {
   final int cooldownMinutes;
 
   Map<String, Object> toMap() => {
-        'id': id,
-        'title': title.trim(),
-        'kind': kind,
-        'packageName': packageName,
-        'startsAtMs': startsAtMs,
-        'endsAtMs': endsAtMs,
-        'enabled': enabled,
-        'cooldownMinutes': cooldownMinutes,
-      };
+    'id': id,
+    'title': title.trim(),
+    'kind': kind,
+    'packageName': packageName,
+    'startsAtMs': startsAtMs,
+    'endsAtMs': endsAtMs,
+    'enabled': enabled,
+    'cooldownMinutes': cooldownMinutes,
+  };
 
   factory SupervisionRule.fromMap(Map<dynamic, dynamic> map) => SupervisionRule(
-        id: map['id'] as String,
-        title: map['title'] as String,
-        kind: map['kind'] as String,
-        packageName: map['packageName'] as String,
-        startsAtMs: map['startsAtMs'] as int,
-        endsAtMs: map['endsAtMs'] as int,
-        enabled: map['enabled'] as bool,
-        cooldownMinutes: map['cooldownMinutes'] as int,
-      );
+    id: map['id'] as String,
+    title: map['title'] as String,
+    kind: map['kind'] as String,
+    packageName: map['packageName'] as String,
+    startsAtMs: map['startsAtMs'] as int,
+    endsAtMs: map['endsAtMs'] as int,
+    enabled: map['enabled'] as bool,
+    cooldownMinutes: map['cooldownMinutes'] as int,
+  );
 }
 
 class SupervisionEvent {
@@ -195,7 +231,7 @@ class SupervisionEvent {
 /// Flutter client for the native supervision channel. No local persistence is used.
 class SupervisionApi {
   SupervisionApi({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('jiii.supervision.v1');
+    : _channel = channel ?? const MethodChannel('jiii.supervision.v1');
 
   final MethodChannel _channel;
 

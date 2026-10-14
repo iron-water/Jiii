@@ -57,10 +57,7 @@ class _FeedbackSupervisionApi extends SupervisionApi {
       if (minutes != null) 'minutes': minutes,
     });
     if (failFeedback) {
-      throw PlatformException(
-        code: 'feedback_failed',
-        message: '反馈保存失败',
-      );
+      throw PlatformException(code: 'feedback_failed', message: '反馈保存失败');
     }
     await feedbackGate?.future;
 
@@ -190,11 +187,67 @@ Future<void> _scrollRuleMenuIntoView(WidgetTester tester) async {
   await tester.ensureVisible(find.byType(PopupMenuButton<String>));
 }
 
+SupervisionSnapshot _timelineSnapshot() {
+  final base = _feedbackSnapshot();
+  return SupervisionSnapshot(
+    schemaVersion: base.schemaVersion,
+    enabled: base.enabled,
+    rules: base.rules,
+    events: base.events,
+    usageAccess: base.usageAccess,
+    notificationsAllowed: base.notificationsAllowed,
+    serviceRunning: base.serviceRunning,
+    lastObservedPackage: base.lastObservedPackage,
+    lastObservedAtMs: base.lastObservedAtMs,
+    ruleStates: base.ruleStates,
+    feedback: base.feedback,
+    observations: const [
+      SupervisionObservation(
+        id: 'o1',
+        sessionId: 's1',
+        atMs: 1000,
+        elapsedMs: 5000,
+        kind: 'serviceStarted',
+        packageName: null,
+        reason: 'service_started',
+      ),
+      SupervisionObservation(
+        id: 'o2',
+        sessionId: 's1',
+        atMs: 2000,
+        elapsedMs: 10000,
+        kind: 'foreground',
+        packageName: 'com.example.game',
+        reason: 'usage_event',
+      ),
+      SupervisionObservation(
+        id: 'o3',
+        sessionId: 's1',
+        atMs: 3000,
+        elapsedMs: 15000,
+        kind: 'screenOff',
+        packageName: null,
+        reason: 'screen_off',
+      ),
+      SupervisionObservation(
+        id: 'o4',
+        sessionId: 's1',
+        atMs: 4000,
+        elapsedMs: 20000,
+        kind: 'unknown',
+        packageName: null,
+        reason: 'keyguard_locked',
+      ),
+    ],
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('failed save leaves the editor and entered title intact',
-      (tester) async {
+  testWidgets('failed save leaves the editor and entered title intact', (
+    tester,
+  ) async {
     final api = _FakeSupervisionApi();
     await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
     await tester.pumpAndSettle();
@@ -211,14 +264,12 @@ void main() {
     expect(find.text('保存失败'), findsOneWidget);
   });
 
-  testWidgets('an older snapshot response cannot replace a newer read',
-      (tester) async {
+  testWidgets('an older snapshot response cannot replace a newer read', (
+    tester,
+  ) async {
     final older = Completer<SupervisionSnapshot>();
     final newer = Completer<SupervisionSnapshot>();
-    final api = _RaceSupervisionApi([
-      () => older.future,
-      () => newer.future,
-    ]);
+    final api = _RaceSupervisionApi([() => older.future, () => newer.future]);
     await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
     await tester.pump();
 
@@ -240,8 +291,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('a read started before a write cannot overwrite its result',
-      (tester) async {
+  testWidgets('a read started before a write cannot overwrite its result', (
+    tester,
+  ) async {
     final staleRead = Completer<SupervisionSnapshot>();
     final api = _RaceSupervisionApi([
       () async => _emptySnapshot,
@@ -266,33 +318,38 @@ void main() {
   });
 
   testWidgets(
-      'task feedback snoozes with ten minute default and records action',
-      (tester) async {
-    final api = _FeedbackSupervisionApi(_feedbackSnapshot());
-    await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
-    await tester.pumpAndSettle();
-    await _scrollRuleMenuIntoView(tester);
+    'task feedback snoozes with ten minute default and records action',
+    (tester) async {
+      final api = _FeedbackSupervisionApi(_feedbackSnapshot());
+      await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
+      await tester.pumpAndSettle();
+      await _scrollRuleMenuIntoView(tester);
 
-    await tester.tap(find.byType(PopupMenuButton<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('延期提醒'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('10 分钟（默认）'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('延期提醒'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('10 分钟（默认）'));
+      await tester.pumpAndSettle();
 
-    expect(api.calls, hasLength(1));
-    expect(api.calls.single['action'], 'snooze');
-    expect(api.calls.single['minutes'], 10);
-    expect(api.calls.single['ruleVersion'],
-        '0c1c8bd3-6149-4993-8ee5-19d22ccbb521');
-    expect(
-        api.calls.single['operationId'], matches(RegExp(r'^[0-9a-f-]{36}$')));
-    expect(find.textContaining('暂停至'), findsOneWidget);
-    expect(find.text('延期提醒 · feedback-rule'), findsOneWidget);
-    expect(find.text('Sent reminder'), findsOneWidget);
-    expect(find.textContaining('A real native reminder'), findsOneWidget);
-    expect(api.snapshot.enabled, isFalse);
-  });
+      expect(api.calls, hasLength(1));
+      expect(api.calls.single['action'], 'snooze');
+      expect(api.calls.single['minutes'], 10);
+      expect(
+        api.calls.single['ruleVersion'],
+        '0c1c8bd3-6149-4993-8ee5-19d22ccbb521',
+      );
+      expect(
+        api.calls.single['operationId'],
+        matches(RegExp(r'^[0-9a-f-]{36}$')),
+      );
+      expect(find.textContaining('暂停至'), findsOneWidget);
+      expect(find.text('延期提醒 · feedback-rule'), findsOneWidget);
+      expect(find.text('Sent reminder'), findsOneWidget);
+      expect(find.textContaining('A real native reminder'), findsOneWidget);
+      expect(api.snapshot.enabled, isFalse);
+    },
+  );
 
   testWidgets('task can be completed and resumed', (tester) async {
     final api = _FeedbackSupervisionApi(_feedbackSnapshot());
@@ -339,8 +396,9 @@ void main() {
     expect(find.textContaining('当前生效'), findsOneWidget);
   });
 
-  testWidgets('legacy snapshot without rule states hides versioned actions',
-      (tester) async {
+  testWidgets('legacy snapshot without rule states hides versioned actions', (
+    tester,
+  ) async {
     final api = _FeedbackSupervisionApi(
       _feedbackSnapshot(includeRuleState: false),
     );
@@ -357,8 +415,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('failed feedback preserves state and reports the error',
-      (tester) async {
+  testWidgets('failed feedback preserves state and reports the error', (
+    tester,
+  ) async {
     final api = _FeedbackSupervisionApi(_feedbackSnapshot())
       ..failFeedback = true;
     await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
@@ -376,8 +435,9 @@ void main() {
     expect(find.text('尚无反馈操作记录。'), findsOneWidget);
   });
 
-  testWidgets('feedback busy state prevents duplicate operations',
-      (tester) async {
+  testWidgets('feedback busy state prevents duplicate operations', (
+    tester,
+  ) async {
     final api = _FeedbackSupervisionApi(_feedbackSnapshot())
       ..feedbackGate = Completer<void>();
     await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
@@ -390,16 +450,66 @@ void main() {
 
     expect(api.calls, hasLength(1));
     expect(
-        tester
-            .widget<PopupMenuButton<String>>(
-              find.byType(PopupMenuButton<String>),
-            )
-            .enabled,
-        isFalse);
+      tester
+          .widget<PopupMenuButton<String>>(find.byType(PopupMenuButton<String>))
+          .enabled,
+      isFalse,
+    );
 
     api.feedbackGate!.complete();
     await tester.pumpAndSettle();
     expect(api.snapshot.enabled, isFalse);
     expect(api.calls, hasLength(1));
+  });
+
+  testWidgets(
+    'observation timeline shows kinds reasons and packages in Chinese',
+    (tester) async {
+      final api = _FeedbackSupervisionApi(_timelineSnapshot());
+      await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('观察时间线'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      expect(
+        find.textContaining('约每 5 秒抽样记录一次前台状态变化'),
+        findsOneWidget,
+      );
+      expect(find.text('观察时间线'), findsOneWidget);
+      expect(find.text('监督服务已启动'), findsOneWidget);
+      expect(find.textContaining('前台应用 · com.example.game'), findsOneWidget);
+      expect(find.textContaining('使用情况事件'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('熄屏/锁屏'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.scrollUntilVisible(
+        find.text('无法确定前台应用'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.textContaining('锁屏未解锁'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('empty observations show an honest empty timeline state', (
+    tester,
+  ) async {
+    final api = _FeedbackSupervisionApi(_feedbackSnapshot());
+    await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('观察时间线'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('尚无观察记录。启用监督后才会开始记录。'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }
