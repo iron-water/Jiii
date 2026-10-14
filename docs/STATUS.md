@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+M4A-R1已核对idle/clean、卡47d6cea与实现df51c6b，主控审查强不可变map/list与独立写穿反例、读回JUnit10通过；M4A四提交已集成候选，尚未整包/APP运行通过。已实际派原免费V5会话在主控可工作工具链串行Gradle65+新M4a APK，不重复Flutter44、不触设备/保留数据、不无因空等超过10分钟。包含旧contains URL风险保持现状，不宣称新增三家国产页适配。
+
 V5-PRE真实轻量编译通过但JUnit9项7过2失败：allMetadata泄露可变map写穿，第二失败为同一污染副作用，候选不集成。已返工原M4A免费会话/树，强不可变map与urlMarkers元素替换路径反例（add不支持不等于set不支持），不删除测试不再Gradle盲等。manager/service行为差异审查保持原语义，原55和APP运行仍未验证。
 
 M4A已收partial，worker2571 clean/idle、实现f5ef8c7与卡3c851be一致，主控审查manager/service仅注册元数据迁移，未集成。两次Gradle未跑测试，已停止归属会话不动全局锁；免费V5-PRE已实际派轻量K2/JUnit9项及差异独立审查，检查只读map/list泄露与原行为保持，不再盲等Gradle。原55及真实APP运行未验证。
