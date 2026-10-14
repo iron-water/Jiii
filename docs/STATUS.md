@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+U4收取：确认新会话idle、独立树clean、实现c053d60及卡36e40c5一致，主控审查transport超时/重定向/响应限制与确认重试UUID/CAS路径，集成cb027b4/37b5014。AI24+监督18及分析通过仅模块fake证据；尚无导航/原生commitDraft/真实AI验证。N4任务书已建立，准备实际派新阶段原生执行会话，不等待定时补漏；R3-REVOKE当前active收尾，占另一执行槽。
+
 R3-DIAG报告纠正：旧证据另session已有serviceStopped/service_disabled，撤回R3-PERMISSION“OS未回调”因果断言；但诊断中boot/session和旧atMs存在计时歧义，不据此确认撤权触发路径。已派原免费会话R3-REVOKE最小对照：UI启用确认新session+真实运行，再用带date/uptime边界的appops撤权，采同session结果并恢复。与U4并行不超两执行者，源码不变。
 
 M3a启动：主控d55db7b冻结docs/M3-CONTRACT.md与U4任务书，AI配置/HTTPS可注入transport/严格草案/确认CAS协议；不使用机器凭证或真实付费模型调用，密钥仅内存。已创建新阶段独立U4执行会话+worktree，gpt-6.1-sol/high，client-new-thread:54ad2dfd-0cea-41e8-8a35-de48b00b9014，等待解析真实threadId。与原免费R3-DIAG只读原因核查并行，共两执行者。原生commitDraft主控待诊断完成后派独立包，先不超并行上限。
