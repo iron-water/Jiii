@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 
 /// Typed view of the `jiii.supervision.v1` snapshot.
@@ -12,6 +14,8 @@ class SupervisionSnapshot {
     required this.serviceRunning,
     required this.lastObservedPackage,
     required this.lastObservedAtMs,
+    this.ruleStates = const [],
+    this.feedback = const [],
     this.error,
   });
 
@@ -24,6 +28,8 @@ class SupervisionSnapshot {
   final bool serviceRunning;
   final String? lastObservedPackage;
   final int? lastObservedAtMs;
+  final List<SupervisionRuleState> ruleStates;
+  final List<SupervisionFeedback> feedback;
   final String? error;
 
   factory SupervisionSnapshot.fromMap(Map<dynamic, dynamic> map) {
@@ -32,6 +38,14 @@ class SupervisionSnapshot {
       enabled: _bool(map, 'enabled'),
       rules: _list(map, 'rules').map(SupervisionRule.fromMap).toList(),
       events: _list(map, 'events').map(SupervisionEvent.fromMap).toList(),
+      ruleStates: _optionalList(
+        map,
+        'ruleStates',
+      ).map(SupervisionRuleState.fromMap).toList(),
+      feedback: _optionalList(
+        map,
+        'feedback',
+      ).map(SupervisionFeedback.fromMap).toList(),
       usageAccess: _bool(map, 'usageAccess'),
       notificationsAllowed: _bool(map, 'notificationsAllowed'),
       serviceRunning: _bool(map, 'serviceRunning'),
@@ -48,6 +62,62 @@ class SupervisionSnapshot {
     String key,
   ) =>
       (map[key] as List).cast<Map<dynamic, dynamic>>();
+
+  static List<Map<dynamic, dynamic>> _optionalList(
+    Map<dynamic, dynamic> map,
+    String key,
+  ) =>
+      ((map[key] as List?) ?? const []).cast<Map<dynamic, dynamic>>();
+}
+
+class SupervisionRuleState {
+  const SupervisionRuleState({
+    required this.ruleId,
+    required this.ruleVersion,
+    required this.suppressedUntilMs,
+    required this.completed,
+  });
+
+  final String ruleId;
+  final String ruleVersion;
+  final int? suppressedUntilMs;
+  final bool completed;
+
+  factory SupervisionRuleState.fromMap(Map<dynamic, dynamic> map) =>
+      SupervisionRuleState(
+        ruleId: map['ruleId'] as String,
+        ruleVersion: map['ruleVersion'] as String,
+        suppressedUntilMs: map['suppressedUntilMs'] as int?,
+        completed: map['completed'] as bool,
+      );
+}
+
+class SupervisionFeedback {
+  const SupervisionFeedback({
+    required this.operationId,
+    required this.ruleId,
+    required this.ruleVersion,
+    required this.action,
+    required this.atMs,
+    required this.untilMs,
+  });
+
+  final String operationId;
+  final String ruleId;
+  final String ruleVersion;
+  final String action;
+  final int atMs;
+  final int? untilMs;
+
+  factory SupervisionFeedback.fromMap(Map<dynamic, dynamic> map) =>
+      SupervisionFeedback(
+        operationId: map['operationId'] as String,
+        ruleId: map['ruleId'] as String,
+        ruleVersion: map['ruleVersion'] as String,
+        action: map['action'] as String,
+        atMs: map['atMs'] as int,
+        untilMs: map['untilMs'] as int?,
+      );
 }
 
 class SupervisionRule {
@@ -140,10 +210,9 @@ class SupervisionApi {
 
   Future<SupervisionSnapshot> saveRules(List<SupervisionRule> rules) async =>
       SupervisionSnapshot.fromMap(
-        await _channel.invokeMapMethod<dynamic, dynamic>(
-              'saveRules',
-              {'rules': rules.map((rule) => rule.toMap()).toList()},
-            ) ??
+        await _channel.invokeMapMethod<dynamic, dynamic>('saveRules', {
+              'rules': rules.map((rule) => rule.toMap()).toList(),
+            }) ??
             (throw PlatformException(
               code: 'empty_snapshot',
               message: '规则保存后未返回最新状态。',
@@ -152,18 +221,66 @@ class SupervisionApi {
 
   Future<SupervisionSnapshot> setEnabled(bool enabled) async =>
       SupervisionSnapshot.fromMap(
-        await _channel.invokeMapMethod<dynamic, dynamic>(
-              'setEnabled',
-              {'enabled': enabled},
-            ) ??
+        await _channel.invokeMapMethod<dynamic, dynamic>('setEnabled', {
+              'enabled': enabled,
+            }) ??
             (throw PlatformException(
               code: 'empty_snapshot',
               message: '监督状态更新后未返回最新状态。',
             )),
       );
 
+  Future<SupervisionSnapshot> applyFeedback({
+    required String operationId,
+    required String ruleId,
+    required String ruleVersion,
+    required String action,
+    int? minutes,
+  }) async {
+    const timedActions = {'snooze', 'allow'};
+    const actions = {'complete', 'snooze', 'allow', 'resume'};
+    if (!actions.contains(action)) {
+      throw ArgumentError.value(action, 'action', '不支持的反馈操作');
+    }
+    if (timedActions.contains(action)) {
+      if (minutes == null || minutes < 1 || minutes > 1440) {
+        throw ArgumentError.value(minutes, 'minutes', '必须为 1 到 1440 分钟');
+      }
+    } else if (minutes != null) {
+      throw ArgumentError.value(minutes, 'minutes', '此操作不能包含分钟数');
+    }
+
+    final arguments = <String, Object?>{
+      'operationId': operationId,
+      'ruleId': ruleId,
+      'ruleVersion': ruleVersion,
+      'action': action,
+    };
+    if (minutes != null) arguments['minutes'] = minutes;
+    final result = await _channel.invokeMapMethod<dynamic, dynamic>(
+      'applyFeedback',
+      arguments,
+    );
+    if (result == null) {
+      throw PlatformException(code: 'empty_snapshot', message: '反馈操作后未返回最新状态。');
+    }
+    return SupervisionSnapshot.fromMap(result);
+  }
+
   Future<void> openUsageAccess() => _channel.invokeMethod('openUsageAccess');
 
   Future<void> requestNotifications() =>
       _channel.invokeMethod('requestNotifications');
+}
+
+String createFeedbackOperationId() {
+  final random = Random.secure();
+  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = bytes.map((value) => value.toRadixString(16).padLeft(2, '0'));
+  final value = hex.join();
+  return '${value.substring(0, 8)}-${value.substring(8, 12)}-'
+      '${value.substring(12, 16)}-${value.substring(16, 20)}-'
+      '${value.substring(20)}';
 }

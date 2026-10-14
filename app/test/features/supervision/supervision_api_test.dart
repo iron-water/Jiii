@@ -71,6 +71,45 @@ void main() {
     expect(snapshot.notificationsAllowed, isFalse);
     expect(snapshot.serviceRunning, isFalse);
     expect(snapshot.lastObservedPackage, isNull);
+    expect(snapshot.ruleStates, isEmpty);
+    expect(snapshot.feedback, isEmpty);
+  });
+
+  test('snapshot decodes rule feedback state and operation history', () {
+    final snapshot = SupervisionSnapshot.fromMap({
+      'schemaVersion': 1,
+      'enabled': false,
+      'rules': [],
+      'events': [],
+      'ruleStates': [
+        {
+          'ruleId': 'r1',
+          'ruleVersion': 'version-1',
+          'suppressedUntilMs': 1234,
+          'completed': false,
+        }
+      ],
+      'feedback': [
+        {
+          'operationId': 'op-1',
+          'ruleId': 'r1',
+          'ruleVersion': 'version-1',
+          'action': 'snooze',
+          'atMs': 1000,
+          'untilMs': 1234,
+        }
+      ],
+      'usageAccess': false,
+      'notificationsAllowed': false,
+      'serviceRunning': false,
+      'lastObservedPackage': null,
+      'lastObservedAtMs': null,
+    });
+
+    expect(snapshot.ruleStates.single.ruleVersion, 'version-1');
+    expect(snapshot.ruleStates.single.suppressedUntilMs, 1234);
+    expect(snapshot.feedback.single.action, 'snooze');
+    expect(snapshot.feedback.single.untilMs, 1234);
   });
 
   test('API invokes channel with the Map/List protocol', () async {
@@ -106,12 +145,94 @@ void main() {
 
     await api.saveRules([rule]);
     await api.setEnabled(true);
+    await api.applyFeedback(
+      operationId: '00000000-0000-4000-8000-000000000001',
+      ruleId: 'r1',
+      ruleVersion: 'v1',
+      action: 'snooze',
+      minutes: 10,
+    );
+    await api.applyFeedback(
+      operationId: '00000000-0000-4000-8000-000000000002',
+      ruleId: 'r1',
+      ruleVersion: 'v1',
+      action: 'complete',
+    );
 
-    expect(calls.map((call) => call.method), ['saveRules', 'setEnabled']);
+    expect(calls.map((call) => call.method), [
+      'saveRules',
+      'setEnabled',
+      'applyFeedback',
+      'applyFeedback',
+    ]);
     expect(calls.first.arguments, {
       'rules': [rule.toMap()]
     });
-    expect(calls.last.arguments, {'enabled': true});
+    expect(calls[1].arguments, {'enabled': true});
+    expect(calls[2].arguments, {
+      'operationId': '00000000-0000-4000-8000-000000000001',
+      'ruleId': 'r1',
+      'ruleVersion': 'v1',
+      'action': 'snooze',
+      'minutes': 10,
+    });
+    expect(calls[3].arguments, {
+      'operationId': '00000000-0000-4000-8000-000000000002',
+      'ruleId': 'r1',
+      'ruleVersion': 'v1',
+      'action': 'complete',
+    });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+  });
+
+  test('operation IDs are random version 4 UUIDs', () {
+    final id = createFeedbackOperationId();
+    expect(
+      id,
+      matches(RegExp(
+        r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      )),
+    );
+  });
+
+  test('timed feedback validates minutes and untimed actions omit them',
+      () async {
+    const channel = MethodChannel('test.supervision.validation');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+            channel,
+            (call) async => {
+                  'schemaVersion': 1,
+                  'enabled': false,
+                  'rules': [],
+                  'events': [],
+                  'usageAccess': false,
+                  'notificationsAllowed': false,
+                  'serviceRunning': false,
+                  'lastObservedPackage': null,
+                  'lastObservedAtMs': null,
+                });
+    final api = SupervisionApi(channel: channel);
+    await expectLater(
+      api.applyFeedback(
+        operationId: 'op',
+        ruleId: 'r',
+        ruleVersion: 'v',
+        action: 'snooze',
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      api.applyFeedback(
+        operationId: 'op',
+        ruleId: 'r',
+        ruleVersion: 'v',
+        action: 'complete',
+        minutes: 10,
+      ),
+      throwsArgumentError,
+    );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
   });
