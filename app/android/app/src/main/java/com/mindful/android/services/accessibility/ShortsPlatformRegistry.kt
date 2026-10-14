@@ -6,6 +6,7 @@ import com.mindful.android.AppConstants.REDDIT_PACKAGE
 import com.mindful.android.AppConstants.SNAPCHAT_PACKAGE
 import com.mindful.android.AppConstants.YOUTUBE_PACKAGE
 import com.mindful.android.enums.PlatformFeatures
+import java.util.Collections
 
 /**
  * Central, read-only registry of the wiring metadata for every existing
@@ -45,48 +46,68 @@ internal object ShortsPlatformRegistry {
         PlatformFeatures.INSTAGRAM_REELS to PlatformMetadata(
             packageName = INSTAGRAM_PACKAGE,
             maxSessionGapMs = 90 * 1000L,
-            urlMarkers = listOf("instagram.com/reels/", "m.instagram.com/reels/"),
+            urlMarkers = Collections.unmodifiableList(
+                listOf("instagram.com/reels/", "m.instagram.com/reels/")
+            ),
         ),
         PlatformFeatures.INSTAGRAM_EXPLORE to PlatformMetadata(
             packageName = INSTAGRAM_PACKAGE,
             maxSessionGapMs = 90 * 1000L,
-            urlMarkers = listOf("instagram.com/explore/", "m.instagram.com/explore/"),
+            urlMarkers = Collections.unmodifiableList(
+                listOf("instagram.com/explore/", "m.instagram.com/explore/")
+            ),
         ),
         PlatformFeatures.SNAPCHAT_SPOTLIGHT to PlatformMetadata(
             packageName = SNAPCHAT_PACKAGE,
             maxSessionGapMs = 60 * 1000L,
-            urlMarkers = listOf(
-                "snapchat.com/spotlight/",
-                "m.snapchat.com/spotlight/",
-                "web.snapchat.com/spotlight/",
+            urlMarkers = Collections.unmodifiableList(
+                listOf(
+                    "snapchat.com/spotlight/",
+                    "m.snapchat.com/spotlight/",
+                    "web.snapchat.com/spotlight/",
+                )
             ),
         ),
         PlatformFeatures.SNAPCHAT_DISCOVER to PlatformMetadata(
             packageName = SNAPCHAT_PACKAGE,
             maxSessionGapMs = 60 * 1000L,
-            urlMarkers = listOf(
-                "snapchat.com/discover/",
-                "m.snapchat.com/discover/",
-                "web.snapchat.com/discover/",
+            urlMarkers = Collections.unmodifiableList(
+                listOf(
+                    "snapchat.com/discover/",
+                    "m.snapchat.com/discover/",
+                    "web.snapchat.com/discover/",
+                )
             ),
         ),
         PlatformFeatures.FACEBOOK_REELS to PlatformMetadata(
             packageName = FACEBOOK_PACKAGE,
             maxSessionGapMs = 90 * 1000L,
-            urlMarkers = listOf("facebook.com/reel/", "m.facebook.com/reel/"),
+            urlMarkers = Collections.unmodifiableList(
+                listOf("facebook.com/reel/", "m.facebook.com/reel/")
+            ),
         ),
         PlatformFeatures.REDDIT_SHORTS to PlatformMetadata(
             packageName = REDDIT_PACKAGE,
             maxSessionGapMs = 60 * 1000L,
             // Reddit has no browser URL support; keep the marker list empty.
-            urlMarkers = emptyList(),
+            urlMarkers = Collections.unmodifiableList(emptyList()),
         ),
         PlatformFeatures.YOUTUBE_SHORTS to PlatformMetadata(
             packageName = YOUTUBE_PACKAGE,
             maxSessionGapMs = 3 * 60 * 1000L,
-            urlMarkers = listOf("youtube.com/shorts/", "m.youtube.com/shorts/"),
+            urlMarkers = Collections.unmodifiableList(
+                listOf("youtube.com/shorts/", "m.youtube.com/shorts/")
+            ),
         ),
     )
+
+    /**
+     * `mapOf` still returns a LinkedHashMap at runtime on the JVM; wrap it so a
+     * leaked `allMetadata` view cannot be cast to `MutableMap` and written
+     * through into registry state.
+     */
+    private val immutableMetadata: Map<PlatformFeatures, PlatformMetadata> =
+        Collections.unmodifiableMap(metadata)
 
     init {
         // A feature missing from this table must fail loudly instead of being
@@ -100,10 +121,12 @@ internal object ShortsPlatformRegistry {
     }
 
     /**
-     * Read-only view of every feature's wiring metadata.
+     * Truly read-only view of every feature's wiring metadata. The Kotlin
+     * `Map` type is only a compile-time projection, so this returns
+     * [Collections.unmodifiableMap] instead of the live backing table.
      */
     internal val allMetadata: Map<PlatformFeatures, PlatformMetadata>
-        get() = metadata
+        get() = immutableMetadata
 
     /**
      * @return the official package wired to [feature], or null when the feature

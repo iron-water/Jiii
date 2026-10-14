@@ -164,11 +164,57 @@ class ShortsPlatformRegistryTest {
                 meta.packageName, ShortsPlatformRegistry.packageFor(feature)
             )
         }
-        // Mutating the returned view must not be possible.
-        assertThrows(ClassCastException::class.java) {
+        // The map must reject mutation (put / remove / clear) with
+        // UnsupportedOperationException, not merely cast-fail.
+        val original = all[PlatformFeatures.REDDIT_SHORTS]
+        assertThrows(UnsupportedOperationException::class.java) {
             @Suppress("UNCHECKED_CAST")
             (all as MutableMap<PlatformFeatures, Any>)[PlatformFeatures.REDDIT_SHORTS] =
                 "tampered"
+        }
+        assertThrows(UnsupportedOperationException::class.java) {
+            @Suppress("UNCHECKED_CAST")
+            (all as MutableMap<PlatformFeatures, Any>).clear()
+        }
+        // Internal state must not have been written through.
+        assertEquals(original, all[PlatformFeatures.REDDIT_SHORTS])
+        assertEquals(
+            "com.reddit.frontpage",
+            ShortsPlatformRegistry.packageFor(PlatformFeatures.REDDIT_SHORTS)
+        )
+    }
+
+    @Test
+    fun urlMarkersAreDeeplyUnmodifiable() {
+        for (feature in PlatformFeatures.entries) {
+            val meta = ShortsPlatformRegistry.allMetadata[feature]!!
+            // add / set(index) / remove / clear must all throw; a plain
+            // Kotlin listOf() is only read-only at compile time and MutableList
+            // set() on an unmodifiableList must fail too.
+            assertThrows(UnsupportedOperationException::class.java) {
+                @Suppress("UNCHECKED_CAST")
+                (meta.urlMarkers as MutableList<String>).add("evil.example/")
+            }
+            assertThrows(UnsupportedOperationException::class.java) {
+                @Suppress("UNCHECKED_CAST")
+                (meta.urlMarkers as MutableList<String>).clear()
+            }
+            if (meta.urlMarkers.isNotEmpty()) {
+                assertThrows(UnsupportedOperationException::class.java) {
+                    @Suppress("UNCHECKED_CAST")
+                    (meta.urlMarkers as MutableList<String>)[0] = "evil.example/"
+                }
+                assertThrows(UnsupportedOperationException::class.java) {
+                    @Suppress("UNCHECKED_CAST")
+                    (meta.urlMarkers as MutableList<String>).removeAt(0)
+                }
+            }
+            // Values must still be the original markers for this feature.
+            assertEquals(
+                "urlMarkers drifted for $feature",
+                ShortsPlatformRegistry.allMetadata[feature]!!.urlMarkers,
+                meta.urlMarkers
+            )
         }
     }
 }
