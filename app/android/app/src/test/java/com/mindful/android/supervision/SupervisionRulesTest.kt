@@ -26,6 +26,8 @@ class SupervisionRulesTest {
         val r = rule(kind = "avoidApp", packageName = "org.example.app")
         assertFalse(SupervisionRules.matchesAvoidApp(r, 150, null))
         assertFalse(SupervisionRules.matchesAvoidApp(r, 150, ""))
+        assertFalse(SupervisionRules.matchesAvoidApp(r, 150, "unknown"))
+        assertFalse(SupervisionRules.isPackageName("missing-package-name"))
         assertFalse(SupervisionRules.matchesAvoidApp(r, 150, "org.example.other"))
         assertTrue(SupervisionRules.matchesAvoidApp(r, 150, "org.example.app"))
     }
@@ -79,7 +81,7 @@ class SupervisionRulesTest {
         ), 126).packageName)
         assertNull(reducer.reduce(null, 127).packageName)
         assertNull(reducer.reduce(listOf(
-            ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, null, 128),
+            ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "unknown", 128),
         ), 129).packageName)
         reducer.reduce(listOf(ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "org.known", 130)), 131)
         assertNull(reducer.reduce(listOf(
@@ -98,6 +100,21 @@ class SupervisionRulesTest {
             notifyReturnedNormally = true))
         assertFalse(ReminderNotificationPolicy.wasSuccessfullyPosted(channelEnabled = true,
             notifyReturnedNormally = false))
+    }
+
+    @Test fun notificationSettingsActionRecoversOldAndroidAndPermanentDenial() {
+        assertEquals(ReminderNotificationPolicy.SettingsAction.OPEN_APP_SETTINGS,
+            ReminderNotificationPolicy.settingsAction(32, true, false, true, 0, false))
+        assertEquals(ReminderNotificationPolicy.SettingsAction.REQUEST_PERMISSION,
+            ReminderNotificationPolicy.settingsAction(35, false, false, true, 0, false))
+        assertEquals(ReminderNotificationPolicy.SettingsAction.OPEN_APP_SETTINGS,
+            ReminderNotificationPolicy.settingsAction(35, false, false, true, 1, false))
+        assertEquals(ReminderNotificationPolicy.SettingsAction.REQUEST_PERMISSION,
+            ReminderNotificationPolicy.settingsAction(35, false, false, true, 2, true))
+        assertEquals(ReminderNotificationPolicy.SettingsAction.OPEN_CHANNEL_SETTINGS,
+            ReminderNotificationPolicy.settingsAction(35, true, true, false, 1, false))
+        assertEquals(ReminderNotificationPolicy.SettingsAction.NONE,
+            ReminderNotificationPolicy.settingsAction(35, true, true, true, 1, false))
     }
 
     @Test fun avoidAppCooldownBlocksUntilThresholdAndRuleChangesResetIt() {
@@ -135,6 +152,9 @@ class SupervisionRulesTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             SupervisionRules.parseRules(listOf(base + ("cooldownMinutes" to 1441)))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SupervisionRules.parseRules(listOf(base + ("kind" to "avoidApp") + ("packageName" to "unknown")))
         }
     }
 }

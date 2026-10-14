@@ -118,26 +118,25 @@ class SupervisionBridge(private val activity: Activity) {
             .getNotificationChannel(SupervisionService.REMINDER_CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE
 
     private fun requestOrOpenNotificationSettings() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            val prefs = activity.getSharedPreferences("jiii_supervision_v1", Context.MODE_PRIVATE)
-            val attempts = prefs.getInt("notificationPermissionRequests", 0)
-            if (attempts == 0 || ActivityCompat.shouldShowRequestPermissionRationale(
-                    activity, Manifest.permission.POST_NOTIFICATIONS
-                )) {
+        val permissionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        val prefs = activity.getSharedPreferences("jiii_supervision_v1", Context.MODE_PRIVATE)
+        val attempts = prefs.getInt("notificationPermissionRequests", 0)
+        val rationale = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionGranted &&
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+        when (ReminderNotificationPolicy.settingsAction(Build.VERSION.SDK_INT, permissionGranted,
+            notificationsAllowed(), !reminderChannelDisabled(), attempts, rationale)) {
+            ReminderNotificationPolicy.SettingsAction.REQUEST_PERMISSION -> {
                 prefs.edit().putInt("notificationPermissionRequests", attempts + 1).apply()
                 ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
-                return
             }
-            openAppNotificationSettings()
-            return
-        }
-        if (reminderChannelDisabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            activity.startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
-                .putExtra(Settings.EXTRA_CHANNEL_ID, SupervisionService.REMINDER_CHANNEL_ID))
-        } else if (!notificationsAllowed()) {
-            openAppNotificationSettings()
+            ReminderNotificationPolicy.SettingsAction.OPEN_APP_SETTINGS -> openAppNotificationSettings()
+            ReminderNotificationPolicy.SettingsAction.OPEN_CHANNEL_SETTINGS -> activity.startActivity(
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, SupervisionService.REMINDER_CHANNEL_ID)
+            )
+            ReminderNotificationPolicy.SettingsAction.NONE -> Unit
         }
     }
 

@@ -2,6 +2,10 @@ package com.mindful.android.supervision
 
 /** Pure validation and rule matching shared by the bridge and background service. */
 internal object SupervisionRules {
+    private val packageNamePattern = Regex("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+")
+
+    fun isPackageName(value: String?): Boolean = value != null && packageNamePattern.matches(value)
+
     data class Rule(
         val id: String,
         val title: String,
@@ -59,7 +63,7 @@ internal object SupervisionRules {
             require(id.isNotBlank() && id.length <= 80) { "rule[$index].id is invalid" }
             require(title.isNotEmpty() && title.length <= 120) { "rule[$index].title is invalid" }
             require(kind == "task" || kind == "avoidApp") { "rule[$index].kind is invalid" }
-            require(kind != "avoidApp" || packageName.isNotBlank()) { "rule[$index].packageName is required" }
+            require(kind != "avoidApp" || isPackageName(packageName)) { "rule[$index].packageName is invalid" }
             require(kind != "task" || packageName.isEmpty()) { "task packageName must be empty" }
             require(starts >= 0 && ends > starts) { "rule[$index] time range is invalid" }
             require(cooldown in 1..1440) { "rule[$index].cooldownMinutes is invalid" }
@@ -74,7 +78,7 @@ internal object SupervisionRules {
 
     fun matchesAvoidApp(rule: Rule, nowMs: Long, observedPackage: String?): Boolean =
         rule.kind == "avoidApp" && isActive(rule, nowMs) &&
-            !observedPackage.isNullOrBlank() && observedPackage == rule.packageName
+            isPackageName(observedPackage) && observedPackage == rule.packageName
 
     fun shouldAlertAvoidApp(
         rule: Rule,
@@ -99,7 +103,7 @@ internal class ForegroundReducer(private val startedAtMs: Long) {
         else for (event in events) {
             if (event.atMs < startedAtMs || event.atMs > nowMs) continue
             when (event.kind) {
-                Kind.RESUMED -> if (!event.packageName.isNullOrBlank()) {
+                Kind.RESUMED -> if (SupervisionRules.isPackageName(event.packageName)) {
                     packageName = event.packageName
                     observedAtMs = event.atMs
                 } else clear()
@@ -114,9 +118,28 @@ internal class ForegroundReducer(private val startedAtMs: Long) {
 }
 
 internal object ReminderNotificationPolicy {
+    enum class SettingsAction { REQUEST_PERMISSION, OPEN_APP_SETTINGS, OPEN_CHANNEL_SETTINGS, NONE }
+
     fun channelEnabled(apiLevel: Int, channelImportance: Int?): Boolean =
         apiLevel < 26 || (channelImportance != null && channelImportance > 0)
 
     fun wasSuccessfullyPosted(channelEnabled: Boolean, notifyReturnedNormally: Boolean): Boolean =
         channelEnabled && notifyReturnedNormally
+
+    fun settingsAction(
+        apiLevel: Int,
+        permissionGranted: Boolean,
+        appNotificationsEnabled: Boolean,
+        channelEnabled: Boolean,
+        requestAttempts: Int,
+        shouldShowRationale: Boolean,
+    ): SettingsAction {
+        if (apiLevel >= 33 && !permissionGranted) {
+            return if (requestAttempts == 0 || shouldShowRationale) SettingsAction.REQUEST_PERMISSION
+            else SettingsAction.OPEN_APP_SETTINGS
+        }
+        if (!appNotificationsEnabled) return SettingsAction.OPEN_APP_SETTINGS
+        if (apiLevel >= 26 && !channelEnabled) return SettingsAction.OPEN_CHANNEL_SETTINGS
+        return SettingsAction.NONE
+    }
 }
