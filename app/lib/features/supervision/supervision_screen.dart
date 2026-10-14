@@ -1,0 +1,628 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:mindful/core/services/method_channel_service.dart';
+import 'package:mindful/features/supervision/supervision_api.dart';
+import 'package:mindful/models/app_info.dart';
+
+/// Local rule supervision controls. The navigation owner supplies this const entry.
+class SupervisionScreen extends StatefulWidget {
+  const SupervisionScreen({super.key, this.api});
+
+  final SupervisionApi? api;
+
+  @override
+  State<SupervisionScreen> createState() => _SupervisionScreenState();
+}
+
+class _SupervisionScreenState extends State<SupervisionScreen>
+    with WidgetsBindingObserver {
+  late final SupervisionApi _api = widget.api ?? SupervisionApi();
+  SupervisionSnapshot? _snapshot;
+  bool _loading = true;
+  bool _busy = false;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  Future<void> _load() async {
+    if (_busy) return;
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
+    try {
+      final fresh = await _api.getSnapshot();
+      if (!mounted) return;
+      setState(() {
+        _snapshot = fresh;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = _errorText(error);
+      });
+    }
+  }
+
+  Future<bool> _save(List<SupervisionRule> rules) async {
+    if (_busy || _snapshot == null) return false;
+    setState(() => _busy = true);
+    try {
+      final fresh = await _api.saveRules(rules);
+      if (!mounted) return false;
+      setState(() {
+        _snapshot = fresh;
+        _busy = false;
+      });
+      return true;
+    } catch (error) {
+      if (!mounted) return false;
+      setState(() => _busy = false);
+      _showError(error);
+      return false;
+    }
+  }
+
+  Future<void> _setEnabled(bool enabled) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final fresh = await _api.setEnabled(enabled);
+      if (!mounted) return;
+      setState(() {
+        _snapshot = fresh;
+        _busy = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showError(error);
+    }
+  }
+
+  Future<void> _permissionAction(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+      if (!mounted) return;
+      setState(() => _busy = false);
+      // Settings/permission UI can change app state; refresh now and again on resume.
+      await _load();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showError(error);
+    }
+  }
+
+  void _showError(Object error) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(_errorText(error))),
+    );
+  }
+
+  Future<void> _editRule([SupervisionRule? existing]) async {
+    final snapshot = _snapshot;
+    if (snapshot == null || _busy) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => _RuleEditor(
+        existing: existing,
+        onSave: (rule) async {
+          final rules = [...snapshot.rules];
+          final index = rules.indexWhere((item) => item.id == rule.id);
+          if (index < 0) {
+            rules.add(rule);
+          } else {
+            rules[index] = rule;
+          }
+          final saved = await _save(rules);
+          if (saved && dialogContext.mounted) {
+            Navigator.of(dialogContext).pop();
+          }
+          return saved;
+        },
+      ),
+    );
+  }
+
+  Future<void> _deleteRule(SupervisionRule rule) async {
+    final snapshot = _snapshot;
+    if (snapshot == null || _busy) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('删除规则？'),
+        content: Text('“${rule.title}”将从监督规则中移除。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('删除'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _save(snapshot.rules.where((item) => item.id != rule.id).toList());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final snapshot = _snapshot;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('本地监督'),
+        actions: [
+          IconButton(
+            tooltip: '重新加载',
+            onPressed: _busy ? null : _load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      floatingActionButton: snapshot == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _busy ? null : () => _editRule(),
+              icon: const Icon(Icons.add),
+              label: const Text('添加规则'),
+            ),
+      body: _loading && snapshot == null
+          ? const Center(child: CircularProgressIndicator())
+          : snapshot == null
+              ? _loadFailure()
+              : _content(snapshot),
+    );
+  }
+
+  Widget _loadFailure() => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off_outlined, size: 40),
+              const SizedBox(height: 12),
+              Text(_loadError ?? '无法读取监督状态。'),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: _load, child: const Text('重试')),
+            ],
+          ),
+        ),
+      );
+
+  Widget _content(SupervisionSnapshot snapshot) {
+    final observed = snapshot.lastObservedPackage;
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+        children: [
+          if (_loadError != null)
+            Card(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: ListTile(
+                leading: const Icon(Icons.error_outline),
+                title: Text('刷新失败：$_loadError'),
+              ),
+            ),
+          Card(
+            child: SwitchListTile.adaptive(
+              title: const Text('启用监督'),
+              subtitle: Text(snapshot.serviceRunning
+                  ? '后台监督服务正在运行'
+                  : snapshot.enabled
+                      ? '已开启配置，服务当前未运行'
+                      : '监督服务已停止'),
+              value: snapshot.enabled,
+              onChanged: _busy ? null : _setEnabled,
+              secondary: const Icon(Icons.shield_outlined),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _sectionTitle(context, '所需权限'),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(snapshot.usageAccess
+                      ? Icons.check_circle
+                      : Icons.warning_amber),
+                  title: const Text('使用情况访问'),
+                  subtitle: Text(snapshot.usageAccess ? '已授权' : '未授权，无法观察前台应用'),
+                  trailing: snapshot.usageAccess
+                      ? null
+                      : TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => _permissionAction(_api.openUsageAccess),
+                          child: const Text('打开设置'),
+                        ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: Icon(snapshot.notificationsAllowed
+                      ? Icons.notifications_active_outlined
+                      : Icons.notifications_off_outlined),
+                  title: const Text('通知权限'),
+                  subtitle: Text(snapshot.notificationsAllowed ? '已允许' : '未允许，提醒可能无法送达'),
+                  trailing: snapshot.notificationsAllowed
+                      ? null
+                      : TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => _permissionAction(_api.requestNotifications),
+                          child: const Text('请求权限'),
+                        ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          _sectionTitle(context, '当前观察'),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.visibility_outlined),
+              title: Text(observed == null ? '暂无观察结果' : observed),
+              subtitle: Text(snapshot.lastObservedAtMs == null
+                  ? '启动或权限状态未知时会保持为空'
+                  : '最近观察：${_dateTime(snapshot.lastObservedAtMs!)}'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _sectionTitle(context, '规则 (${snapshot.rules.length})'),
+          if (snapshot.rules.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(18),
+                child: Text('还没有规则。添加任务提醒或应用使用提醒。'),
+              ),
+            )
+          else
+            ...snapshot.rules.map(_ruleTile),
+          const SizedBox(height: 8),
+          _sectionTitle(context, '最近通知'),
+          if (snapshot.events.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(18),
+                child: Text('尚无已发送的监督提醒。'),
+              ),
+            )
+          else
+            ...snapshot.events.map(_eventTile),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                snapshot.error == null
+                    ? '本地规则模式 · 不包含 AI 判断或强制屏蔽。'
+                    : '服务状态：${snapshot.error}\n本地规则模式 · 不包含 AI 判断或强制屏蔽。',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ruleTile(SupervisionRule rule) => Card(
+        child: ListTile(
+          leading: Icon(rule.kind == 'task' ? Icons.task_alt : Icons.app_blocking),
+          title: Text(rule.title),
+          subtitle: Text(
+            '${rule.enabled ? '已启用' : '已停用'} · ${rule.kind == 'task' ? '任务提醒' : '应用使用提醒'}${rule.packageName.isEmpty ? '' : ' · ${rule.packageName}'}\n'
+            '${_dateTime(rule.startsAtMs)} – ${_dateTime(rule.endsAtMs)} · 冷却 ${rule.cooldownMinutes} 分钟',
+          ),
+          isThreeLine: true,
+          trailing: PopupMenuButton<String>(
+            enabled: !_busy,
+            onSelected: (action) {
+              if (action == 'edit') _editRule(rule);
+              if (action == 'toggle') {
+                _save(_snapshot!.rules
+                    .map((item) => item.id == rule.id
+                        ? SupervisionRule(
+                            id: item.id,
+                            title: item.title,
+                            kind: item.kind,
+                            packageName: item.packageName,
+                            startsAtMs: item.startsAtMs,
+                            endsAtMs: item.endsAtMs,
+                            enabled: !item.enabled,
+                            cooldownMinutes: item.cooldownMinutes,
+                          )
+                        : item)
+                    .toList());
+              }
+              if (action == 'delete') _deleteRule(rule);
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'toggle',
+                child: Text(rule.enabled ? '停用规则' : '启用规则'),
+              ),
+              const PopupMenuItem(value: 'edit', child: Text('编辑')),
+              const PopupMenuItem(value: 'delete', child: Text('删除')),
+            ],
+          ),
+        ),
+      );
+
+  Widget _eventTile(SupervisionEvent event) => Card(
+        child: ListTile(
+          leading: const Icon(Icons.notifications_none),
+          title: Text(event.title),
+          subtitle: Text(
+            '${event.message}\n${_dateTime(event.atMs)}${event.packageName.isEmpty ? '' : ' · ${event.packageName}'}',
+          ),
+          isThreeLine: true,
+        ),
+      );
+
+  Widget _sectionTitle(BuildContext context, String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+      );
+
+  String _dateTime(int ms) => MaterialLocalizations.of(context)
+      .formatShortDate(DateTime.fromMillisecondsSinceEpoch(ms)) +
+      ' ' +
+      MaterialLocalizations.of(context)
+          .formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(ms)));
+
+  String _errorText(Object error) {
+    if (error is PlatformException && error.message?.isNotEmpty == true) {
+      return error.message!;
+    }
+    return '操作失败：$error';
+  }
+}
+
+class _RuleEditor extends StatefulWidget {
+  const _RuleEditor({required this.existing, required this.onSave});
+
+  final SupervisionRule? existing;
+  final Future<bool> Function(SupervisionRule rule) onSave;
+
+  @override
+  State<_RuleEditor> createState() => _RuleEditorState();
+}
+
+class _RuleEditorState extends State<_RuleEditor> {
+  late final TextEditingController _title =
+      TextEditingController(text: widget.existing?.title ?? '');
+  late String _kind = widget.existing?.kind ?? 'task';
+  late String _packageName = widget.existing?.packageName ?? '';
+  late DateTime _start = widget.existing == null
+      ? DateTime.now().add(const Duration(minutes: 5))
+      : DateTime.fromMillisecondsSinceEpoch(widget.existing!.startsAtMs);
+  late DateTime _end = widget.existing == null
+      ? DateTime.now().add(const Duration(hours: 1))
+      : DateTime.fromMillisecondsSinceEpoch(widget.existing!.endsAtMs);
+  late int _cooldown = widget.existing?.cooldownMinutes ?? 10;
+  bool _saving = false;
+  bool _choosingApp = false;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDateTime(bool isStart) async {
+    final initial = isStart ? _start : _end;
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      lastDate: DateTime.now().add(const Duration(days: 3650)),
+      helpText: isStart ? '选择开始日期' : '选择结束日期',
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (time == null || !mounted) return;
+    final value = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    setState(() {
+      if (isStart) {
+        _start = value;
+      } else {
+        _end = value;
+      }
+    });
+  }
+
+  Future<void> _chooseApp() async {
+    if (_choosingApp) return;
+    setState(() => _choosingApp = true);
+    List<AppInfo> apps;
+    try {
+      apps = await MethodChannelService.instance.fetchDeviceAppsInfo();
+    } catch (_) {
+      apps = [];
+    }
+    if (!mounted) return;
+    setState(() => _choosingApp = false);
+    final selected = await showModalBottomSheet<AppInfo>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * .7,
+          child: apps.isEmpty
+              ? const Center(child: Text('无法读取设备应用列表。'))
+              : ListView.builder(
+                  itemCount: apps.length,
+                  itemBuilder: (context, index) {
+                    final app = apps[index];
+                    return ListTile(
+                      leading: app.icon.isEmpty
+                          ? const Icon(Icons.apps)
+                          : Image.memory(app.icon, width: 32, height: 32),
+                      title: Text(app.name),
+                      subtitle: Text(app.packageName),
+                      onTap: () => Navigator.pop(context, app),
+                    );
+                  },
+                ),
+        ),
+      ),
+    );
+    if (selected != null && mounted) {
+      setState(() {
+        _packageName = selected.packageName;
+        if (_title.text.trim().isEmpty) _title.text = selected.name;
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    final title = _title.text.trim();
+    if (title.isEmpty || title.length > 120) {
+      _message('标题需为 1 到 120 个字符。');
+      return;
+    }
+    if (_kind == 'avoidApp' && _packageName.trim().isEmpty) {
+      _message('请选择要观察的应用。');
+      return;
+    }
+    if (_end.millisecondsSinceEpoch <= _start.millisecondsSinceEpoch) {
+      _message('结束时间必须晚于开始时间。');
+      return;
+    }
+    setState(() => _saving = true);
+    final rule = SupervisionRule(
+      id: widget.existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      title: title,
+      kind: _kind,
+      packageName: _kind == 'task' ? '' : _packageName.trim(),
+      startsAtMs: _start.millisecondsSinceEpoch,
+      endsAtMs: _end.millisecondsSinceEpoch,
+      enabled: widget.existing?.enabled ?? true,
+      cooldownMinutes: _cooldown,
+    );
+    final saved = await widget.onSave(rule);
+    if (mounted) setState(() => _saving = false);
+    // The dialog stays open after failures so its controllers retain the user's input.
+    if (!saved && mounted) return;
+  }
+
+  void _message(String message) => ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(message)));
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.existing == null ? '新建规则' : '编辑规则'),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _title,
+                  maxLength: 120,
+                  decoration: const InputDecoration(labelText: '标题'),
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'task', label: Text('任务提醒')),
+                    ButtonSegment(value: 'avoidApp', label: Text('应用提醒')),
+                  ],
+                  selected: {_kind},
+                  onSelectionChanged: _saving
+                      ? null
+                      : (value) => setState(() => _kind = value.first),
+                ),
+                if (_kind == 'avoidApp') ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _saving || _choosingApp ? null : _chooseApp,
+                    icon: const Icon(Icons.apps),
+                    label: Text(_choosingApp
+                        ? '正在读取…'
+                        : _packageName.isEmpty
+                            ? '选择应用'
+                            : _packageName),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: _saving ? null : () => _pickDateTime(true),
+                  child: Text('开始：${_format(_start)}'),
+                ),
+                OutlinedButton(
+                  onPressed: _saving ? null : () => _pickDateTime(false),
+                  child: Text('结束：${_format(_end)}'),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<int>(
+                  value: _cooldown,
+                  decoration: const InputDecoration(labelText: '提醒冷却时间'),
+                  items: [1, 5, 10, 15, 30, 60, 120, 360, 720, 1440]
+                      .map((value) => DropdownMenuItem(
+                            value: value,
+                            child: Text('$value 分钟'),
+                          ))
+                      .toList(),
+                  onChanged: _saving
+                      ? null
+                      : (value) {
+                          if (value != null) setState(() => _cooldown = value);
+                        },
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.pop(context),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _submit,
+            child: _saving
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('保存'),
+          ),
+        ],
+      );
+
+  String _format(DateTime value) =>
+      '${MaterialLocalizations.of(context).formatShortDate(value)} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(value))}';
+}
