@@ -33,6 +33,16 @@
 
 上述为API36专用模拟器与模块测试证据，不等于真机或完整产品验收。
 
+### M2b 观察时间线已验证范围
+
+- [x] 切换Settings/Launcher/Jiii、启动未知恢复、连续状态去重、熄屏null及唤醒恢复（R3）。
+- [x] 启停session、停止后读取不追加、force-stop前后12条观察保留（R3）。
+- [x] 观察列表正确截图及原AVD重新启动后旧数据保留（R3-PERMISSION）。
+- [x] appops撤usage后enabled=false/无服务及缺权限UI，随后恢复权限（ADB测试配置，不等于用户授权UI）。
+- [ ] permission_revoked停止记录及缺记录根因：无同刻回调日志，不能断言OS直接停止服务，待R3-DIAG。
+- [x] Flutter20/原生38与M2b debug APK（V3）。
+- [ ] 真实keyguard、OEM、OS内重启恢复及物理磁盘崩溃一致性。
+
 - [ ] 行为时间线与提醒反馈、延期/放行。
 - [ ] 自然语言目标经AI生成策略草案，机主确认后执行。
 - [ ] AI不可用时本地已确认策略仍可执行。
