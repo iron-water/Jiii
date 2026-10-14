@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+R3-DIAG报告纠正：旧证据另session已有serviceStopped/service_disabled，撤回R3-PERMISSION“OS未回调”因果断言；但诊断中boot/session和旧atMs存在计时歧义，不据此确认撤权触发路径。已派原免费会话R3-REVOKE最小对照：UI启用确认新session+真实运行，再用带date/uptime边界的appops撤权，采同session结果并恢复。与U4并行不超两执行者，源码不变。
+
 M3a启动：主控d55db7b冻结docs/M3-CONTRACT.md与U4任务书，AI配置/HTTPS可注入transport/严格草案/确认CAS协议；不使用机器凭证或真实付费模型调用，密钥仅内存。已创建新阶段独立U4执行会话+worktree，gpt-6.1-sol/high，client-new-thread:54ad2dfd-0cea-41e8-8a35-de48b00b9014，等待解析真实threadId。与原免费R3-DIAG只读原因核查并行，共两执行者。原生commitDraft主控待诊断完成后派独立包，先不超并行上限。
 
 R3-PERMISSION已核对idle/卡/起止40a928d及正确观察截图；AVD恢复后旧12条观察/规则/反馈保留，appops撤权限后配置关闭/无服务及缺权限UI通过，权限已恢复。此为ADB权限测试，不是系统授权UI。无permission_revoked记录是事实，但“OS直接停服务没onDestroy”缺日志证据，暂不接受因果断言，已派免费R3-DIAG只读核原启用/撤销序列，不阻塞独立AI配置开发。root旧adbkey不读取不暂存、不改动。
