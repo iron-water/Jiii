@@ -2,6 +2,8 @@
 
 原N1，gpt-6-luna/low，原P2 APK不重建，只操作JiiiM1/emulator-5584。起点主控最新HEAD。允许artifacts/P3-SCREEN/**及docs/tasks/P3-SCREEN-handoff.md；不改代码/旧证据、不提交、不清数据、不设置设备密码。
 
+收尾适用AGENTS.md“失败与阻塞收尾”：无论成功失败都先写可读交接卡，再主动回传主控并确认发送成功。入口无法确认也属于需回报的阻塞，不能无卡退出；临时权限必须恢复或明确报告未恢复。
+
 目的：先用无输入时间窗闭合证据，不为尚未确认的故障增加诊断构建。
 
 1. 核对P2包hash。UI创建当前有效的Settings avoidApp规则，1分钟冷却，保留旧规则。记录规则ID与事件基线。
