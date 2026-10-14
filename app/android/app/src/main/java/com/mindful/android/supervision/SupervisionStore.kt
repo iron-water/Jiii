@@ -80,6 +80,73 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
         commit(prefs.edit().putString("rules", rulesJson.toString()).putString("state", state.toString()))
     }
 
+    /** CAS, versions and the independent success log are written by one editor under one lock. */
+    fun commitDraft(value: SupervisionDraft.Request) = synchronized(PROCESS_LOCK) {
+        val request = SupervisionDraft.parseRequest(SupervisionDraft.requestMap(value))
+        val operations = try {
+            JSONArray(prefs.getString("draftOperations", "[]") ?: "[]")
+        } catch (_: Exception) { throw StorageException() }
+        for (index in 0 until operations.length()) {
+            val previous = try {
+                draftRequestFromJson(operations.getJSONObject(index))
+            } catch (_: Exception) { throw StorageException() }
+            if (previous.operationId != request.operationId) continue
+            if (previous != request) throw DraftException("operation_conflict")
+            if (pendingDraftWrites[prefs] == true) {
+                // commit(false) may have published the entire transaction in Android's memory.
+                // Recommit CURRENT values, preserving any intervening feedback/service writes.
+                // Never acknowledge that memory-only log as a durable success.
+                commit(prefs.edit()
+                    .putString("rules", prefs.getString("rules", "[]"))
+                    .putString("state", prefs.getString("state", "{}"))
+                    .putString("draftOperations", operations.toString()))
+                pendingDraftWrites.remove(prefs)
+            }
+            return@synchronized
+        }
+
+        // Fail closed on corrupt persisted rules; do not use the legacy forgiving reader here.
+        val currentRules = try {
+            val array = JSONArray(prefs.getString("rules", "[]") ?: "[]")
+            (0 until array.length()).map { ruleFromJson(array.getJSONObject(it)) }
+        } catch (_: Exception) { throw StorageException() }
+        if (currentRules != request.baseRules) throw DraftException("stale_draft")
+        require(currentRules.size + request.rules.size <= 50) { "at most 50 rules are allowed" }
+        require(request.rules.none { added -> currentRules.any { it.id == added.id } }) {
+            "draft rule ids must not collide with existing rules"
+        }
+
+        // Do not call readRulesLocked/saveRules: legacy version migration also belongs in this commit.
+        val root = try {
+            JSONObject(prefs.getString("state", "{}") ?: "{}")
+        } catch (_: Exception) { throw StorageException() }
+        val states = root.optJSONObject("rules") ?: JSONObject()
+        currentRules.forEach { rule ->
+            val old = states.optJSONObject(rule.id)
+            states.put(rule.id, if (old != null && old.optString("fingerprint") == rule.fingerprint())
+                withVersion(old) else newRuleState(rule))
+        }
+        request.rules.forEach { states.put(it.id, newRuleState(it)) }
+        root.put("rules", states)
+        val nextRules = JSONArray().apply { (currentRules + request.rules).forEach { put(ruleJson(it)) } }
+        val nextOperations = JSONArray().put(JSONObject(SupervisionDraft.requestMap(request)))
+        for (index in 0 until minOf(operations.length(), 99)) nextOperations.put(operations.getJSONObject(index))
+
+        pendingDraftWrites[prefs] = true
+        commit(prefs.edit().putString("rules", nextRules.toString()).putString("state", root.toString())
+            .putString("draftOperations", nextOperations.toString()))
+        pendingDraftWrites.remove(prefs)
+    }
+
+    private fun draftRequestFromJson(value: JSONObject): SupervisionDraft.Request {
+        fun rules(key: String): List<Map<String, Any>> {
+            val array = value.getJSONArray(key)
+            return (0 until array.length()).map { SupervisionDraft.ruleMap(ruleFromJson(array.getJSONObject(it))) }
+        }
+        return SupervisionDraft.parseRequest(mapOf("operationId" to value.getString("operationId"),
+            "baseRules" to rules("baseRules"), "rules" to rules("rules")))
+    }
+
     @Throws(StorageException::class)
     fun events(): List<SupervisionRules.Event> = synchronized(PROCESS_LOCK) {
         val array = try { JSONArray(prefs.getString("events", "[]")) } catch (_: Exception) { JSONArray() }
@@ -318,10 +385,12 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
 
     class StorageException : RuntimeException("storage_error")
     class FeedbackException(val code: String, message: String = code) : RuntimeException(message)
+    class DraftException(val code: String) : RuntimeException(code)
 
     companion object {
         private val PROCESS_LOCK = Any()
         private val pendingObservationWrites = WeakHashMap<SharedPreferences, Boolean>()
+        private val pendingDraftWrites = WeakHashMap<SharedPreferences, Boolean>()
         private fun isUuid(value: String): Boolean = runCatching {
             UUID.fromString(value).toString().equals(value, ignoreCase = true)
         }.getOrDefault(false)

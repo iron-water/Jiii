@@ -34,6 +34,11 @@ class SupervisionBridge(private val activity: Activity) {
                     store.applyFeedback(request, System.currentTimeMillis())
                     result.success(snapshot())
                 }
+                "commitDraft" -> {
+                    val request = SupervisionDraft.parseRequest(call.arguments)
+                    store.commitDraft(request)
+                    result.success(snapshot())
+                }
                 "setEnabled" -> {
                     val args = call.arguments as? Map<*, *> ?: error("arguments must be a map")
                     val enabled = args["enabled"] as? Boolean ?: error("enabled must be a boolean")
@@ -72,6 +77,8 @@ class SupervisionBridge(private val activity: Activity) {
                 }
                 else -> result.notImplemented()
             }
+        } catch (e: SupervisionStore.DraftException) {
+            result.error(e.code, e.message, null)
         } catch (e: SupervisionStore.FeedbackException) {
             result.error(e.code, e.message, null)
         } catch (_: SupervisionStore.StorageException) {
