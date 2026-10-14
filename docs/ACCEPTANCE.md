@@ -39,7 +39,7 @@
 - [x] 启停session、停止后读取不追加、force-stop前后12条观察保留（R3）。
 - [x] 观察列表正确截图及原AVD重新启动后旧数据保留（R3-PERMISSION）。
 - [x] appops撤usage后enabled=false/无服务及缺权限UI，随后恢复权限（ADB测试配置，不等于用户授权UI）。
-- [ ] permission_revoked停止记录及缺记录根因：无同刻回调日志，不能断言OS直接停止服务，待R3-DIAG。
+- [x] 启用态ADB撤usage后同新session记录permission_revoked并停止（R3-REVOKE）；旧实验因果推断不作为证据。
 - [x] Flutter20/原生38与M2b debug APK（V3）。
 - [ ] 真实keyguard、OEM、OS内重启恢复及物理磁盘崩溃一致性。
 

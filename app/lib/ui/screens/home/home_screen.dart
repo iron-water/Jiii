@@ -133,6 +133,11 @@ class _SettingsButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
+            tooltip: 'AI 策略草案',
+            icon: const Icon(Icons.auto_awesome_outlined),
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.aiPolicyPath),
+          ),
+          IconButton(
             tooltip: '监督与提醒',
             icon: const Icon(Icons.notifications_active_outlined),
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.supervisionPath),

@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+R3-REVOKE已核对idle/卡/起止HEAD（主控提交前进非执行者改动），新session ddeb2f85启用后ADB撤usage，约1.3秒停止并写permission_revoked，权限恢复/服务停用。仅证明该对照路径，不泛化旧R3-DIAG的boot/时钟推论。M2b核心时间线/撤权通过。主控新增AI命名路由及首页入口，尚未验证；N4原生确认在新线程01a13bae-732b-7571-8e6b-38e4f0e3af76/b042树开发。免费验证接续检查U4与入口，不触真实AI。
+
 U4收取：确认新会话idle、独立树clean、实现c053d60及卡36e40c5一致，主控审查transport超时/重定向/响应限制与确认重试UUID/CAS路径，集成cb027b4/37b5014。AI24+监督18及分析通过仅模块fake证据；尚无导航/原生commitDraft/真实AI验证。N4任务书已建立，准备实际派新阶段原生执行会话，不等待定时补漏；R3-REVOKE当前active收尾，占另一执行槽。
 
 R3-DIAG报告纠正：旧证据另session已有serviceStopped/service_disabled，撤回R3-PERMISSION“OS未回调”因果断言；但诊断中boot/session和旧atMs存在计时歧义，不据此确认撤权触发路径。已派原免费会话R3-REVOKE最小对照：UI启用确认新session+真实运行，再用带date/uptime边界的appops撤权，采同session结果并恢复。与U4并行不超两执行者，源码不变。
