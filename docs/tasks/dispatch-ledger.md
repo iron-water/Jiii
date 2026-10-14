@@ -87,6 +87,8 @@ R1-SMOKE已派原N1会话，gpt-6-luna/low，使用本项目独立JiiiM1 AVD，�
 
 ### P1 权限入口
 
+13:09Z heartbeat发现P3-SCREEN idle无交接、悬浮窗未恢复；按原任务返工原N1会话、原gpt-6-luna/low，没有新建会话。要求继续复测或真实阻塞时恢复临时权限并写卡主动回传；目前无验收结论，不重复集成。
+
 P3-DIAG回传停写卡：只读核对发现唤醒命令时间标注错误，P2熄屏FAIL降为未闭合疑似；原始证据不覆盖，纠正见STATUS和P3卡。派原N1 gpt-6-luna/low执行P3-SCREEN，原包、无源码修改、唤醒前读取事件。重复P2/P3回传不重复集成。
 
 P2-permission-refresh已收取：U1 idle/stoppedWriting，输入结束ee6b0f7，新增测试与交接一致，无产品源码差异；主控独立核对APK hash，接受测试。P2-RUNTIME复用原N1、gpt-6-luna/low，只运行验证和证据，不重复构建或集成。同一设备只有该会话操作。风险项provider重叠读取尚未复现，待独立定向核查，不扩大当前修复。

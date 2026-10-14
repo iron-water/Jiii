@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+2026-10-14 13:09Z心跳补漏：P3-SCREEN原会话idle但未写交接卡，尚未开始熄屏采样；临时关闭悬浮窗未恢复。已向原会话以原gpt-6-luna/low返工，优先确认现有入口继续原复测；若真实阻塞则恢复权限、写完整阻塞卡并停写。此次无源码或APK变化，不将未运行当通过。
+
 | 任务 | threadId | worktree | 模型 | 状态 |
 | --- | --- | --- | --- | --- |
 | N1/R1-SMOKE | 01a139a2-6be9-7d10-a99c-a6e42e043f74 | C:/Users/mio/.codex/worktrees/c0b7/Jiii | gpt-6-luna/low | 运行卡已收取停写，idle |
