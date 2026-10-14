@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+R4-NATIVE-R1数据保护事件：回传3/3通过但承认flutter test自动卸载后重装空目录，与“未删旧数据”矛盾，暂拒绝completed验收/集成。主控已立即停止该会话设备写入/重跑/安装/卸载，仅派免费R4-DATA只读审计当前数据、实际卸载目标/时点及现存备份，不自行恢复。已有R4离线prefs-after-restart.xml可作为恢复候选，具体损失/范围待核实；不能用测试绿灯抵消保护失败。后续测试必须独立app ID或隔离AVD，不再在保留数据产品包上执行可能自动卸载的harness。
+
 R4-NATIVE初交付已核idle/clean、881b938+8ef084e及测试源码/日志，但未集成：实测2项可证明controller生成+直接API真实通道，未调用controller.confirmDraft；仅有integration日志，声称prefs落盘与恢复缺原始文件；app.main重复初始化warning及工具尝试卸载上游原包失败也需准确记录。已返工原免费会话R1补真实controller确认和只读设备证据、单次初始化，不改产品/删旧数据，不把fake推理当真实AI。并行M4A继续。
 
 M4-SCOUT已核对a6ef树clean/idle、卡b0cea118与源码既有包/识别/计时表，报告已集成7ca1e42。YT/IG有上游规则但目标版本未运行；国产三项无页面特征不能猜。派M4A新免费执行会话做现有注册信息收敛及完整性反例，只改包/时长/URL描述，不改节点识别或宣称新增支持；与R4-NATIVE设备桥接验收独立并行。权限/设备不由M4A操作。
