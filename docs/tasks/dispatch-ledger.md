@@ -87,6 +87,8 @@ R1-SMOKE已派原N1会话，gpt-6-luna/low，使用本项目独立JiiiM1 AVD，�
 
 ### P1 权限入口
 
+事件U2-M2a-feedback-ui已处理：确认idle/干净、HEAD0efb44e及卡一致，主控代码审查与APK hash读回后集成c9810d9+0efb44e。尚未N2集成，不把worker包当完整M2交付。重复回传不重集成。
+
 N2主动报告独立树缺ignored local.properties，Gradle在编译前失败，非测试断言失败。主控扩展N2/U2本地构建准备允许范围，仅各自树ignored配置/标准输出，不改主控或全局；已向两会话协调，无需用户额外批准。实现继续，尚无测试通过结论。
 
 P3-SCREEN返工最终收取：wait确认idle；卡可读、主动回传送达、stoppedWriting=true，HEAD4dae4f6一致，仅新增交接文档与ignored证据，无产品集成。接受146秒窗口结论及临时权限恢复，保留partial/keyguard未验收和唤醒边界未归因。此前漏交接已补齐。后续同事件不重复处理。
