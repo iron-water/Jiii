@@ -165,8 +165,16 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         TextButton.icon(
-                          onPressed: () => Navigator.of(context)
-                              .pushNamed(AppRoutes.supervisionPath),
+                          onPressed: () async {
+                            await Navigator.of(context)
+                                .pushNamed(AppRoutes.supervisionPath);
+                            if (!mounted) return;
+                            // Supervision requests permissions through its own
+                            // bridge, outside the legacy provider's request tracker.
+                            await ref
+                                .read(permissionProvider.notifier)
+                                .fetchPermissionsStatus();
+                          },
                           icon: const Icon(Icons.notifications_outlined),
                           label: const Text('监督与提醒'),
                         ),
