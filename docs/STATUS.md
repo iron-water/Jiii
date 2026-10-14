@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+V2整合验证已收取：确认U2 idle/停写、HEAD bae00d0及卡一致，主控核对APK E79A09C65D2022F84E1664F5BA2BF26BEC07D9A7A01E3C6146CBF64346122AF3（202269750字节）。监督15+引导2+原生27测试、scoped分析、整包构建均通过，执行显式devin/swe-2，实际执行与回传已完成；不再假定只有Luna可用。R2-FEEDBACK已派原N1显式devin/swe-2，在专用模拟器验收反馈抑制/恢复与进程重启，尚未通过。新包artifacts/releases/Jiii-M2a-debug.apk，旧包保留。
+
 N2-R1已审核集成：确认idle/clean、HEAD2f6b433与卡一致，主控读回4套Gradle XML共27测试、0失败/错误/跳过，并审核真实JSON+fake prefs测试及参数修复。集成N2及R1四提交至d189952；U2已有集成。核心持久化是内存fake证据，物理磁盘/崩溃/OS进程重启仍未验证。V2-INTEGRATION已向原U2会话显式请求devin/swe-2免费模型，工具接受派单；实际运行模型与验证结果待回传，不先宣称调用通过。整合源码冻结，主控只更新文档。
 
 N2已收到partial交付，确认idle/干净与fcae205b卡一致，暂未集成。19原生测试通过仅覆盖规则/状态/参数，核心Store未验证。主控查到现有缓存org.json:json:20180813，新增仅测试JSON依赖b7d377d并送入原N2树；派N2-R1 gpt-6-luna/low补真实JSON+fake prefs的迁移/幂等/版本/共享锁/失败commit测试及显式null分钟参数反例。无APK或设备通过结论。
