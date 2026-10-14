@@ -29,7 +29,7 @@
 | 完整Android debug APK | 构建通过，205.3秒 | V1d构建日志 |
 | 真实Gradle原生测试 | 11项，0失败/0错误/0跳过 | app/build/app/test-results/testDebugUnitTest/TEST-com.mindful.android.supervision.SupervisionRulesTest.xml |
 | 全lib分析 | 未全绿：5处上游TableMigration warning、2处Radio弃用info | V1a全lib日志 |
-| 模拟器运行 | R1-SMOKE单独收取，结果以STATUS和该卡为准 | 不用构建或单测替代运行证据 |
+| 模拟器运行 | 核心任务提醒闭环通过，API36专用JiiiM1 | docs/tasks/R1-SMOKE-handoff.md与artifacts/R1-SMOKE/history.png |
 | 真机/OEM后台 | 未验证 | 后续任务 |
 
 早期Gradle下载及两次native memory崩溃均保留证据。最终成功构建使用本项目内存/线程限制与提高JVM堆基址，未停止其他项目进程、未改全局代理或系统内存设置。
@@ -37,6 +37,8 @@
 ## 未完成范围
 
 AI尚未接入；本包不宣称AI理解或判断。周期安排、行为完整时间线、提醒反馈、延期/临时放行、功能页面逐项扩展及真实手机验收后续继续。现有Mindful模块保留，但未将其原有页面适配宣称在本包完成验收。
+
+运行验收用ADB配置测试权限，不代表真实用户授权UI通过。上游权限引导会在撤销权限后拦截进入监督页，因此本轮未完成该页settings跳转/缺权限展示验收；avoidApp、重启与OEM后台也未运行。专用AVD保留但监督服务已停止，最后GET_USAGE_STATS为ignore、通知权限最终未独立确认，后续复核先检查权限现场。
 
 ## 执行与后续
 

@@ -78,3 +78,9 @@ D1只读旧PID31924，诊断时旧构建已主动结束，无线程栈，未证�
 交付路径artifacts/releases/Jiii-M1-debug.apk；SHA256 B9E9EAC8FCBA6AC27A55A3FA0452C17E4ACF80A0DB644359E8B8952E889E3167。构建产品输入ca8bc07，ab5564d只改测试脚本。未做设备验收，重复交付不重跑。
 
 R1-SMOKE已派原N1会话，gpt-6-luna/low，使用本项目独立JiiiM1 AVD，仅已有镜像，不占用wakeup等其他模拟器；验证安装/入口/权限/持久化/实际通知，证据和卡单独保存，不修改产品源码。
+
+### R1-SMOKE 收取
+
+事件R1-SMOKE-v1，已核实执行结束与stoppedWriting卡，主控独立查看主页、监督空状态与history截图。真实UI创建R1SmokeTaski，API36自然到点出现系统通知并进入历史，停用后服务消失。没有产品源码改动，无重复集成动作。运行卡保留英文原始交接，中文结论见STATUS与M1-DELIVERY。
+
+测试使用ADB授权；原生用户授权UI、supervision页settings跳转未通过验收（缺权限后被上游onboarding截走），avoidApp/重启/OEM未运行。AVD JiiiM1/emulator-5584保留运行，服务停止，GET_USAGE_STATS最终ignore、通知最终状态未独立证实。不是整项产品验收。
