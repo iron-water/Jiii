@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+R4离线卡已核idle/回传/停写，设备入口/缺配置失败/非密钥配置保留/AI不可用下真实任务提醒及进程重启保留通过。原卡误称配置在SharedPreferences（代码实际FileAiPolicyConfigStore）及“原生设备CAS需真实密钥”不采纳：后者可用测试harness模型替身+真实MethodChannel验证。用户确认已有兼容端点，稍后自行在app填写；不索要聊天密钥、不擅调端点。已定义R4-NATIVE独立集成测试，主控添加SDK integration_test dev依赖，只用测试入口不改产品AI行为。
+
 20:35Z补漏：R4-AI-OFFLINE执行turn interrupted/notLoaded，最后在新建任务对话框，无交接卡，不能视为通过。已向原会话免费devin/swe-2续接，先核实际设备/规则/服务及是否有人为停止要求，避免重复创建；无明确停止则补齐原未完成步骤，无法继续也须partial卡和真实最终状态。不新建/重复派单，不触旧adbkey。
 
 V4-R1已收取：免费会话idle/卡/停写，构建输入8b61b4b；主控核对APK16A3362635162764C7B339A52B95F52B987CE38748FBD071F783B64F033AC813，202310933字节及6套XML55测试0失败/错误/跳过，APK147.3秒通过。沿用未变Flutter44/分析，不重复跑。R4离线设备入口/配置/无AI时本地任务提醒已定义并实际派设备会话，不请求真实提供商/密钥；真实AI和设备commitDraft仍未验证。

@@ -45,6 +45,8 @@ dependencies:
   app_links: ^6.3.3
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
 
