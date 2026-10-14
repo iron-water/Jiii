@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+M3a启动：主控d55db7b冻结docs/M3-CONTRACT.md与U4任务书，AI配置/HTTPS可注入transport/严格草案/确认CAS协议；不使用机器凭证或真实付费模型调用，密钥仅内存。已创建新阶段独立U4执行会话+worktree，gpt-6.1-sol/high，client-new-thread:54ad2dfd-0cea-41e8-8a35-de48b00b9014，等待解析真实threadId。与原免费R3-DIAG只读原因核查并行，共两执行者。原生commitDraft主控待诊断完成后派独立包，先不超并行上限。
+
 R3-PERMISSION已核对idle/卡/起止40a928d及正确观察截图；AVD恢复后旧12条观察/规则/反馈保留，appops撤权限后配置关闭/无服务及缺权限UI通过，权限已恢复。此为ADB权限测试，不是系统授权UI。无permission_revoked记录是事实，但“OS直接停服务没onDestroy”缺日志证据，暂不接受因果断言，已派免费R3-DIAG只读核原启用/撤销序列，不阻塞独立AI配置开发。root旧adbkey不读取不暂存、不改动。
 
 R3最终partial已核对idle/卡/HEAD，13项报告通过、权限撤销未执行。主控查看screenshot-timeline.png实际是操作记录，故截图本身不足证明观察列表可见，补验需更正截图（原始证据保留）。已准备原AVD无清数据恢复及权限撤销补验，免费模型续接，不重跑全部；全局adb kill-server属范围失误已记录，禁止继续。断连后最终实时状态仍未确认。
