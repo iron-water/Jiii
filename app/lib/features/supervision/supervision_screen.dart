@@ -376,7 +376,7 @@ class _SupervisionScreenState extends State<SupervisionScreen>
               child: Text(
                 snapshot.error == null
                     ? '本地规则模式 · 不包含 AI 判断或强制屏蔽。'
-                    : '服务状态：${snapshot.error}\n本地规则模式 · 不包含 AI 判断或强制屏蔽。',
+                    : '服务状态：${_statusMessage(snapshot.error!)}\n本地规则模式 · 不包含 AI 判断或强制屏蔽。',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
@@ -457,10 +457,22 @@ class _SupervisionScreenState extends State<SupervisionScreen>
 
   String _errorText(Object error) {
     if (error is PlatformException && error.message?.isNotEmpty == true) {
-      return error.message!;
+      return _statusMessage(error.message!);
     }
     return '操作失败：$error';
   }
+
+  String _statusMessage(String message) => switch (message) {
+        'usage_access_required' => '请先授权使用情况访问。',
+        'notifications_required' => '请先允许监督提醒通知。',
+        'usage_access_revoked' => '使用情况访问权限已撤销，监督已停止。',
+        'notifications_revoked' => '通知权限已关闭，监督已停止。',
+        'reminder_channel_disabled' => '监督提醒频道已关闭，请打开通知设置恢复。',
+        'reminder_post_failed' => '本次提醒未能发送，请检查通知设置。',
+        'service_start_failed' => '后台监督未能启动，请重试。',
+        'supervision_runtime_error' => '后台监督已中断，请重新启用。',
+        _ => message,
+      };
 }
 
 class _RuleEditor extends StatefulWidget {
