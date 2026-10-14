@@ -317,7 +317,7 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
                 require(number in 1..1440) { "minutes is invalid" }
                 number.toInt()
             } else {
-                require(!value.containsKey("minutes") || rawMinutes == null) { "minutes is not accepted for this action" }
+                require(!value.containsKey("minutes")) { "minutes is not accepted for this action" }
                 null
             }
             return FeedbackRequest(operationId, ruleId, ruleVersion, action, minutes)

@@ -40,6 +40,12 @@ class SupervisionFeedbackRequestTest {
         assertThrows(IllegalArgumentException::class.java) {
             SupervisionStore.parseFeedbackRequest(args("resume").apply { put("minutes", 1) })
         }
+        for (action in listOf("complete", "resume")) {
+            val withExplicitNull = args(action).toMutableMap<String, Any?>().apply { put("minutes", null) }
+            assertThrows("$action must reject even an explicit null minutes key", IllegalArgumentException::class.java) {
+                SupervisionStore.parseFeedbackRequest(withExplicitNull)
+            }
+        }
         for (minutes in listOf(0, 1441, 1.5, "10")) {
             assertThrows(IllegalArgumentException::class.java) {
                 SupervisionStore.parseFeedbackRequest(args("snooze").apply { put("minutes", minutes) })
