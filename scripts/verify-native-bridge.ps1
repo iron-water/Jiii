@@ -10,6 +10,7 @@ param(
     [string]$Serial,
 
     [Parameter(Mandatory = $true)]
+    [ValidateSet('integration_test/ai_policy_native_test.dart')]
     [string]$TestTarget,
 
     [string]$AdbExe = 'C:\Users\mio\AppData\Local\Android\Sdk\platform-tools\adb.exe',
@@ -65,8 +66,8 @@ $env:PATH = "$JavaRoot\bin;$FlutterRoot\bin;$env:PATH"
 Write-Host "R4-SAFE-RUNNER: gate passed (serial=$Serial, avd=$avdName, no Jiii packages). Running $TestTarget"
 Push-Location (Join-Path $projectRoot 'app')
 try {
-    $args = @('test', $TestTarget, '-d', $Serial)
-    & $flutterExe @args
+    $flutterArguments = @('test', $TestTarget, '-d', $Serial)
+    & $flutterExe @flutterArguments
     $code = $LASTEXITCODE
     Write-Host "R4-SAFE-RUNNER: flutter test exit code = $code"
     exit $code

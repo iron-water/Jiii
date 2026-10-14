@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+R4-SAFE-RUNNER收取：worker idle/clean/最终2ea7d8e与卡一致，主控审查先serial5586→AVD名JiiiIntegrationOnly→无原包/产品debug包再调用flutter；仅替身拒绝测试通过，未触设备。已集成测试/lock/历史卡及安全runner，旧卡“未删数据”由R4-DATA/SAFE更正覆盖，不能按旧completed宣称保护通过。主控另限TestTarget为唯一已审查fixture。真实隔离AVD不存在，当前不跑；JiiiM1恢复后数据不触碰。M4A仍待交付/限时诊断。
+
 R4-RESTORE最终收取：原免费会话idle/卡/停写齐全；主控独立比较源与post-launch XML逐key内容差异0，8规则/20事件/21观察/6反馈恢复，enabled=false且服务无运行。仅监督prefs恢复；Drift/其他偏好和AI占位配置未恢复，前台onboarding属真实状态。R4-NATIVE R1测试绿灯不抹去卸载事故，现有测试提交仍待安全隔离后才集成；后续harness不得在JiiiM1保留产品数据上重跑。M4A并行进行。
 
 22:38Z心跳收取R4-DATA：原免费会话idle、卡/停写在，未主动消息项通过wait已发现并收取追补。只读证据确认firstInstallTime重置且shared_prefs不存在，监督数据确实被harness自动卸载清除；R1“未删旧数据”错误，不验收。已派R4-RESTORE免费原会话只恢复已验证R4离线完整监督XML（8规则/20事件/6反馈等），先备份当前状态、检测新数据、防覆盖，原子写入后实际核对enabled=false/无服务。非监督Drift/其他配置无备份不宣称恢复。M4A仍active独立推进，不碰设备；禁止再次在保留产品包执行卸载型测试。
