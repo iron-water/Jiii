@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+V3-PRE已收取：确认验证会话idle且卡/主动回传/停写齐全，主控读回JUnit日志38通过；无阻断协议问题。N3 e8e255c+ee90603已集成为未验收候选（U3已在main），不是Android整体验收。原生38项轻量K2/JDK25+真实JSON+prefs fake通过，服务/Gradle仍未验证。已准备V3-INTEGRATION串行低资源JDK21 Gradle/整包任务，显式免费模型，资源不足按blocked落卡不盲试，不改页面文件或杀无关进程。
+
 N3最终partial已核对：idle/clean、实现e8e255c及卡ee906038一致；原27+新增11测试全部未运行，Kotlin编译未完成，未集成为已验证产品。原U3正在免费V3-PRE独立审查与资源评估，已补发N3最终卡和轻量Kotlin验证方向；不并发重型Gradle，不停止非归属进程。U3界面已集成，native待审查结果后明确候选/返工，暂无M2b运行通过结论。
 
 U3已审核集成：570982a卡/最终HEAD一致、worker clean/idle，主控读差异并核对APK78E6D090...F081B；18fake测试、分析及worker构建通过仅是界面证据。N3 e8e255c实现已提交，资源不足未跑27+11测试，待partial最终卡，不先集成。已派原U3免费devin/swe-2执行V3-PRE只读原生审查/资源评估，不开重型构建、不改源码，避免等待期间空转。
