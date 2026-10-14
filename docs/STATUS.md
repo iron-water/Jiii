@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+V3整合收取：U3 idle/卡/停写与HEAD8c8bfd4一致，主控读回5套XML38项0失败/错误/跳过并核对APK C48EB7E4549F6C2CE649B465C9E386DEC57BFDB799BF5B14DB7A70F005D0C909（202273857字节）。Flutter18+引导2通过，首build资源OOM保留，余量恢复后一次重试成功。M2b整合构建通过，设备尚未验收。R3-TIMELINE准备并实际派原N1免费devin/swe-2续接专用AVD验证，复用为了设备状态连续，不新增开发实现。源码冻结等运行证据。
+
 V3-PRE已收取：确认验证会话idle且卡/主动回传/停写齐全，主控读回JUnit日志38通过；无阻断协议问题。N3 e8e255c+ee90603已集成为未验收候选（U3已在main），不是Android整体验收。原生38项轻量K2/JDK25+真实JSON+prefs fake通过，服务/Gradle仍未验证。已准备V3-INTEGRATION串行低资源JDK21 Gradle/整包任务，显式免费模型，资源不足按blocked落卡不盲试，不改页面文件或杀无关进程。
 
 N3最终partial已核对：idle/clean、实现e8e255c及卡ee906038一致；原27+新增11测试全部未运行，Kotlin编译未完成，未集成为已验证产品。原U3正在免费V3-PRE独立审查与资源评估，已补发N3最终卡和轻量Kotlin验证方向；不并发重型Gradle，不停止非归属进程。U3界面已集成，native待审查结果后明确候选/返工，暂无M2b运行通过结论。
