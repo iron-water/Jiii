@@ -25,6 +25,13 @@ class SupervisionDraftTest {
         assertEquals(expected, assertThrows(SupervisionStore.DraftException::class.java, action).code)
     }
 
+    // Only Android's org.json API surface: object key order is irrelevant, array order is not.
+    private fun jsonStructure(value: Any?): Any? = when (value) {
+        is JSONObject -> value.keys().asSequence().associateWith { jsonStructure(value.get(it)) }
+        is JSONArray -> (0 until value.length()).map { jsonStructure(value.get(it)) }
+        else -> value
+    }
+
     @Test fun acceptsCompleteNormalizedCodecArgumentsAndLegacyBaseIds() {
         val original = request(listOf(rule("legacy-id", enabled = true)))
         val map = SupervisionDraft.requestMap(original).toMutableMap()
@@ -192,7 +199,7 @@ class SupervisionDraftTest {
         assertEquals(operations.last().operationId, log.getJSONObject(0).getString("operationId"))
         assertEquals(operations[5].operationId, log.getJSONObject(99).getString("operationId"))
         val serializedExpected = JSONObject(JSONObject(SupervisionDraft.requestMap(operations.last())).toString())
-        assertTrue(serializedExpected.similar(log.getJSONObject(0)))
+        assertEquals(jsonStructure(serializedExpected), jsonStructure(log.getJSONObject(0)))
         assertFalse(prefs.contains("feedbackOperations")); assertTrue(store.feedback().isEmpty())
         store.commitDraft(operations[5]) // retained success ignores a different current baseline
         code("stale_draft") { store.commitDraft(operations[0]) } // evicted operation has no guarantee
