@@ -182,9 +182,10 @@ class SupervisionStorePersistenceTest {
         .put("endsAtMs", endsAtMs).put("enabled", enabled).put("cooldownMinutes", cooldownMinutes)
 
     /** Thread-safe test double; commit atomically applies one editor, but is not disk/process durability. */
-    private class MemoryPreferences : SharedPreferences {
+    internal class MemoryPreferences : SharedPreferences {
         private val values = mutableMapOf<String, Any?>()
         @Volatile var failCommits = false
+        @Volatile var applyBeforeFailure = false
 
         fun seed(key: String, value: Any) = synchronized(this) { values[key] = value }
 
@@ -217,11 +218,11 @@ class SupervisionStorePersistenceTest {
             override fun clear() = apply { clearValues = true }
 
             override fun commit(): Boolean = synchronized(this@MemoryPreferences) {
-                if (failCommits) return@synchronized false
+                if (failCommits && !applyBeforeFailure) return@synchronized false
                 if (clearValues) values.clear()
                 removals.forEach(values::remove)
                 updates.forEach { (key, value) -> values[key] = value }
-                true
+                !failCommits
             }
 
             override fun apply() { commit() }

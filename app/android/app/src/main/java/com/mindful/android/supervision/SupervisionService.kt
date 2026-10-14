@@ -19,43 +19,58 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 
 /** Local, foreground-only polling. It never blocks or launches another application. */
 class SupervisionService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var store: SupervisionStore
+    private lateinit var observationSession: ObservationSession
     private var reducer = ForegroundReducer(0L)
-    private var lastQuery = 0L
+    private var queryWindow = ForegroundQueryWindow(0L, 0L)
+    private var stopReason: String? = null
     private var receiverRegistered = false
     private var foregroundStarted = false
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == Intent.ACTION_SCREEN_OFF) clearLocalObservation()
+            if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                try {
+                    // Re-read Power/keyguard: a delayed broadcast is not proof that the
+                    // screen is still off at this observation's write time.
+                    if (store.enabled()) observeForeground() else clearLocalObservation()
+                } catch (_: SecurityException) {
+                    stopReason = "permission_revoked"
+                    failStartup("usage_access_revoked")
+                } catch (_: SupervisionStore.StorageException) {
+                    failStartup("storage_error")
+                } catch (_: Exception) {
+                    failStartup("supervision_runtime_error")
+                }
+            }
         }
     }
     private val poll = object : Runnable {
         override fun run() {
-            if (!store.enabled()) { stopSelf(); return }
-            if (!hasUsageAccess() || !notificationsAllowed()) {
-                errorText = if (!hasUsageAccess()) "usage_access_revoked" else "notifications_revoked"
-                store.setEnabled(false)
-                stopSelf()
-                return
-            }
-            errorText = null
             try {
+                if (!store.enabled()) { stopReason = "service_disabled"; stopSelf(); return }
+                if (!hasUsageAccess() || !notificationsAllowed()) {
+                    stopReason = "permission_revoked"
+                    failStartup(if (!hasUsageAccess()) "usage_access_revoked" else "notifications_revoked")
+                    return
+                }
+                errorText = null
                 observeForeground()
                 evaluate(System.currentTimeMillis())
             } catch (_: SecurityException) {
-                errorText = "usage_access_revoked"
-                store.setEnabled(false)
-                stopSelf()
+                stopReason = "permission_revoked"
+                failStartup("usage_access_revoked")
+                return
+            } catch (_: SupervisionStore.StorageException) {
+                failStartup("storage_error")
                 return
             } catch (_: Exception) {
-                errorText = "supervision_runtime_error"
-                store.setEnabled(false)
-                stopSelf()
+                failStartup("supervision_runtime_error")
                 return
             }
             handler.postDelayed(this, INTERVAL_MS)
@@ -65,11 +80,15 @@ class SupervisionService : Service() {
     override fun onCreate() {
         super.onCreate()
         store = SupervisionStore(this)
+        observationSession = ObservationSession(store)
         running = false
         try {
+            if (!store.enabled()) { stopReason = "service_disabled"; stopSelf(); return }
+            observationSession.start(System.currentTimeMillis(), SystemClock.elapsedRealtime())
             ensureChannels()
-            if (!notificationsAllowed()) {
-                failStartup("notifications_revoked")
+            if (!hasUsageAccess() || !notificationsAllowed()) {
+                stopReason = "permission_revoked"
+                failStartup(if (!hasUsageAccess()) "usage_access_revoked" else "notifications_revoked")
                 return
             }
             startForeground(ONGOING_ID, buildOngoing())
@@ -80,10 +99,12 @@ class SupervisionService : Service() {
             receiverRegistered = true
             val startedAt = System.currentTimeMillis()
             reducer = ForegroundReducer(startedAt)
-            lastQuery = startedAt
+            queryWindow = ForegroundQueryWindow(startedAt, SystemClock.elapsedRealtime())
             running = true
             errorText = null
             handler.post(poll)
+        } catch (_: SupervisionStore.StorageException) {
+            failStartup("storage_error")
         } catch (_: Exception) {
             failStartup("service_start_failed")
         }
@@ -94,6 +115,12 @@ class SupervisionService : Service() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         if (receiverRegistered) runCatching { unregisterReceiver(screenReceiver) }
+        try {
+            val reason = stopReason ?: if (store.enabled()) "service_destroyed" else "service_disabled"
+            observationSession.stop(System.currentTimeMillis(), SystemClock.elapsedRealtime(), reason)
+        } catch (_: SupervisionStore.StorageException) {
+            errorText = "storage_error"
+        }
         clearLocalObservation()
         running = false
         cancelReminderNotifications(this)
@@ -109,13 +136,18 @@ class SupervisionService : Service() {
         val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         if (!power.isInteractive || keyguard.isKeyguardLocked) {
             clearLocalObservation()
+            observationSession.sample(System.currentTimeMillis(), SystemClock.elapsedRealtime(),
+                power.isInteractive, keyguard.isKeyguardLocked, true, reducer.current())
             return
         }
         val manager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val events = manager.queryEvents(lastQuery, now)
-        lastQuery = now
+        val window = queryWindow.next(now, SystemClock.elapsedRealtime())
+        if (window.reset) reducer = ForegroundReducer(now)
+        val events = manager.queryEvents(window.fromMs, now)
         if (events == null) {
             publishObservation(reducer.reduce(null, now))
+            observationSession.sample(System.currentTimeMillis(), SystemClock.elapsedRealtime(),
+                power.isInteractive, keyguard.isKeyguardLocked, false, reducer.current())
             return
         }
         val translated = ArrayList<ForegroundReducer.Event>()
@@ -132,7 +164,11 @@ class SupervisionService : Service() {
             }
             if (kind != null) translated.add(ForegroundReducer.Event(kind, event.packageName, event.timeStamp))
         }
-        publishObservation(reducer.reduce(translated, now))
+        val state = reducer.reduce(translated, now)
+        if (!power.isInteractive || keyguard.isKeyguardLocked) clearLocalObservation()
+        else publishObservation(state)
+        observationSession.sample(System.currentTimeMillis(), SystemClock.elapsedRealtime(),
+            power.isInteractive, keyguard.isKeyguardLocked, true, reducer.current())
     }
 
     private fun evaluate(now: Long) {
@@ -203,9 +239,10 @@ class SupervisionService : Service() {
     } else (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()
 
     private fun clearLocalObservation() {
-        reducer.clear()
+        val now = System.currentTimeMillis()
+        reducer = ForegroundReducer(now)
         observedPackage = null; observedAt = null
-        lastQuery = System.currentTimeMillis()
+        queryWindow = ForegroundQueryWindow(now, SystemClock.elapsedRealtime())
     }
 
     private fun publishObservation(state: ForegroundReducer.State) {
@@ -214,10 +251,11 @@ class SupervisionService : Service() {
     }
 
     private fun failStartup(error: String) {
+        if (stopReason == null) stopReason = "service_destroyed"
         errorText = error
         running = false
         clearLocalObservation()
-        runCatching { store.setEnabled(false) }
+        runCatching { store.setEnabled(false) }.onFailure { errorText = "storage_error" }
         if (foregroundStarted) {
             runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
             foregroundStarted = false

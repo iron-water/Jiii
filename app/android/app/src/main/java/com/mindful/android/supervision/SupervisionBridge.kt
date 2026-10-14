@@ -103,6 +103,7 @@ class SupervisionBridge(private val activity: Activity) {
         "feedback" to store.feedback().map { feedback -> mapOf("operationId" to feedback.operationId,
             "ruleId" to feedback.ruleId, "ruleVersion" to feedback.ruleVersion, "action" to feedback.action,
             "atMs" to feedback.atMs, "untilMs" to feedback.untilMs) },
+        "observations" to store.observations().map { it.toMap() },
         "usageAccess" to hasUsageAccess(),
         "notificationsAllowed" to reminderNotificationsAllowed(),
         "serviceRunning" to SupervisionService.isRunning(),

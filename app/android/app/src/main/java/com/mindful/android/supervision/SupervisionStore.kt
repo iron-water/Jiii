@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.WeakHashMap
 
 /** Single persisted source of truth. Every update is one synchronous preferences commit. */
 internal class SupervisionStore internal constructor(private val prefs: SharedPreferences) {
@@ -18,6 +19,38 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
     @Throws(StorageException::class)
     fun setEnabled(value: Boolean) = synchronized(PROCESS_LOCK) {
         commit(prefs.edit().putBoolean("enabled", value))
+    }
+
+    fun observations(): List<SupervisionObservation> = synchronized(PROCESS_LOCK) {
+        val array = try { JSONArray(prefs.getString("observations", "[]")) } catch (_: Exception) { JSONArray() }
+        (0 until array.length()).mapNotNull { index ->
+            runCatching {
+                val o = array.getJSONObject(index)
+                SupervisionObservation(o.getString("id"), o.getString("sessionId"), o.getLong("atMs"),
+                    o.getLong("elapsedMs"), o.getString("kind"),
+                    if (o.isNull("packageName")) null else o.getString("packageName"), o.getString("reason"))
+            }.getOrNull()
+        }.take(200)
+    }
+
+    /** The final stop marker may follow setEnabled(false); ordinary samples never do. */
+    fun appendObservation(observation: SupervisionObservation): Boolean = synchronized(PROCESS_LOCK) {
+        if (!enabled() && observation.kind != "serviceStopped") return@synchronized false
+        val previous = observations()
+        val duplicate = previous.firstOrNull()?.sameState(observation) == true
+        if (duplicate && pendingObservationWrites[prefs] != true) return@synchronized true
+        val next = JSONArray()
+        if (duplicate) previous.forEach { next.put(observationJson(it)) }
+        else {
+            next.put(observationJson(observation))
+            previous.take(199).forEach { next.put(observationJson(it)) }
+        }
+        // Android may update memory even when the disk commit returns false. A retry must
+        // recommit that value, not mistake the in-memory duplicate for durable success.
+        pendingObservationWrites[prefs] = true
+        commit(prefs.edit().putString("observations", next.toString()))
+        pendingObservationWrites.remove(prefs)
+        true
     }
 
     @Throws(StorageException::class)
@@ -255,6 +288,9 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
     private fun ruleJson(r: SupervisionRules.Rule) = JSONObject().put("id", r.id).put("title", r.title)
         .put("kind", r.kind).put("packageName", r.packageName).put("startsAtMs", r.startsAtMs)
         .put("endsAtMs", r.endsAtMs).put("enabled", r.enabled).put("cooldownMinutes", r.cooldownMinutes)
+    private fun observationJson(o: SupervisionObservation) = JSONObject()
+        .put("id", o.id).put("sessionId", o.sessionId).put("atMs", o.atMs).put("elapsedMs", o.elapsedMs)
+        .put("kind", o.kind).put("packageName", o.packageName ?: JSONObject.NULL).put("reason", o.reason)
     private fun ruleFromJson(o: JSONObject) = SupervisionRules.Rule(o.getString("id"), o.getString("title"),
         o.getString("kind"), o.getString("packageName"), o.getLong("startsAtMs"), o.getLong("endsAtMs"),
         o.getBoolean("enabled"), o.getInt("cooldownMinutes"))
@@ -285,6 +321,7 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
 
     companion object {
         private val PROCESS_LOCK = Any()
+        private val pendingObservationWrites = WeakHashMap<SharedPreferences, Boolean>()
         private fun isUuid(value: String): Boolean = runCatching {
             UUID.fromString(value).toString().equals(value, ignoreCase = true)
         }.getOrDefault(false)
