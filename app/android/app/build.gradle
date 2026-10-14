@@ -80,9 +80,9 @@ android {
         }
 
         debug {
-            applicationIdSuffix ".debug"
-            resValue "string", "app_name", "Mindful Debug"
-            signingConfig System.getenv("KEYSTORE_FILE") != null ? signingConfigs.release : signingConfigs.debug
+            applicationIdSuffix ".jiii.debug"
+            resValue "string", "app_name", "Jiii 监督助手（开发版）"
+            signingConfig signingConfigs.debug
         }
 
         profile {

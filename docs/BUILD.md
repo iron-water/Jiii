@@ -1,0 +1,23 @@
+# 本地构建与验证
+
+项目代码：C:/Projects/Jiii/app。仅进程内配置工具路径，不修改全局环境。
+
+- Flutter：C:/Projects/Jiii/.tools/flutter，3.47.7 / Dart 3.13.5。
+- JDK 21：C:/Program Files/Android/openjdk/jdk-21.0.8。
+- Android SDK：C:/Users/mio/AppData/Local/Android/Sdk。
+- Kotlin：C:/Tool/Android/kotlinc/kotlinc（可运行纯规则验证）。
+
+从仓库根目录执行：
+
+```powershell
+pwsh -NoProfile -File scripts/verify.ps1 -Task Dependencies
+pwsh -NoProfile -File scripts/verify.ps1 -Task Analyze
+pwsh -NoProfile -File scripts/verify.ps1 -Task Test
+pwsh -NoProfile -File scripts/verify.ps1 -Task Build
+```
+
+Dependencies 已实际解析成功；其余结果以 STATUS 和交接卡为准。第一次构建可能需要下载Flutter Android引擎、Gradle和NDK等公开依赖；下载失败不等于源码失败。
+
+debug包后缀为 `.jiii.debug`，避免覆盖原Mindful正式版或普通debug版；使用Android本地debug签名，不读取外部release密钥环境变量。未设置任何产品云模型凭证。
+
+模块分析/测试结果只证明对应范围；APK构建只证明可打包，实际权限、后台、通知和机型行为须另行验收。
