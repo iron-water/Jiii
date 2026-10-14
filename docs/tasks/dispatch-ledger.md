@@ -48,3 +48,11 @@ V1a已派原U1会话，模型gpt-6-luna/low，仅在root C:/Projects/Jiii运行�
 ### N1-R1 复核继续返工
 
 事件N1-R1-v1，源HEAD6124531，已核实idle干净。复核发现Service.evaluate仍引用已删除activePackage，纯Kotlin测试没有覆盖Android服务编译；派原会话N1-R2最小修复，尚未集成。此缺陷不因11测试通过而放行。
+
+### N1-R2 收取与集成
+
+事件N1-R2-v1，源HEAD8155d6f69ffccc85bccbea609181565fdd9aaab1，已确认idle、干净，卡和提交一致。主控复核改为reducer.current().packageName，纯规则11测试通过，Android+外围桩源码编译通过（非真实Android集成）。接受该模块进入集成验证。
+
+cherry-pick完整N1链03f0bb5、1e65c5b、9a9b449、f7739dd、6124531、2d93eb4、8155d6f，main集成HEAD af46a787c33c5eb6d755a6f2a1b88e531e7d54c6。重复R1/R2事件不再处理。
+
+V1b派原U1会话，gpt-6-luna/low，在root跑整合后scoped分析/测试及完整debug APK构建，允许日志、交接卡和ignored构建文件，不改产品源码。主控在验证期间只修改文档，避免源码漂移。
