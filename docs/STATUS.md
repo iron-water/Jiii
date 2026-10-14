@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+M4B收取：新worker2761 clean/idle、实现14ae494与卡8434a4f一致，主控审查URI实际host/明确允许域名/rawPath边界，读回16轻量测试通过，已集成为候选。立即派原免费V6独立复核+原生71/新M4b APK，不触恢复AVD、不重复Flutter44。补查dot-segment路径误拦反例，确认真实问题才返工，不泛化猜测。无国产新节点或真实APP运行通过结论。
+
 V5整合收取：免费会话idle/卡/停写齐全、输入4923e23，主控核对65/65摘要及APK07CE91BFE57065B37541AAE9AAE919DC4E4FDFE15538E88AE3C99FACFE8CE98E（202318245字节），构建34.9秒。M4a仅注册元数据迁移完成编译回归，未宣称目标APP运行。下一M4B已冻结已确认crafted URL误拦修复范围，显式允许从contains改host/path匹配，不拓展猜测国产节点；新免费会话实际派单，测试仍隔离，不触恢复AVD。
 
 M4A-R1已核对idle/clean、卡47d6cea与实现df51c6b，主控审查强不可变map/list与独立写穿反例、读回JUnit10通过；M4A四提交已集成候选，尚未整包/APP运行通过。已实际派原免费V5会话在主控可工作工具链串行Gradle65+新M4a APK，不重复Flutter44、不触设备/保留数据、不无因空等超过10分钟。包含旧contains URL风险保持现状，不宣称新增三家国产页适配。
