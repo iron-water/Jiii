@@ -15,6 +15,20 @@ $env:ANDROID_SDK_ROOT = $AndroidSdk
 $env:CI = 'true'
 $env:FLUTTER_SUPPRESS_ANALYTICS = 'true'
 $env:PATH = "$JavaRoot\bin;$FlutterRoot\bin;$env:PATH"
+# Gradle's Java downloader does not automatically use the shell's proxy variables.
+# Reuse an existing credential-free proxy only for this verification process.
+$proxyAddress = if ($env:HTTPS_PROXY) { $env:HTTPS_PROXY } else { $env:HTTP_PROXY }
+if ($proxyAddress) {
+    $proxyUri = $null
+    if ([Uri]::TryCreate($proxyAddress, [UriKind]::Absolute, [ref]$proxyUri) -and
+        $proxyUri.Scheme -in @('http', 'https') -and -not $proxyUri.UserInfo) {
+        $proxyFlags = @(
+            "-Dhttp.proxyHost=$($proxyUri.DnsSafeHost)", "-Dhttp.proxyPort=$($proxyUri.Port)",
+            "-Dhttps.proxyHost=$($proxyUri.DnsSafeHost)", "-Dhttps.proxyPort=$($proxyUri.Port)"
+        )
+        $env:GRADLE_OPTS = "$env:GRADLE_OPTS $($proxyFlags -join ' ')"
+    }
+}
 Push-Location (Join-Path $projectRoot 'app')
 try {
     switch ($Task) {

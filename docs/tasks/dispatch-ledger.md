@@ -56,3 +56,11 @@ V1a已派原U1会话，模型gpt-6-luna/low，仅在root C:/Projects/Jiii运行�
 cherry-pick完整N1链03f0bb5、1e65c5b、9a9b449、f7739dd、6124531、2d93eb4、8155d6f，main集成HEAD af46a787c33c5eb6d755a6f2a1b88e531e7d54c6。重复R1/R2事件不再处理。
 
 V1b派原U1会话，gpt-6-luna/low，在root跑整合后scoped分析/测试及完整debug APK构建，允许日志、交接卡和ignored构建文件，不改产品源码。主控在验证期间只修改文档，避免源码漂移。
+
+### V1b/D1 收取
+
+两者均已确认idle停写，卡已核对。V1b scoped分析6测试通过、完整Dart bundle通过；APK未生成，Gradle daemon596出现native malloc失败（hs_err_pid596.log保留）。先前下载问题已用gh官方资产完整ZIP解决，SHA256=443c9c8ee2ac1ee0e11881a40f2376d79c66386264a44b24a9f8ca67e633375f。进程级代理后NDK27安装成功。
+
+D1只读旧PID31924，诊断时旧构建已主动结束，无线程栈，未证实旧卡顿原因；不将其当成新构建诊断。V1b真实崩溃则已有日志确认。
+
+主控接受Flutter生成的两项Gradle迁移标记，因实际OOM降低本项目Gradle堆和并行度，增加进程内代理传递。准备V1c验证，不改变产品语义。

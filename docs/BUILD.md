@@ -9,6 +9,8 @@
 
 当前Flutter本地 DependencyVersionChecker 的最低要求为AGP 8.11.1与KGP 2.2.20；产品settings.gradle按最低要求调整，保留原Gradle 8.14.2。完整构建结果仍需实际执行。
 
+V1b首次完整构建发生JVM native memory分配失败，崩溃日志保留于app/android/hs_err_pid596.log。为适应该机共享开发环境，本项目Gradle堆限制为1536MB、metaspace512MB、2个处理器/worker，禁用并行并让Kotlin使用进程内编译；不终止其他项目进程。verify.ps1将既有无凭据HTTP(S)代理传给本次Java进程，不改全局代理。Flutter自动添加builtInKotlin/newDsl两项关闭标记，保留以兼容已有Groovy项目。
+
 从仓库根目录执行：
 
 ```powershell
