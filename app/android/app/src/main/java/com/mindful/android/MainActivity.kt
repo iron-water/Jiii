@@ -21,10 +21,12 @@ import com.mindful.android.helpers.storage.SharedPrefsHelper
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import com.mindful.android.supervision.SupervisionBridge
 
 class MainActivity : FlutterFragmentActivity() {
     private lateinit var fgMethodCallHandler: FgMethodCallHandler
     private lateinit var vpnPermissionLauncher: ActivityResultLauncher<Intent>
+    private var supervisionBridge: SupervisionBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -57,6 +59,11 @@ class MainActivity : FlutterFragmentActivity() {
 
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        supervisionBridge = SupervisionBridge(this)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "jiii.supervision.v1")
+            .setMethodCallHandler { call, result ->
+                supervisionBridge?.onMethodCall(call, result) ?: result.notImplemented()
+            }
         val methodChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             AppConstants.FLUTTER_METHOD_CHANNEL_FG
@@ -74,6 +81,8 @@ class MainActivity : FlutterFragmentActivity() {
 
 
     override fun onDestroy() {
+        supervisionBridge?.dispose()
+        supervisionBridge = null
         fgMethodCallHandler.dispose()
         super.onDestroy()
     }

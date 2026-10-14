@@ -9,6 +9,7 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindful/features/supervision/supervision_screen.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/ui/onboarding/onboarding_screen.dart';
@@ -26,6 +27,7 @@ import 'package:mindful/ui/screens/websites_blocking/websites_blocking_screen.da
 import 'package:mindful/ui/splash_screen.dart';
 
 class AppRoutes {
+  static const String supervisionPath = '/supervision';
   static const String rootSplashPath = '/';
   static const String onboardingPath = '/onboarding';
   static const String changeLogsPath = '/changeLogs';
@@ -44,6 +46,7 @@ class AppRoutes {
   static const String notificationsPath = '/notifications';
 
   static final Map<String, Widget Function(BuildContext)> routes = {
+    supervisionPath: (context) => const SupervisionScreen(),
     /// Root
     rootSplashPath: (context) => const SplashScreen(),
 

@@ -12,4 +12,9 @@
 
 ## 受管会话台账
 
-创建前先记任务意图，创建后回填ID及路径。N1、U1待创建；禁止重复派单。
+| 任务 | threadId | worktree | 模型 | 状态 |
+| --- | --- | --- | --- | --- |
+| N1 | 01a139a2-6be9-7d10-a99c-a6e42e043f74 | C:/Users/mio/.codex/worktrees/c0b7/Jiii | gpt-6-luna/medium | 已派发，实现中 |
+| U1 | 01a139a2-d6df-7a71-b933-4c74a4645014 | C:/Users/mio/.codex/worktrees/687b/Jiii | gpt-6-luna/medium | 已派发，实现中 |
+
+两包起点均为 5f4d5c91c226e2968388ec03371af3c5bfbdc263。创建client ID分别679f3591-92b7-4d6a-950b-13240d37a74b、3cf4c8a6-fb9f-4bfd-bbaf-aad40902c41c，已通过list_threads解析，勿重建。

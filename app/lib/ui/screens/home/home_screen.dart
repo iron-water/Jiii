@@ -129,10 +129,19 @@ class _SettingsButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultHero(
       tag: HeroTags.donationDialogTag,
-      child: IconButton(
-        icon: const Icon(FluentIcons.settings_20_filled),
-        onPressed: () =>
-            Navigator.of(context).pushNamed(AppRoutes.settingsPath),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: '监督与提醒',
+            icon: const Icon(Icons.notifications_active_outlined),
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.supervisionPath),
+          ),
+          IconButton(
+            icon: const Icon(FluentIcons.settings_20_filled),
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settingsPath),
+          ),
+        ],
       ),
     );
   }
