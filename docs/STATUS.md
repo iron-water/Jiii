@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+R2-EXPIRY回传10 passed，主控已读自然等待时间线、最终状态及实际notification记录：暂停截止后约0.93秒出现任务通知，force-stop前后PID不同，报告同版本/截止/operationId保留。原卡误沿用前次HEAD1351c7e，实际main为97580f9且差异仅文档；已要求原会话只修身份记录并停写回传，不重跑、不改证据。卡完成对账前不标完整收取。OS reboot、真实锁屏、OEM与物理磁盘失败仍未验证。
+
 R2-FEEDBACK已收取：确认N1 idle/停写及HEAD1351c7e一致；15 passed/2 notRun，真实UI反馈/服务抑制与手动恢复、停止后force-stop重启规则/历史保留通过。未过期暂停跨重启及暂停自然到期没有执行，不算完成M2a运行验收。派R2-EXPIRY原会话devin/swe-2补两项，允许分段真实等待10分钟，不改时钟/偏好。物理磁盘失败/崩溃一致性仍未验证。
 
 V2整合验证已收取：确认U2 idle/停写、HEAD bae00d0及卡一致，主控核对APK E79A09C65D2022F84E1664F5BA2BF26BEC07D9A7A01E3C6146CBF64346122AF3（202269750字节）。监督15+引导2+原生27测试、scoped分析、整包构建均通过，执行显式devin/swe-2，实际执行与回传已完成；不再假定只有Luna可用。R2-FEEDBACK已派原N1显式devin/swe-2，在专用模拟器验收反馈抑制/恢复与进程重启，尚未通过。新包artifacts/releases/Jiii-M2a-debug.apk，旧包保留。
