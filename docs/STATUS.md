@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+R4-NATIVE初交付已核idle/clean、881b938+8ef084e及测试源码/日志，但未集成：实测2项可证明controller生成+直接API真实通道，未调用controller.confirmDraft；仅有integration日志，声称prefs落盘与恢复缺原始文件；app.main重复初始化warning及工具尝试卸载上游原包失败也需准确记录。已返工原免费会话R1补真实controller确认和只读设备证据、单次初始化，不改产品/删旧数据，不把fake推理当真实AI。并行M4A继续。
+
 M4-SCOUT已核对a6ef树clean/idle、卡b0cea118与源码既有包/识别/计时表，报告已集成7ca1e42。YT/IG有上游规则但目标版本未运行；国产三项无页面特征不能猜。派M4A新免费执行会话做现有注册信息收敛及完整性反例，只改包/时长/URL描述，不改节点识别或宣称新增支持；与R4-NATIVE设备桥接验收独立并行。权限/设备不由M4A操作。
 
 已实际派出两项：R4-NATIVE原免费验证线程在r4-native-bridge/Jiii树实现测试harness并跑真实设备channel；M4-SCOUT新免费执行线程/worktree只读页面屏蔽源码，为应用逐项适配准备事实报告。两槽占满，不新增子代理；R4任务不等用户真实端点配置，M4不操作同一设备。新scout client-new-thread:a25728cb-f9b9-4884-a54d-a98da1d1d192待解析，均未交付/未验证。
