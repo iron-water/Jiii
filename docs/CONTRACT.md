@@ -1,5 +1,17 @@
 # M1 共享接口 v1（主控所有）
 
+## M2b 冻结扩展：最小观察时间线
+
+保持全部M1/M2a协议兼容。Snapshot新增可选 `observations:List<Observation>`（缺省空，最新追加在前，最近200条）；不合并或改写events/feedback。Observation字段：`id:String(UUID),sessionId:String(UUID),atMs:int(epoch),elapsedMs:int(本次设备启动elapsedRealtime),kind:String,packageName:String?,reason:String`。kind=foreground/unknown/screenOff/serviceStarted/serviceStopped；reason固定枚举：usage_event/foreground_unknown/screen_off/keyguard_locked/query_unavailable/service_started/service_disabled/permission_revoked/service_destroyed。
+
+仅监督enabled期间采样，记录必要包名/状态，不记录正文、截图、页面文字或全量UsageEvents；不补采服务启动前历史。每次新service实例创建新sessionId，启动记录serviceStarted；已知包变化记录foreground，包未知记录unknown；重复相同(kind,packageName,reason)连续状态不追加。启动后未知状态可以有一条；相同包从unknown重新变为已知应追加。熄屏广播与轮询统一去重，screenOff必须packageName=null；keyguard未知必须packageName=null。query返回null标query_unavailable，不能当确认无使用。
+
+使用现有reducer结果与实际Power/keyguard观察决定，不推测漏采的切换、开始结束时长；轮询约5秒，只是抽样时间线。atMs是观察写入时间，非伪称应用真实切换时间；顺序按追加次序，不能只按wall clock排序，回拨时也保留顺序。elapsedMs为观察采样时值，跨OS重启不可比较；sessionId区分运行，不显示精确连续使用时长。
+
+持久化沿用单真源及PROCESS_LOCK，单次追加同步commit并限200条，失败不返回成功；与反馈/规则并发不能丢更新。service停止尽力记录serviceStopped（disabled/permission_revoked/destroyed相应reason）；系统杀进程可能无停止记录，UI明确“记录可能中断”，不得补造停止事件。停用后的getSnapshot不得记录新观察；新service/session重新允许同状态首条。旧数据迁移不虚构观察。清空/导出、完整使用时长统计不在本包。
+
+UI在监督页新增独立“观察时间线”，展示本地观察时间、状态/包名/原因，标注约5秒采样及未知/中断边界；旧快照兼容，保留反馈和最近提醒，不将unknown当未使用。验收：去重、unknown恢复、熄屏/缺权限、session更替、保留上限、时钟回拨、并发及失败持久化测试，真实设备切换后有时间线，整合后最低成本模型验收。
+
 ## M2a 冻结扩展：提醒反馈与临时放行
 
 保持channel、schemaVersion=1及全部M1字段/方法兼容，扩展字段缺省时Flutter按空集合处理。首包只交付提醒反馈，不采集完整应用切换时间线；后续独立扩展。
