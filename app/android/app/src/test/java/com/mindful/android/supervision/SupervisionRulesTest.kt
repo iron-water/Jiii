@@ -36,6 +36,70 @@ class SupervisionRulesTest {
         assertNotEquals(original.fingerprint(), original.copy(title = "新标题").fingerprint())
     }
 
+    @Test fun fingerprintLengthEncodingAvoidsSeparatorCollisions() {
+        val left = rule(kind = "avoidApp", packageName = "pkg", starts = 1, ends = 2)
+            .copy(title = "a\u001favoidApp")
+        val right = left.copy(title = "a", packageName = "avoidApp\u001fpkg")
+        assertNotEquals(left.fingerprint(), right.fingerprint())
+    }
+
+    @Test fun foregroundReducerIgnoresHistoryAndClearsOnEveryUnknownTransition() {
+        val reducer = ForegroundReducer(startedAtMs = 100)
+        val first = reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "org.old", 99),
+            ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "org.current", 101),
+        ), 110)
+        assertEquals("org.current", first.packageName)
+        assertEquals(101L, first.observedAtMs)
+
+        val paused = reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.PAUSED, "org.current", 111),
+        ), 112)
+        assertNull(paused.packageName)
+        assertNull(paused.observedAtMs)
+
+        assertEquals("org.next", reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "org.next", 113),
+        ), 114).packageName)
+        assertNull(reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.STOPPED, "org.next", 115),
+        ), 116).packageName)
+
+        reducer.reduce(listOf(ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "org.locked", 117)), 118)
+        assertNull(reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.KEYGUARD_SHOWN, null, 119),
+        ), 120).packageName)
+        reducer.reduce(listOf(ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "org.screen", 121)), 122)
+        assertNull(reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.SCREEN_NON_INTERACTIVE, null, 123),
+        ), 124).packageName)
+
+        assertEquals("org.live", reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "org.live", 125),
+        ), 126).packageName)
+        assertNull(reducer.reduce(null, 127).packageName)
+        assertNull(reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, null, 128),
+        ), 129).packageName)
+        reducer.reduce(listOf(ForegroundReducer.Event(ForegroundReducer.Kind.RESUMED, "org.known", 130)), 131)
+        assertNull(reducer.reduce(listOf(
+            ForegroundReducer.Event(ForegroundReducer.Kind.PAUSED, null, 132),
+        ), 133).packageName)
+    }
+
+    @Test fun disabledReminderChannelNeverCountsAsSuccessfulPost() {
+        assertFalse(ReminderNotificationPolicy.channelEnabled(35, 0))
+        assertTrue(ReminderNotificationPolicy.channelEnabled(35, 3))
+        assertFalse(ReminderNotificationPolicy.channelEnabled(35, null))
+        assertTrue(ReminderNotificationPolicy.channelEnabled(25, null))
+        assertFalse(ReminderNotificationPolicy.wasSuccessfullyPosted(channelEnabled = false,
+            notifyReturnedNormally = true))
+        assertTrue(ReminderNotificationPolicy.wasSuccessfullyPosted(channelEnabled = true,
+            notifyReturnedNormally = true))
+        assertFalse(ReminderNotificationPolicy.wasSuccessfullyPosted(channelEnabled = true,
+            notifyReturnedNormally = false))
+    }
+
     @Test fun avoidAppCooldownBlocksUntilThresholdAndRuleChangesResetIt() {
         val r = rule(kind = "avoidApp", packageName = "org.example.app", cooldown = 10,
             starts = 0, ends = Long.MAX_VALUE)

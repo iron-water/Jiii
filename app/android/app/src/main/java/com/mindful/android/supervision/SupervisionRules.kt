@@ -14,7 +14,7 @@ internal object SupervisionRules {
     ) {
         fun fingerprint(): String = listOf(
             title, kind, packageName, startsAtMs, endsAtMs, enabled, cooldownMinutes
-        ).joinToString("\u001f")
+        ).joinToString(separator = "") { item -> item.toString().let { "${it.length}:$it" } }
     }
 
     data class Event(
@@ -83,4 +83,40 @@ internal object SupervisionRules {
         lastAlertAtMs: Long?,
     ): Boolean = matchesAvoidApp(rule, nowMs, observedPackage) &&
         (lastAlertAtMs == null || nowMs - lastAlertAtMs >= rule.cooldownMinutes * 60_000L)
+}
+
+/** Tracks only foreground transitions observed since this process began. */
+internal class ForegroundReducer(private val startedAtMs: Long) {
+    enum class Kind { RESUMED, PAUSED, STOPPED, SCREEN_NON_INTERACTIVE, KEYGUARD_SHOWN }
+    data class Event(val kind: Kind, val packageName: String?, val atMs: Long)
+    data class State(val packageName: String?, val observedAtMs: Long?)
+
+    private var packageName: String? = null
+    private var observedAtMs: Long? = null
+
+    fun reduce(events: Iterable<Event>?, nowMs: Long): State {
+        if (events == null) clear()
+        else for (event in events) {
+            if (event.atMs < startedAtMs || event.atMs > nowMs) continue
+            when (event.kind) {
+                Kind.RESUMED -> if (!event.packageName.isNullOrBlank()) {
+                    packageName = event.packageName
+                    observedAtMs = event.atMs
+                } else clear()
+                Kind.PAUSED, Kind.STOPPED -> if (event.packageName.isNullOrBlank() || packageName == event.packageName) clear()
+                Kind.SCREEN_NON_INTERACTIVE, Kind.KEYGUARD_SHOWN -> clear()
+            }
+        }
+        return State(packageName, observedAtMs)
+    }
+
+    fun clear() { packageName = null; observedAtMs = null }
+}
+
+internal object ReminderNotificationPolicy {
+    fun channelEnabled(apiLevel: Int, channelImportance: Int?): Boolean =
+        apiLevel < 26 || (channelImportance != null && channelImportance > 0)
+
+    fun wasSuccessfullyPosted(channelEnabled: Boolean, notifyReturnedNormally: Boolean): Boolean =
+        channelEnabled && notifyReturnedNormally
 }

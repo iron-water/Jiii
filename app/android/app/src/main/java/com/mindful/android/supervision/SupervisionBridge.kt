@@ -34,7 +34,9 @@ class SupervisionBridge(private val activity: Activity) {
                     val enabled = args["enabled"] as? Boolean ?: error("enabled must be a boolean")
                     if (enabled) {
                         if (!hasUsageAccess()) throw IllegalStateException("usage_access_required")
-                        if (!notificationsAllowed()) throw IllegalStateException("notifications_required")
+                        if (!reminderNotificationsAllowed()) throw IllegalStateException(
+                            if (notificationsAllowed()) "reminder_channel_disabled" else "notifications_required"
+                        )
                         store.setEnabled(true)
                         try {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -42,6 +44,8 @@ class SupervisionBridge(private val activity: Activity) {
                             } else activity.startService(Intent(activity, SupervisionService::class.java))
                         } catch (e: Exception) {
                             store.setEnabled(false)
+                            SupervisionService.reportError("service_start_failed")
+                            SupervisionService.clearObservation()
                             throw e
                         }
                     } else {
@@ -58,9 +62,7 @@ class SupervisionBridge(private val activity: Activity) {
                     result.success(null)
                 }
                 "requestNotifications" -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationsAllowed()) {
-                        ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
-                    }
+                    requestOrOpenNotificationSettings()
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -85,7 +87,7 @@ class SupervisionBridge(private val activity: Activity) {
         "events" to store.events().map { e -> mapOf("id" to e.id, "ruleId" to e.ruleId, "atMs" to e.atMs,
             "title" to e.title, "message" to e.message, "packageName" to e.packageName) },
         "usageAccess" to hasUsageAccess(),
-        "notificationsAllowed" to notificationsAllowed(),
+        "notificationsAllowed" to reminderNotificationsAllowed(),
         "serviceRunning" to SupervisionService.isRunning(),
         "lastObservedPackage" to SupervisionService.lastObservedPackage(),
         "lastObservedAtMs" to SupervisionService.lastObservedAtMs(),
@@ -108,9 +110,50 @@ class SupervisionBridge(private val activity: Activity) {
         (activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()
     }
 
+    private fun reminderNotificationsAllowed(): Boolean = notificationsAllowed() &&
+        !reminderChannelDisabled()
+
+    private fun reminderChannelDisabled(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        (activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .getNotificationChannel(SupervisionService.REMINDER_CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE
+
+    private fun requestOrOpenNotificationSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            val prefs = activity.getSharedPreferences("jiii_supervision_v1", Context.MODE_PRIVATE)
+            val attempts = prefs.getInt("notificationPermissionRequests", 0)
+            if (attempts == 0 || ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity, Manifest.permission.POST_NOTIFICATIONS
+                )) {
+                prefs.edit().putInt("notificationPermissionRequests", attempts + 1).apply()
+                ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
+                return
+            }
+            openAppNotificationSettings()
+            return
+        }
+        if (reminderChannelDisabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            activity.startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, SupervisionService.REMINDER_CHANNEL_ID))
+        } else if (!notificationsAllowed()) {
+            openAppNotificationSettings()
+        }
+    }
+
+    private fun openAppNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.parse("package:${activity.packageName}"))
+        }
+        activity.startActivity(intent)
+    }
+
     private fun permissionError(): String? = when {
         store.enabled() && !hasUsageAccess() -> "usage_access_revoked"
         store.enabled() && !notificationsAllowed() -> "notifications_revoked"
+        store.enabled() && reminderChannelDisabled() -> "reminder_channel_disabled"
         else -> null
     }
 

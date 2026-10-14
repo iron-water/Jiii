@@ -25,10 +25,10 @@ import androidx.core.app.NotificationCompat
 class SupervisionService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var store: SupervisionStore
-    private var activePackage: String? = null
-    private var activeAt: Long? = null
+    private var reducer = ForegroundReducer(0L)
     private var lastQuery = 0L
     private var receiverRegistered = false
+    private var foregroundStarted = false
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == Intent.ACTION_SCREEN_OFF) clearLocalObservation()
@@ -65,15 +65,28 @@ class SupervisionService : Service() {
     override fun onCreate() {
         super.onCreate()
         store = SupervisionStore(this)
-        running = true
-        ensureChannels()
-        if (!notificationsAllowed()) { errorText = "notifications_revoked"; store.setEnabled(false); stopSelf(); return }
-        startForeground(ONGOING_ID, buildOngoing())
-        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, filter, RECEIVER_NOT_EXPORTED)
-        else @Suppress("DEPRECATION") registerReceiver(screenReceiver, filter)
-        receiverRegistered = true
-        handler.post(poll)
+        running = false
+        try {
+            ensureChannels()
+            if (!notificationsAllowed()) {
+                failStartup("notifications_revoked")
+                return
+            }
+            startForeground(ONGOING_ID, buildOngoing())
+            foregroundStarted = true
+            val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenReceiver, filter, RECEIVER_NOT_EXPORTED)
+            else @Suppress("DEPRECATION") registerReceiver(screenReceiver, filter)
+            receiverRegistered = true
+            val startedAt = System.currentTimeMillis()
+            reducer = ForegroundReducer(startedAt)
+            lastQuery = startedAt
+            running = true
+            errorText = null
+            handler.post(poll)
+        } catch (_: Exception) {
+            failStartup("service_start_failed")
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -98,36 +111,28 @@ class SupervisionService : Service() {
             clearLocalObservation()
             return
         }
-        if (lastQuery == 0L) lastQuery = now - 60_000L
         val manager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val events = manager.queryEvents(lastQuery, now)
+        lastQuery = now
+        if (events == null) {
+            publishObservation(reducer.reduce(null, now))
+            return
+        }
+        val translated = ArrayList<ForegroundReducer.Event>()
         val event = UsageEvents.Event()
-        var found = false
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            when (event.eventType) {
-                UsageEvents.Event.ACTIVITY_RESUMED,
-                UsageEvents.Event.MOVE_TO_FOREGROUND -> {
-                    if (!event.packageName.isNullOrBlank()) {
-                        activePackage = event.packageName
-                        activeAt = event.timeStamp
-                        found = true
-                    }
-                }
-                UsageEvents.Event.ACTIVITY_PAUSED,
-                UsageEvents.Event.MOVE_TO_BACKGROUND -> if (activePackage == event.packageName) {
-                    activePackage = null
-                    activeAt = null
-                    found = true
-                }
+            val kind = when (event.eventType) {
+                UsageEvents.Event.ACTIVITY_RESUMED, UsageEvents.Event.MOVE_TO_FOREGROUND -> ForegroundReducer.Kind.RESUMED
+                UsageEvents.Event.ACTIVITY_PAUSED, UsageEvents.Event.MOVE_TO_BACKGROUND -> ForegroundReducer.Kind.PAUSED
+                UsageEvents.Event.ACTIVITY_STOPPED -> ForegroundReducer.Kind.STOPPED
+                UsageEvents.Event.SCREEN_NON_INTERACTIVE -> ForegroundReducer.Kind.SCREEN_NON_INTERACTIVE
+                UsageEvents.Event.KEYGUARD_SHOWN -> ForegroundReducer.Kind.KEYGUARD_SHOWN
+                else -> null
             }
+            if (kind != null) translated.add(ForegroundReducer.Event(kind, event.packageName, event.timeStamp))
         }
-        lastQuery = now
-        // The current foreground app remains current between usage events. The initial state stays unknown
-        // unless a recent resume event was observed in this process.
-        if (!found && activePackage == null) return
-        observedPackage = activePackage
-        observedAt = activeAt
+        publishObservation(reducer.reduce(translated, now))
     }
 
     private fun evaluate(now: Long) {
@@ -155,12 +160,22 @@ class SupervisionService : Service() {
             .setContentTitle(event.title).setContentText(event.message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(event.message))
             .setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build()
-        return runCatching {
-            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(
-                "jiii_supervision_$id", id.hashCode(), notification
-            )
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channelAllowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ReminderNotificationPolicy.channelEnabled(Build.VERSION.SDK_INT,
+                manager.getNotificationChannel(REMINDER_CHANNEL)?.importance)
+        } else true
+        if (!channelAllowed) {
+            errorText = "reminder_channel_disabled"
+            return false
+        }
+        val notifyReturnedNormally = runCatching {
+            manager.notify("jiii_supervision_$id", id.hashCode(), notification)
             true
         }.getOrDefault(false)
+        val posted = ReminderNotificationPolicy.wasSuccessfullyPosted(channelAllowed, notifyReturnedNormally)
+        if (!posted) errorText = "reminder_post_failed"
+        return posted
     }
 
     private fun buildOngoing(): Notification = NotificationCompat.Builder(this, SERVICE_CHANNEL)
@@ -188,15 +203,38 @@ class SupervisionService : Service() {
     } else (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()
 
     private fun clearLocalObservation() {
-        activePackage = null; activeAt = null; observedPackage = null; observedAt = null
+        reducer.clear()
+        observedPackage = null; observedAt = null
         lastQuery = System.currentTimeMillis()
+    }
+
+    private fun publishObservation(state: ForegroundReducer.State) {
+        observedPackage = state.packageName
+        observedAt = state.observedAtMs
+    }
+
+    private fun failStartup(error: String) {
+        errorText = error
+        running = false
+        clearLocalObservation()
+        runCatching { store.setEnabled(false) }
+        if (foregroundStarted) {
+            runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+            foregroundStarted = false
+        }
+        if (receiverRegistered) {
+            runCatching { unregisterReceiver(screenReceiver) }
+            receiverRegistered = false
+        }
+        stopSelf()
     }
 
     companion object {
         private const val INTERVAL_MS = 5_000L
         private const val ONGOING_ID = 78140
         private const val SERVICE_CHANNEL = "jiii_supervision_service"
-        private const val REMINDER_CHANNEL = "jiii_supervision_reminder"
+        const val REMINDER_CHANNEL_ID = "jiii_supervision_reminder"
+        private const val REMINDER_CHANNEL = REMINDER_CHANNEL_ID
         @Volatile private var running = false
         @Volatile private var observedPackage: String? = null
         @Volatile private var observedAt: Long? = null
@@ -209,9 +247,11 @@ class SupervisionService : Service() {
         fun reportError(value: String?) { errorText = value }
         fun clearObservation() { observedPackage = null; observedAt = null }
         fun cancelReminderNotifications(context: Context) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.activeNotifications.filter { it.tag?.startsWith("jiii_supervision_") == true }
-                .forEach { manager.cancel(it.tag, it.id) }
+            runCatching {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                manager.activeNotifications.filter { it.tag?.startsWith("jiii_supervision_") == true }
+                    .forEach { manager.cancel(it.tag, it.id) }
+            }
         }
     }
 }
