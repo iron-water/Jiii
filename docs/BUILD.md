@@ -11,6 +11,8 @@
 
 V1b首次完整构建发生JVM native memory分配失败，崩溃日志保留于app/android/hs_err_pid596.log。为适应该机共享开发环境，本项目Gradle堆限制为1536MB、metaspace512MB、2个处理器/worker，禁用并行并让Kotlin使用进程内编译；不终止其他项目进程。verify.ps1将既有无凭据HTTP(S)代理传给本次Java进程，不改全局代理。Flutter自动添加builtInKotlin/newDsl两项关闭标记，保留以兼容已有Groovy项目。
 
+V1c仍出现native malloc失败，hs_err_pid34468.log明确堆处于前4GB（Unscaled Compressed Oops）并建议提高HeapBaseMinAddress；读取当前系统仍有约8.6GB空闲物理内存。因此进一步将本项目JVM堆基址设为8GB、初始堆256MB，验证地址布局假设；尚不能声称此修正已通过构建。
+
 从仓库根目录执行：
 
 ```powershell

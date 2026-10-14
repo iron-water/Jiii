@@ -2,3 +2,4 @@
 .tools/
 artifacts/
 *.tmp
+app/android/.kotlin/
