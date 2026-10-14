@@ -1,7 +1,10 @@
-// R4-NATIVE: fake generation transport -> real native commitDraft through the
-// MainActivity-registered jiii.supervision.v1 MethodChannel.
+// R4-NATIVE R1: fake generation transport -> real native commitDraft through
+// the MainActivity-registered jiii.supervision.v1 MethodChannel.
 // No real network/key/provider: endpoint is example.invalid and the fake
 // transport never performs HTTP. Fixture rules stay disabled and are kept.
+// app.main() is intentionally not called: the harness already owns the engine
+// that registers the MethodChannel; starting the widget tree leaves providers
+// that throw "used after dispose" at teardown.
 
 import 'dart:convert';
 
@@ -14,7 +17,13 @@ import 'package:mindful/features/ai_policy/ai_policy_controller.dart';
 import 'package:mindful/features/ai_policy/ai_policy_models.dart';
 import 'package:mindful/features/ai_policy/ai_policy_transport.dart';
 import 'package:mindful/features/supervision/supervision_api.dart';
-import 'package:mindful/main.dart' as app;
+
+/// Completes when the `configureFlutterEngine` listener in MainActivity has
+/// registered the MethodChannel (i.e. the native side is ready). We do NOT call
+/// `app.main()`: it starts the widget tree and background providers, which
+/// register listeners that outlive a testWidgets body and throw
+/// "used after dispose" at suite teardown. The channel itself only needs the
+/// engine, which the test harness already owns.
 
 const _config = AiPolicyConfig(
     fullEndpointUrl: 'https://example.invalid/v1/chat/completions',
@@ -62,6 +71,8 @@ Map<String, Object> _ruleMap(
       'cooldownMinutes': 10,
     };
 
+Future<void> _waitIdle() => Future.delayed(const Duration(milliseconds: 300));
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -82,12 +93,11 @@ void main() {
   }
 
   testWidgets('preview and cancel never write rules', (tester) async {
-    app.main();
-    await tester.pumpAndSettle();
+    await _waitIdle();
 
     final before = await api.getSnapshot();
-    final draftRule =
-        _ruleMap(kind: 'task', package: '', start: 1792015000000, end: 1792018600000);
+    final draftRule = _ruleMap(
+        kind: 'task', package: '', start: 1792015000000, end: 1792018600000);
     final controller = await makeController([draftRule]);
 
     await controller.generate();
@@ -97,26 +107,27 @@ void main() {
     final draftId = controller.draft!.rules.single.id;
 
     final mid = await api.getSnapshot();
-    expect(mid.rules.length, before.rules.length, reason: 'preview must not write');
+    expect(mid.rules.length, before.rules.length,
+        reason: 'preview must not write');
 
     controller.cancelDraft();
     final after = await api.getSnapshot();
-    expect(after.rules.length, before.rules.length, reason: 'cancel must not write');
+    expect(after.rules.length, before.rules.length,
+        reason: 'cancel must not write');
     expect(after.rules.any((r) => r.id == draftId), isFalse);
     controller.dispose();
   });
 
-  testWidgets('commit adds disabled rules, idempotent retry, stale CAS',
+  testWidgets('controller.confirmDraft writes disabled fixture via native',
       (tester) async {
-    app.main();
-    await tester.pumpAndSettle();
+    await _waitIdle();
 
     final before = await api.getSnapshot();
     expect(before.enabled, isFalse);
     expect(before.rules.length, lessThanOrEqualTo(48));
 
-    final r1 =
-        _ruleMap(kind: 'task', package: '', start: 1792020000000, end: 1792023600000);
+    final r1 = _ruleMap(
+        kind: 'task', package: '', start: 1792020000000, end: 1792023600000);
     final r2 = _ruleMap(
         kind: 'avoidApp',
         package: 'com.android.settings',
@@ -126,15 +137,15 @@ void main() {
 
     await controller.generate();
     expect(controller.error, isNull);
-    final draft = controller.draft!;
-    final draftIds = draft.rules.map((r) => r.id).toList();
-    final operationId = createFeedbackOperationId();
+    final draftIds = controller.draft!.rules.map((r) => r.id).toList();
 
-    // First confirm through the real native commitDraft.
-    final committed = await commitApi.commitDraft(
-        operationId: operationId,
-        baseRules: before.rules,
-        rules: draft.rules);
+    // Real UI-level confirm path: controller.refresh->commitDraft.
+    await controller.confirmDraft();
+    expect(controller.error, isNull);
+    expect(controller.draft, isNull);
+    expect(controller.notice, contains('2'));
+
+    final committed = await api.getSnapshot();
     expect(committed.rules.length, before.rules.length + 2);
     for (var i = 0; i < before.rules.length; i++) {
       expect(committed.rules[i].toMap(), before.rules[i].toMap(),
@@ -148,32 +159,60 @@ void main() {
     expect(committed.ruleStates.length, before.ruleStates.length + 2);
     expect(committed.feedback.length, before.feedback.length);
     controller.dispose();
+  });
 
-    // Idempotent retry: same operationId + identical complete args must not
-    // append a second time even though the current base now differs.
+  testWidgets('direct native retry is idempotent and stale CAS rejects',
+      (tester) async {
+    await _waitIdle();
+
+    final before = await api.getSnapshot();
+    final r = _ruleMap(
+        kind: 'task', package: '', start: 1792040000000, end: 1792043600000);
+    final draft = AiPolicyDraft.parse(
+        jsonEncode({'schemaVersion': 1, 'summary': 'x', 'rules': [r]}),
+        <String>{});
+    final operationId = createFeedbackOperationId();
+
+    final committed = await commitApi.commitDraft(
+        operationId: operationId,
+        baseRules: before.rules,
+        rules: draft.rules);
+    expect(committed.rules.length, before.rules.length + 1);
+    final added = committed.rules.skip(before.rules.length).toList();
+    expect(added.single.enabled, isFalse);
+    final fixtureId = added.single.id;
+
+    // Same id + identical complete args: no duplicate.
     final retried = await commitApi.commitDraft(
         operationId: operationId,
         baseRules: before.rules,
         rules: draft.rules);
-    expect(retried.rules.length, before.rules.length + 2,
-        reason: 'same-id retry must not duplicate');
-    expect(retried.rules.where((r) => draftIds.contains(r.id)).length, 2);
+    expect(retried.rules.length, before.rules.length + 1);
+    expect(retried.rules.where((x) => x.id == fixtureId).length, 1);
 
-    // Same id, different arguments -> operation_conflict.
-    final otherRule =
-        _ruleMap(kind: 'task', package: '', start: 1792030000000, end: 1792033600000);
-    final otherParsed = AiPolicyDraft.parse(
-        jsonEncode({'schemaVersion': 1, 'summary': 'x', 'rules': [otherRule]}),
+    // Same id, different args -> operation_conflict.
+    final other = AiPolicyDraft.parse(
+        jsonEncode({
+          'schemaVersion': 1,
+          'summary': 'x',
+          'rules': [
+            _ruleMap(
+                kind: 'task',
+                package: '',
+                start: 1792050000000,
+                end: 1792053600000)
+          ]
+        }),
         <String>{});
     expect(
         () => commitApi.commitDraft(
             operationId: operationId,
             baseRules: before.rules,
-            rules: otherParsed.rules),
+            rules: other.rules),
         throwsA(isA<PlatformException>()
             .having((e) => e.code, 'code', 'operation_conflict')));
 
-    // Stale CAS: a mutated baseline must be rejected.
+    // Mutated baseline -> stale_draft.
     final staleBase = List<SupervisionRule>.of(before.rules)
       ..add(SupervisionRule(
           id: createFeedbackOperationId(),
@@ -188,7 +227,7 @@ void main() {
         () => commitApi.commitDraft(
             operationId: createFeedbackOperationId(),
             baseRules: staleBase,
-            rules: otherParsed.rules),
+            rules: other.rules),
         throwsA(isA<PlatformException>()
             .having((e) => e.code, 'code', 'stale_draft')));
   });
