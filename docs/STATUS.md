@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+M4A已收partial，worker2571 clean/idle、实现f5ef8c7与卡3c851be一致，主控审查manager/service仅注册元数据迁移，未集成。两次Gradle未跑测试，已停止归属会话不动全局锁；免费V5-PRE已实际派轻量K2/JUnit9项及差异独立审查，检查只读map/list泄露与原行为保持，不再盲等Gradle。原55及真实APP运行未验证。
+
 R4-SAFE-RUNNER收取：worker idle/clean/最终2ea7d8e与卡一致，主控审查先serial5586→AVD名JiiiIntegrationOnly→无原包/产品debug包再调用flutter；仅替身拒绝测试通过，未触设备。已集成测试/lock/历史卡及安全runner，旧卡“未删数据”由R4-DATA/SAFE更正覆盖，不能按旧completed宣称保护通过。主控另限TestTarget为唯一已审查fixture。真实隔离AVD不存在，当前不跑；JiiiM1恢复后数据不触碰。M4A仍待交付/限时诊断。
 
 R4-RESTORE最终收取：原免费会话idle/卡/停写齐全；主控独立比较源与post-launch XML逐key内容差异0，8规则/20事件/21观察/6反馈恢复，enabled=false且服务无运行。仅监督prefs恢复；Drift/其他偏好和AI占位配置未恢复，前台onboarding属真实状态。R4-NATIVE R1测试绿灯不抹去卸载事故，现有测试提交仍待安全隔离后才集成；后续harness不得在JiiiM1保留产品数据上重跑。M4A并行进行。
