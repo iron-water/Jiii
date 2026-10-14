@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+V4-R1已收取：免费会话idle/卡/停写，构建输入8b61b4b；主控核对APK16A3362635162764C7B339A52B95F52B987CE38748FBD071F783B64F033AC813，202310933字节及6套XML55测试0失败/错误/跳过，APK147.3秒通过。沿用未变Flutter44/分析，不重复跑。R4离线设备入口/配置/无AI时本地任务提醒已定义并实际派设备会话，不请求真实提供商/密钥；真实AI和设备commitDraft仍未验证。
+
 N4-R1收取：原树idle/clean与最终6ee591d一致，主控审查f1c99b2仅递归结构断言修复、保留全部字段/数组顺序，轻量Android-first编译+55测试通过；已集成。立即派原免费V4线程续跑Gradle55及APK，不重复未变化的Flutter44/分析。原失败证据保留，整包/设备仍未验证。
 
 V4-INTEGRATION阻断：免费验证分析7项/Flutter44通过；Gradle原生测试编译在SupervisionDraftTest JSONObject.similar失败，Android编译stub无该API，55原生未执行、APK未运行，非资源。已返工原N4会话/树/模型，仅改结构断言兼容，不删测试、不按toString字段顺序比较；免费线程待修复提交后复验，不重复已绿Flutter步骤。
