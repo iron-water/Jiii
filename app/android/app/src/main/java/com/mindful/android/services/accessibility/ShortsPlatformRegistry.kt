@@ -204,6 +204,15 @@ internal object ShortsPlatformRegistry {
         // rawPath is never decoded: encoded slashes / segments therefore
         // cannot fake a marker prefix, and the query / fragment are ignored.
         val path = uri.rawPath ?: return false
+        // Reject any path whose segments contain a literal or single-encoded
+        // dot segment ("." / ".." / %2e variants). Those carry normalization
+        // semantics ("/shorts/../watch" resolves to "/watch") so a prefix
+        // match on the raw text is unsound. Deliberately narrow: only exact
+        // '.'/'..' segments after decoding each segment's %2e bytes once —
+        // other percent escapes are left untouched and never recurse.
+        for (segment in path.split('/')) {
+            if (isDotSegment(segment)) return false
+        }
         for (prefix in rule.pathPrefixes) {
             if (path.startsWith(prefix)) return true
             // Allow the segment root without its trailing slash
@@ -212,6 +221,21 @@ internal object ShortsPlatformRegistry {
         }
         return false
     }
+
+    /**
+     * True when [segment] is exactly `.`/`..` or the same bytes written with
+     * any mix of `%2e` escapes (case-insensitive), e.g. `.`, `..`, `%2e`,
+     * `%2E.`, `.%2e`, `%2e%2E`. A single decode of only the `%2e` escape is
+     * performed; other escapes are not unfolded, so `%252e` (which decodes to
+     * a literal "%2e" string, not a dot) does not match.
+     */
+    private fun isDotSegment(segment: String): Boolean {
+        if (segment.isEmpty() || segment.length > 6) return false
+        val decoded = DOT_ESCAPE.replace(segment.lowercase()) { "." }
+        return decoded == "." || decoded == ".."
+    }
+
+    private val DOT_ESCAPE = Regex("%2e")
 
     private val SCHEME_PATTERN =
         java.util.regex.Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*:")

@@ -324,6 +324,70 @@ class ShortsPlatformRegistryTest {
     }
 
     @Test
+    fun dotSegmentsLiteralOrEncodedAreRejected() {
+        // V6 counterexample: these raw paths carry real normalization
+        // semantics ("/shorts/../watch" resolves outside /shorts/), so a
+        // literal prefix match is unsound — every variant must be false.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com/shorts/../watch?v=x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com/shorts/%2e%2e/watch?v=x"
+            )
+        )
+        // Mixed-case / mixed literal+encoded dot segments.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com/shorts/%2E./watch?v=x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com/shorts/.%2e/watch?v=x"
+            )
+        )
+        // Dot segments nested deeper inside a matched prefix: conservative
+        // reject even though it would normalize back into /shorts/.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com/shorts/x/../watch?v=x"
+            )
+        )
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com/shorts/./x"
+            )
+        )
+        // Double-encoded "%252e" decodes once to the literal string "%2e",
+        // not to a dot, so it is NOT treated as a dot segment. Under a
+        // non-matching host/path it stays negative like any other URL.
+        assertFalse(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com/watch?v=%252e%252e"
+            )
+        )
+        // And when it sits inside a real /shorts/ path it is an ordinary
+        // segment, not an escape hatch — the URL still matches (the dot-segment
+        // guard must not over-reach into arbitrary percent escapes).
+        assertTrue(
+            ShortsPlatformRegistry.matchesExistingUrl(
+                PlatformFeatures.YOUTUBE_SHORTS,
+                "https://youtube.com/shorts/%252e/watch"
+            )
+        )
+    }
+
+    @Test
     fun realTargetUrlsStillMatch() {
         // https / http / no scheme; www / m / bare host variants.
         assertTrue(
