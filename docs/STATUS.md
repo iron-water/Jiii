@@ -20,6 +20,8 @@
 
 ## 受管会话台账
 
+V4-INTEGRATION阻断：免费验证分析7项/Flutter44通过；Gradle原生测试编译在SupervisionDraftTest JSONObject.similar失败，Android编译stub无该API，55原生未执行、APK未运行，非资源。已返工原N4会话/树/模型，仅改结构断言兼容，不删测试、不按toString字段顺序比较；免费线程待修复提交后复验，不重复已绿Flutter步骤。
+
 N4已审核收取：新树clean/idle，implementation1f7c1ad与最终cc67f7c卡一致；主控读回55项轻量JUnit日志与CAS/同事务/失败pending重试代码，集成为候选，未宣称Android运行通过。已实际派原免费验证线程V4-INTEGRATION独立复核及Gradle55/Flutter44/新M3a APK串行验证，源码冻结。真实AI、设备导航/原生桥接、物理磁盘/崩溃仍未验证；旧adbkey不触碰。
 
 V4-PRE已收取：确认免费会话idle、卡/回传/停写齐全，执行HEAD8430e55与卡一致（后续主控仅文档前进），日志读回44/44通过；定向分析7项无问题，U4与首页路由审查未发现阻断。原生N4仍active，依赖未满足不抢跑整合/构建。免费会话空闲，N4停写交付后立即派其做原生独立复核与整合；真实AI/设备入口/CAS仍未验证。旧adbkey不暂存不读取。
