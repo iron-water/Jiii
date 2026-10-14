@@ -40,6 +40,14 @@ class SupervisionSnapshot {
       error: map['error'] as String?,
     );
   }
+
+  static int _int(Map<dynamic, dynamic> map, String key) => map[key] as int;
+  static bool _bool(Map<dynamic, dynamic> map, String key) => map[key] as bool;
+  static List<Map<dynamic, dynamic>> _list(
+    Map<dynamic, dynamic> map,
+    String key,
+  ) =>
+      (map[key] as List).cast<Map<dynamic, dynamic>>();
 }
 
 class SupervisionRule {
@@ -74,8 +82,7 @@ class SupervisionRule {
         'cooldownMinutes': cooldownMinutes,
       };
 
-  factory SupervisionRule.fromMap(Map<dynamic, dynamic> map) =>
-      SupervisionRule(
+  factory SupervisionRule.fromMap(Map<dynamic, dynamic> map) => SupervisionRule(
         id: map['id'] as String,
         title: map['title'] as String,
         kind: map['kind'] as String,
@@ -159,12 +166,4 @@ class SupervisionApi {
 
   Future<void> requestNotifications() =>
       _channel.invokeMethod('requestNotifications');
-
-  static int _int(Map<dynamic, dynamic> map, String key) => map[key] as int;
-  static bool _bool(Map<dynamic, dynamic> map, String key) => map[key] as bool;
-  static List<Map<dynamic, dynamic>> _list(
-    Map<dynamic, dynamic> map,
-    String key,
-  ) =>
-      (map[key] as List).cast<Map<dynamic, dynamic>>();
 }

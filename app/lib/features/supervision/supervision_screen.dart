@@ -269,13 +269,15 @@ class _SupervisionScreenState extends State<SupervisionScreen>
                       ? Icons.notifications_active_outlined
                       : Icons.notifications_off_outlined),
                   title: const Text('通知权限'),
-                  subtitle: Text(snapshot.notificationsAllowed ? '已允许' : '未允许，提醒可能无法送达'),
+                  subtitle: Text(
+                      snapshot.notificationsAllowed ? '已允许' : '未允许，提醒可能无法送达'),
                   trailing: snapshot.notificationsAllowed
                       ? null
                       : TextButton(
                           onPressed: _busy
                               ? null
-                              : () => _permissionAction(_api.requestNotifications),
+                              : () =>
+                                  _permissionAction(_api.requestNotifications),
                           child: const Text('请求权限'),
                         ),
                 ),
@@ -287,7 +289,7 @@ class _SupervisionScreenState extends State<SupervisionScreen>
           Card(
             child: ListTile(
               leading: const Icon(Icons.visibility_outlined),
-              title: Text(observed == null ? '暂无观察结果' : observed),
+              title: Text(observed ?? '暂无观察结果'),
               subtitle: Text(snapshot.lastObservedAtMs == null
                   ? '启动或权限状态未知时会保持为空'
                   : '最近观察：${_dateTime(snapshot.lastObservedAtMs!)}'),
@@ -334,7 +336,8 @@ class _SupervisionScreenState extends State<SupervisionScreen>
 
   Widget _ruleTile(SupervisionRule rule) => Card(
         child: ListTile(
-          leading: Icon(rule.kind == 'task' ? Icons.task_alt : Icons.app_blocking),
+          leading:
+              Icon(rule.kind == 'task' ? Icons.task_alt : Icons.app_blocking),
           title: Text(rule.title),
           subtitle: Text(
             '${rule.enabled ? '已启用' : '已停用'} · ${rule.kind == 'task' ? '任务提醒' : '应用使用提醒'}${rule.packageName.isEmpty ? '' : ' · ${rule.packageName}'}\n'
@@ -391,11 +394,12 @@ class _SupervisionScreenState extends State<SupervisionScreen>
         child: Text(text, style: Theme.of(context).textTheme.titleMedium),
       );
 
-  String _dateTime(int ms) => MaterialLocalizations.of(context)
-      .formatShortDate(DateTime.fromMillisecondsSinceEpoch(ms)) +
-      ' ' +
-      MaterialLocalizations.of(context)
-          .formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(ms)));
+  String _dateTime(int ms) {
+    final date = DateTime.fromMillisecondsSinceEpoch(ms);
+    final localizations = MaterialLocalizations.of(context);
+    return '${localizations.formatShortDate(date)} '
+        '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
+  }
 
   String _errorText(Object error) {
     if (error is PlatformException && error.message?.isNotEmpty == true) {
@@ -451,7 +455,8 @@ class _RuleEditorState extends State<_RuleEditor> {
       initialTime: TimeOfDay.fromDateTime(initial),
     );
     if (time == null || !mounted) return;
-    final value = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    final value =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute);
     setState(() {
       if (isStart) {
         _start = value;
@@ -521,7 +526,8 @@ class _RuleEditorState extends State<_RuleEditor> {
     }
     setState(() => _saving = true);
     final rule = SupervisionRule(
-      id: widget.existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      id: widget.existing?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
       kind: _kind,
       packageName: _kind == 'task' ? '' : _packageName.trim(),
@@ -588,7 +594,7 @@ class _RuleEditorState extends State<_RuleEditor> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
-                  value: _cooldown,
+                  initialValue: _cooldown,
                   decoration: const InputDecoration(labelText: '提醒冷却时间'),
                   items: [1, 5, 10, 15, 30, 60, 120, 360, 720, 1440]
                       .map((value) => DropdownMenuItem(
