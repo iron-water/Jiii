@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/navigation/navigation_service.dart';
+import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/config/app_constants.dart';
@@ -75,7 +76,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
             perms.haveAlarmsPermission &&
             perms.haveNotificationPermission;
 
-        if (!haveAllEssentialPermissions) return;
+        if (!haveAllEssentialPermissions ||
+            ModalRoute.of(context)?.isCurrent != true) return;
         _finishOnboarding();
         _subscription?.close();
       },
@@ -92,8 +94,9 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
 
   @override
   void dispose() {
-    super.dispose();
     _subscription?.close();
+    _controller.dispose();
+    super.dispose();
   }
 
   void _finishOnboarding() async {
@@ -103,7 +106,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       Future.delayed(
         200.ms,
         () {
-          if (!mounted) return;
+          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
           NavigationService.instance
               .init(showChangeLogsToo: !widget.isOnboardingDone);
         },
@@ -156,12 +159,23 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     /// Skip button
-                    TextButton(
-                      onPressed: _skipToLastPage,
-                      child: Text(context.locale.onboarding_skip_btn_label),
-                    )
-                        .animate(target: isLastPage ? 0 : 1)
-                        .scale(duration: 100.ms),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () => Navigator.of(context)
+                              .pushNamed(AppRoutes.supervisionPath),
+                          icon: const Icon(Icons.notifications_outlined),
+                          label: const Text('监督与提醒'),
+                        ),
+                        if (!isLastPage)
+                          TextButton(
+                            onPressed: _skipToLastPage,
+                            child: Text(
+                                context.locale.onboarding_skip_btn_label),
+                          ),
+                      ],
+                    ),
 
                     /// Bottom controls
                     Container(
