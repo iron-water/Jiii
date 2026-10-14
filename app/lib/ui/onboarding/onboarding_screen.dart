@@ -77,7 +77,9 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
             perms.haveNotificationPermission;
 
         if (!haveAllEssentialPermissions ||
-            ModalRoute.of(context)?.isCurrent != true) return;
+            ModalRoute.of(context)?.isCurrent != true) {
+          return;
+        }
         _finishOnboarding();
         _subscription?.close();
       },
@@ -171,8 +173,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                         if (!isLastPage)
                           TextButton(
                             onPressed: _skipToLastPage,
-                            child: Text(
-                                context.locale.onboarding_skip_btn_label),
+                            child:
+                                Text(context.locale.onboarding_skip_btn_label),
                           ),
                       ],
                     ),
