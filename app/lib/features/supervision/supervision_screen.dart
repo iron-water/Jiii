@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
@@ -20,6 +22,10 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   SupervisionSnapshot? _snapshot;
   bool _loading = true;
   bool _busy = false;
+  bool _appIsResumed = true;
+  int _stateGeneration = 0;
+  int _latestReadRequest = 0;
+  Timer? _pollTimer;
   String? _loadError;
 
   @override
@@ -27,43 +33,78 @@ class _SupervisionScreenState extends State<SupervisionScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _load();
+    _startPolling();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _pollTimer?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _load();
+    _appIsResumed = state == AppLifecycleState.resumed;
+    if (_appIsResumed) {
+      _startPolling();
+      _load();
+    } else {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+    }
   }
 
-  Future<void> _load() async {
+  void _startPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
+  }
+
+  void _poll() {
+    if (!_appIsResumed ||
+        !mounted ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    // Do not poll over a user initiated refresh, write, or editor/confirmation route.
+    if (_busy || _loading) return;
+    _load(showLoading: false);
+  }
+
+  Future<void> _load({bool showLoading = true}) async {
     if (_busy) return;
-    setState(() {
-      _loading = true;
-      _loadError = null;
-    });
+    final request = ++_latestReadRequest;
+    final generation = _stateGeneration;
+    if (showLoading) {
+      setState(() {
+        _loading = true;
+        _loadError = null;
+      });
+    }
     try {
       final fresh = await _api.getSnapshot();
       if (!mounted) return;
-      setState(() {
-        _snapshot = fresh;
-        _loading = false;
-      });
+      if (request == _latestReadRequest && generation == _stateGeneration) {
+        setState(() {
+          _snapshot = fresh;
+          _loading = false;
+          _loadError = null;
+        });
+      }
     } catch (error) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _loadError = _errorText(error);
-      });
+      if (request == _latestReadRequest && generation == _stateGeneration) {
+        setState(() {
+          _loading = false;
+          _loadError = _errorText(error);
+        });
+      }
     }
   }
 
   Future<bool> _save(List<SupervisionRule> rules) async {
-    if (_busy || _snapshot == null) return false;
+    if (_busy || _loading || _snapshot == null) return false;
+    _invalidateReads();
     setState(() => _busy = true);
     try {
       final fresh = await _api.saveRules(rules);
@@ -82,7 +123,8 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   }
 
   Future<void> _setEnabled(bool enabled) async {
-    if (_busy) return;
+    if (_busy || _loading) return;
+    _invalidateReads();
     setState(() => _busy = true);
     try {
       final fresh = await _api.setEnabled(enabled);
@@ -99,7 +141,8 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   }
 
   Future<void> _permissionAction(Future<void> Function() action) async {
-    if (_busy) return;
+    if (_busy || _loading) return;
+    _invalidateReads();
     setState(() => _busy = true);
     try {
       await action();
@@ -114,6 +157,12 @@ class _SupervisionScreenState extends State<SupervisionScreen>
     }
   }
 
+  void _invalidateReads() {
+    _stateGeneration++;
+    _latestReadRequest++;
+    _loading = false;
+  }
+
   void _showError(Object error) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(_errorText(error))),
@@ -121,14 +170,15 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   }
 
   Future<void> _editRule([SupervisionRule? existing]) async {
-    final snapshot = _snapshot;
-    if (snapshot == null || _busy) return;
+    if (_snapshot == null || _busy || _loading) return;
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => _RuleEditor(
         existing: existing,
         onSave: (rule) async {
-          final rules = [...snapshot.rules];
+          final latest = _snapshot;
+          if (latest == null) return false;
+          final rules = [...latest.rules];
           final index = rules.indexWhere((item) => item.id == rule.id);
           if (index < 0) {
             rules.add(rule);
@@ -146,8 +196,7 @@ class _SupervisionScreenState extends State<SupervisionScreen>
   }
 
   Future<void> _deleteRule(SupervisionRule rule) async {
-    final snapshot = _snapshot;
-    if (snapshot == null || _busy) return;
+    if (_snapshot == null || _busy || _loading) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -166,7 +215,10 @@ class _SupervisionScreenState extends State<SupervisionScreen>
       ),
     );
     if (confirmed == true && mounted) {
-      await _save(snapshot.rules.where((item) => item.id != rule.id).toList());
+      final latest = _snapshot;
+      if (latest != null) {
+        await _save(latest.rules.where((item) => item.id != rule.id).toList());
+      }
     }
   }
 
@@ -179,7 +231,7 @@ class _SupervisionScreenState extends State<SupervisionScreen>
         actions: [
           IconButton(
             tooltip: '重新加载',
-            onPressed: _busy ? null : _load,
+            onPressed: _busy || _loading ? null : _load,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -187,7 +239,7 @@ class _SupervisionScreenState extends State<SupervisionScreen>
       floatingActionButton: snapshot == null
           ? null
           : FloatingActionButton.extended(
-              onPressed: _busy ? null : () => _editRule(),
+              onPressed: _busy || _loading ? null : () => _editRule(),
               icon: const Icon(Icons.add),
               label: const Text('添加规则'),
             ),
@@ -239,7 +291,7 @@ class _SupervisionScreenState extends State<SupervisionScreen>
                       ? '已开启配置，服务当前未运行'
                       : '监督服务已停止'),
               value: snapshot.enabled,
-              onChanged: _busy ? null : _setEnabled,
+              onChanged: _busy || _loading ? null : _setEnabled,
               secondary: const Icon(Icons.shield_outlined),
             ),
           ),
@@ -345,11 +397,13 @@ class _SupervisionScreenState extends State<SupervisionScreen>
           ),
           isThreeLine: true,
           trailing: PopupMenuButton<String>(
-            enabled: !_busy,
+            enabled: !_busy && !_loading,
             onSelected: (action) {
               if (action == 'edit') _editRule(rule);
               if (action == 'toggle') {
-                _save(_snapshot!.rules
+                final latest = _snapshot;
+                if (latest == null || _loading) return;
+                _save(latest.rules
                     .map((item) => item.id == rule.id
                         ? SupervisionRule(
                             id: item.id,
@@ -596,7 +650,20 @@ class _RuleEditorState extends State<_RuleEditor> {
                 DropdownButtonFormField<int>(
                   initialValue: _cooldown,
                   decoration: const InputDecoration(labelText: '提醒冷却时间'),
-                  items: [1, 5, 10, 15, 30, 60, 120, 360, 720, 1440]
+                  items: (<int>{
+                    1,
+                    5,
+                    10,
+                    15,
+                    30,
+                    60,
+                    120,
+                    360,
+                    720,
+                    1440,
+                    _cooldown,
+                  }.toList()
+                        ..sort())
                       .map((value) => DropdownMenuItem(
                             value: value,
                             child: Text('$value 分钟'),
