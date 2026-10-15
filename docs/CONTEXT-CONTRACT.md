@@ -6,6 +6,8 @@
 
 记录计数明确是“当前保留记录”，不是今天累计或真实总量：events/feedback/observations分别计数；观察按已有kind计数、未知/熄屏/启动/停止分别呈现，session数量为保留记录中不同sessionId数。最新记录以原列表追加顺序为准，不按wall clock重排；不跨session比较elapsed，不用采样数量推使用时长。空记录不是没有使用。
 
+“当前生效”还必须满足snapshot.enabled=true且serviceRunning=true；配置已开而服务未运行不能当实际执行。缺当前ruleState的规则只能标状态待确认，不计生效。完成/暂停/未开始/已结束仍可按保存事实说明，总数和逐规则状态文案一致。
+
 固定边界提示：观察约5秒采样、最多保留200条，提醒/反馈也有限；系统终止可能没有停止记录；未知不是未使用；本地时间回拨不据此重排事实；摘要不包含聊天/截图。UI独立组件由主控在监督页接线，复用该页现有snapshot，不加轮询/读取/权限/入口。
 
 导出纯函数buildLocalContextSummary(snapshot, nowMs)，返回不可变数据供LocalContextSummaryCard展示；具体命名执行者可按现有风格细化。允许新建独立feature文件，不改SupervisionScreen或supervision_api。主控审核与免费独立测试后接线。
