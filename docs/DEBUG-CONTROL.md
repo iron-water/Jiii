@@ -98,6 +98,8 @@ pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
 
 说明：沿用现有权限检查和服务启动/停止语义。**未授予权限不能绕过**；后台启动被 OS 拒绝会报错并回滚 `enabled`。
 
+启动是异步的：`ok=true`只表示命令已接受、状态读取成功，不代表服务已运行。启用返回可能是`enabled=true/serviceRunning=false`；随后重新查询`snapshot`，以`serviceRunning`和`error`判断实际状态。不要只看`enabled`宣称监督正在运行。R14/R16实际观察到了该启动间隔；系统重启恢复同样如此。
+
 ### 7. 提交 AI 策略草案（commitDraft）
 
 复用草案 CAS 语义；见 `docs/examples/debug-control/commitDraft.json`。配置后若页面已打开需退出重进才载入，不伪称实时同步。
