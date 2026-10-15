@@ -1,5 +1,7 @@
 # 当前可安装增量
 
+R8-R1新增6项本地实际HTTP传输测试已通过并完成审核；只改测试及记录，下面安装包保持不变。TLS和真实提供商仍未验收。
+
 安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-AI-entry-debug.apk`。
 大小：202310851字节。SHA256：`E1EE52FE7BF803BE705512ED15FE0AD413AC55D876B37ABDE358F549A4AA0696`。
 源码输入db86795，后续仅测试/文档。debug应用ID `com.mindful.android.jiii.debug`，不替换原Mindful。

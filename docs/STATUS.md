@@ -1,5 +1,9 @@
 # 开发状态
 
+R8-TRANSPORT-R1已收取：免费执行者idle/主动回传/停写与af21d5d起点一致；主控审核真实loopback HttpClient测试及test-r1/analyze-r1日志，新增6项定向测试通过、分析无问题。覆盖实际POST组包、302不跟随、401不泄漏、chunked上限、取消握手及取消/超时强制close调用。TLS与服务端观察socket断开未验证。仅新增测试/记录，产品代码及交付APK未改，不冒称全套54项已统一执行。
+
+R8-TRANSPORT已派原免费验证会话：检查实际HTTP传输层离线验收缺口，仅补定向loopback测试，不访问真实提供商或设备。允许测试/证据/交接卡，发现产品错误回传主控处理；结果未验证。
+
 R7-ISOLATED已收取：执行者idle、主动回传、卡stoppedWriting=true与root HEAD cd4c07a一致；主控核对pre/post和runner原始日志，JiiiIntegrationOnly/emulator-5586门禁通过，真实controller/MethodChannel集成3/3通过、退出0。测试后隔离包不存在，专用AVD已停止并保留定义；未操作产品AVD。该证据补齐隔离运行，不代表真实提供商或真机验收。现有交付APK未替换。
 
 2026-10-15续推：已实际派发R7-ISOLATED至原免费验证会话，补齐专用隔离AVD的AI native fixture验收；仅允许新建独立测试设备及证据/交接卡，不触产品模拟器和数据，不调用真实提供商。结果未验证。真实端点及目标手机条件仍待提供。
