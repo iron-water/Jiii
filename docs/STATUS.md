@@ -1,5 +1,7 @@
 # 开发状态
 
+R17已派原免费设备会话：本次8a64b11实际改过boot入口，故对最新4924候选做一次纯CLI安装/开启态OS重启复验；仅自有隔离5586，不改权限/规则/config，无harness。依赖V16已通过，不重复编译/模块回归。结果未验证；收卡前不得把R16旧候选运行证据挪给新包。
+
 V16已收卡+主动回传+idle，真实收尾HEAD af7589d与主树一致；主控核build82.3s成功日志、78项XML和产物哈希。最新Jiii-service-start-debug.apk SHA256 4924C8D9AA746975898CF93AB2CD46499C6948356BCE5AE2DF24B45E6FEFA19C/215186094B，源码8a64b11，旧包全保留。新包未安装，null真实系统失败回滚未验证。CURRENT-DELIVERY已更新，后续实际外部验收需机主应用配置真实兼容端点及目标手机/应用；不使用其他项目凭据，不把测试替身称真实AI。
 
 V16主控已读取本次Gradle XML：8 suites/78 tests/0 failures/0 errors/0 skipped，含迁到testDebug的DebugControlProtocolTest 6项，报告时间本轮08:23:10；正常原生编译及testDebugUnitTest 2m43s成功。新APK构建进行中，暂不替换当前产物。此78项为现有72原生+6debug协议合跑，不包含模拟的Android启动null注入测试。
