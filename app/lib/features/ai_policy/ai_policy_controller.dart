@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:mindful/features/supervision/supervision_api.dart';
 import 'ai_policy_api.dart';
 import 'ai_policy_config_store.dart';
+import 'ai_policy_context.dart';
 import 'ai_policy_models.dart';
 import 'ai_policy_transport.dart';
 
@@ -31,11 +32,14 @@ class AiPolicyController extends ChangeNotifier {
   String _apiKey = '';
   String _goal = '';
   Set<String> _allowedPackages = {};
+  bool _includeLocalContext = false;
+  bool get includeLocalContext => _includeLocalContext;
   SupervisionSnapshot? _snapshot;
   SupervisionSnapshot? get snapshot => _snapshot;
   AiPolicyDraft? _draft;
   AiPolicyDraft? get draft => _draft;
   List<SupervisionRule> _baseRules = const [];
+  Map<String, Object>? _baseContextFacts;
   int _generation = 0;
   int _readRequest = 0;
   int _initialConfigGeneration = 0;
@@ -92,6 +96,18 @@ class AiPolicyController extends ChangeNotifier {
     _emit();
   }
 
+  void setIncludeLocalContext(bool value) {
+    if (_disposed || _includeLocalContext == value) return;
+    _includeLocalContext = value;
+    // UI disables this while busy; direct calls still cancel stale generations.
+    final uncertainCommit = _commitAttempted;
+    _invalidate();
+    _notice = uncertainCommit
+        ? '发送范围已变化；此前确认结果未核实，请到监督页刷新核对。'
+        : '发送范围已变化，旧草案已失效；仅点击生成才发送。';
+    _emit();
+  }
+
   Future<void> saveConfig() async {
     if (_busy || _initializing || _disposed) return;
     final generation = _generation;
@@ -116,26 +132,36 @@ class AiPolicyController extends ChangeNotifier {
   }
 
   Future<void> refreshRules({bool clearError = true}) async {
-    if (_disposed || (_busy && _commitAttempted)) return;
+    await _refreshRules(clearError: clearError);
+  }
+
+  Future<bool> _refreshRules({bool clearError = true}) async {
+    if (_disposed || (_busy && _commitAttempted)) return false;
     final read = ++_readRequest;
     try {
       final fresh = await _supervision.getSnapshot();
-      if (_disposed || read != _readRequest) return;
+      if (_disposed || read != _readRequest) return false;
       if (_snapshot != null && !sameRules(_snapshot!.rules, fresh.rules)) {
         _invalidate();
         _error = 'stale_draft：规则已变化，请重新生成。';
+      } else if (_snapshot != null &&
+          !_sameContext(_contextFacts(_snapshot!), _contextFacts(fresh))) {
+        _invalidate();
+        _error = 'stale_draft：本地保留记录摘要已变化，请重新生成。';
       } else if (clearError && !_busy) {
         _error = null;
       }
       _snapshot = fresh;
       _emit();
+      return true;
     } catch (_) {
-      if (_disposed || read != _readRequest) return;
+      if (_disposed || read != _readRequest) return false;
       // Unreadable rules must not leave an apparently confirmable draft.
       _invalidate();
       _snapshot = null;
       _error = '无法读取当前规则，生成和确认已禁用，请刷新重试。';
       _emit();
+      return false;
     }
   }
 
@@ -143,6 +169,8 @@ class AiPolicyController extends ChangeNotifier {
         'goal': _goal,
         'allowedPackageNames': _allowedPackages.toList()..sort(),
         'baseRules': canonicalRules(_snapshot?.rules ?? []),
+        if (_includeLocalContext && _snapshot != null)
+          'retainedContextFacts': _contextFacts(_snapshot!),
       });
 
   Future<void> generate() async {
@@ -155,8 +183,10 @@ class AiPolicyController extends ChangeNotifier {
     _cancellation = cancellation;
     final base = List<SupervisionRule>.unmodifiable(_snapshot!.rules);
     final allowed = Set<String>.of(_allowedPackages);
+    final contextFacts = _contextFacts(_snapshot!);
     _emit();
     try {
+      if (!_current(generation)) return;
       _config.validatedEndpoint();
       if (_goal.trim().isEmpty) {
         throw const AiPolicyException('empty_goal', '请先填写目标。');
@@ -165,22 +195,38 @@ class AiPolicyController extends ChangeNotifier {
         throw const AiPolicyException('missing_key', '请输入本次会话的 API 密钥。');
       }
       final content = await _transport.generate(
+        config: _config,
+        apiKey: _apiKey,
+        body: buildAiPolicyRequest(
           config: _config,
-          apiKey: _apiKey,
-          body: buildAiPolicyRequest(
-              config: _config,
-              goal: _goal,
-              allowedPackages: allowed,
-              baseRules: base,
-              now: _clock()),
-          cancellation: cancellation);
+          goal: _goal,
+          allowedPackages: allowed,
+          baseRules: base,
+          now: _clock(),
+          retainedContextFacts: contextFacts,
+        ),
+        cancellation: cancellation,
+      );
       if (!_current(generation)) return;
       final parsed = AiPolicyDraft.parse(content, allowed);
       // Refresh even if no periodic poll ran while the request was in flight.
-      await refreshRules(clearError: false);
+      final responseRead = _readRequest + 1;
+      final refreshed = await _refreshRules(clearError: false);
       if (!_current(generation)) return;
+      // A superseded read is not evidence that the response is still current.
+      if (!refreshed || responseRead != _readRequest) {
+        _error = '当前状态读取未完成，请刷新后重新生成。';
+        return;
+      }
+      if (!sameRules(base, _snapshot!.rules) ||
+          !_sameContext(contextFacts, _contextFacts(_snapshot!))) {
+        _invalidate();
+        _error = 'stale_draft：规则或本地保留记录摘要已变化，请重新生成。';
+        return;
+      }
       _draft = parsed;
       _baseRules = base;
+      _baseContextFacts = contextFacts;
       _notice = '草案尚未写入；请逐条核对，确认后新增规则仍为停用。';
     } catch (error) {
       if (_current(generation)) _error = _safeError(error);
@@ -221,6 +267,12 @@ class AiPolicyController extends ChangeNotifier {
           _error = 'stale_draft：规则已变化，请重新生成。';
           return;
         }
+        if (!_sameContext(_baseContextFacts, _contextFacts(freshBefore))) {
+          _snapshot = freshBefore;
+          _invalidate();
+          _error = 'stale_draft：本地保留记录摘要已变化，请重新生成。';
+          return;
+        }
       }
       if (!_current(generation)) return;
       _operationId ??= createFeedbackOperationId();
@@ -250,11 +302,20 @@ class AiPolicyController extends ChangeNotifier {
   }
 
   bool _current(int generation) => !_disposed && generation == _generation;
+  Map<String, Object>? _contextFacts(SupervisionSnapshot snapshot) =>
+      _includeLocalContext
+          ? buildAiPolicyContextFacts(snapshot, _allowedPackages)
+          : null;
+
+  bool _sameContext(Map<String, Object>? a, Map<String, Object>? b) =>
+      jsonEncode(a) == jsonEncode(b);
+
   void _invalidate() {
     ++_generation;
     _cancellation?.cancel();
     _draft = null;
     _baseRules = const [];
+    _baseContextFacts = null;
     _operationId = null;
     _commitAttempted = false;
     _notice = null;
@@ -287,6 +348,7 @@ class AiPolicyController extends ChangeNotifier {
     _disposed = true;
     _cancellation?.cancel();
     _apiKey = '';
+    _includeLocalContext = false;
     _draft = null;
     super.dispose();
   }

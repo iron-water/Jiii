@@ -186,8 +186,23 @@ class _AiPolicyScreenState extends State<AiPolicyScreen>
               : '已选择包名：${(_allowedPackages.toList()..sort()).join('、')}',
           key: const Key('ai-selected-packages'),
         ),
-        const Text('仅发送你填写的目标、允许包名、当前时间/时区及已有规则字段。'
-            '不发送观察、提醒、反馈、聊天、截图或设备应用列表。只有点击生成才联网，无自动重试。'),
+        CheckboxListTile(
+          key: const Key('ai-include-local-context'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('附带本地保留记录计数（仅本次页面）'),
+          subtitle: const Text('勾选变化会使旧草案失效；不会自动发送。'),
+          value: _controller.includeLocalContext,
+          onChanged: ready
+              ? (value) => _controller.setIncludeLocalContext(value ?? false)
+              : null,
+        ),
+        Text(_controller.includeLocalContext
+            ? '将向配置端点发送目标、允许包名、当前时间/时区、已有规则字段，附带本地保留记录计数、监督/服务状态及仅允许包名前台变化次数。'
+                '不发送原始观察/提醒/反馈记录、聊天、截图或设备应用列表。'
+                '观察约5秒抽样、最多保留200条；记录有限且可能中断，次数不代表时长或全天统计，未知或无记录不等于未使用。'
+                '只有点击生成才联网，无自动重试。'
+            : '仅发送你填写的目标、允许包名、当前时间/时区及已有规则字段。'
+                '不发送观察、提醒、反馈、聊天、截图或设备应用列表。只有点击生成才联网，无自动重试。'),
         Text(
             '请求端点：${_controller.config.fullEndpointUrl.isEmpty ? '未配置' : _controller.config.fullEndpointUrl}'),
         ExpansionTile(title: const Text('查看将发送的目标与规则'), children: [

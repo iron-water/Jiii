@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindful/features/ai_policy/ai_policy_app_picker.dart';
 import 'package:mindful/features/ai_policy/ai_policy_controller.dart';
 import 'package:mindful/features/ai_policy/ai_policy_models.dart';
 import 'package:mindful/features/ai_policy/ai_policy_screen.dart';
@@ -82,10 +83,18 @@ void main() {
     final before = controller.sendingPreview;
     await openPicker(tester);
     expect(reads, 1);
-    expect(find.byType(CheckboxListTile), findsNWidgets(2));
+    expect(
+        find.descendant(
+            of: find.byType(AiPolicyAppPicker),
+            matching: find.byType(CheckboxListTile)),
+        findsNWidgets(2));
     await tester.enterText(find.widgetWithText(TextField, '搜索应用名称或包名'), '视频');
     await tester.pump();
-    expect(find.byType(CheckboxListTile), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(AiPolicyAppPicker),
+            matching: find.byType(CheckboxListTile)),
+        findsOneWidget);
     await chooseApp(tester, 'org.video');
     await tester.enterText(
         find.widgetWithText(TextField, '搜索应用名称或包名'), 'no-match');
