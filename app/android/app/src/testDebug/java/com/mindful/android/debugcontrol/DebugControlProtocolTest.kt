@@ -3,7 +3,7 @@ package com.mindful.android.supervision
 import org.junit.Assert.*
 import org.junit.Test
 
-/** Run against the debug variant, whose source set owns DebugControlProtocol. */
+/** Debug-only tests: release variants do not contain DebugControlProtocol. */
 class DebugControlProtocolTest {
     private fun request(arguments: String = "{}", command: String = "snapshot") =
         """{"requestId":"关联😀","command":"$command","arguments":$arguments}""".toByteArray(Charsets.UTF_8)
