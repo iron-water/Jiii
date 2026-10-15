@@ -54,3 +54,7 @@
 - 真机、OEM 厂商启动管理差异（本项不替代真机验收）。
 
 stoppedWriting=true
+
+## 主控后续证据边界更正
+
+重启后snapshot能核rules/ruleStates/feedback/observations及aiConfig.get配置；draftOperations仅见pre-install备份，无重启后原始存储证据，不把其保留宣称通过，改为notVerified。其余已核字段和真实服务恢复结论不受影响。

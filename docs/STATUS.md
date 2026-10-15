@@ -1,5 +1,7 @@
 # 开发状态
 
+R17最新4924候选正常启动/一次OS重启真实FGS恢复已独立复核并收取卡+回传+idle，收尾491d5f6一致。主控实际pull产物hash核匹配（执行者随后删临时副本，原工具证据保留）；boot_id edd2b780→047b1ff4，新PID2668/FGS/serviceRunning=true；规则/版本/反馈相等，旧obs逐条保留，配置post fixture-model，final off/19obs且仅5554在线。卡两启用session再次写反，主控附注纠正：bedf711e旧包3条、97acad2b新包启用2条、3771e012恢复3条。draftOperations缺post存储证据降notVerified，R16同项也纠正。首阶段错装旧包真实failed后恢复，不宣称全程零失败。无推送或工作树删除；仅已有adbkey未跟踪。
+
 R17出现执行错误：install Success但主控要求pull实装包核hash发现仍为A966旧包，先前启用检查不算新候选验收；执行者主动回报，尚未reboot。主控已明确原授权内返工：保留失败证据，关闭服务，精确绝对路径install-r 4924包，pull核hash一致才继续唯一一次reboot；若仍不符off收尾不循环安装。记录额外启停观察，保留旧数据，不假称零失败。R17新候选运行仍未验证。
 
 R17已派原免费设备会话：本次8a64b11实际改过boot入口，故对最新4924候选做一次纯CLI安装/开启态OS重启复验；仅自有隔离5586，不改权限/规则/config，无harness。依赖V16已通过，不重复编译/模块回归。结果未验证；收卡前不得把R16旧候选运行证据挪给新包。
