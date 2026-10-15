@@ -6,6 +6,8 @@
 
 电脑入口：scripts/jiii-control.ps1，命令与JSON参数样例见docs/DEBUG-CONTROL.md。R13隔离设备已实际无GUI运行状态/应用列表、端点模型配置、停用规则保存和非法整批拒绝、CAS幂等/冲突。接口仅debug包+DUMP调用权限；不保存API密钥、不替代系统权限。不含真实AI/真机/监督开启成功/非shell权限拒绝验收。
 
+补验R14/R15：命令监督开启后真实前台服务、关闭后off，force-stop后规则/版本/配置保留；监督关闭状态guest OS reboot后snapshot原样保留。R15配置reboot后缺post证据，不宣称通过。旧句“监督开启成功未验”已由R14更正，真机/拒绝回滚/开启态boot恢复仍待验。
+
 ## 最新候选：应用选择与本地摘要
 
 安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-local-context-debug.apk`，215186094字节，SHA256=`8C23A814D2028E3EC253DD7A6B4978F3F2DAF9EB435BDB3EBAB4E3505B783067`。产品源码47bdd48，后续仅测试/文档。旧包保留。
