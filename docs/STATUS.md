@@ -1,5 +1,7 @@
 # 开发状态
 
+U7/V14已核停写/idle/0514 final7c05ad1 clean，主控复核白名单投影和代次逻辑，41定向通过、首失败为视口测试已修，四提交已集成。V15免费主树整合回归与新候选build已实际派发；包含models可选接口/页面开关变更，故做一次全app/test而非无改动反复测。旧直接控制APK保留，新统计摘要产品包尚未构建。
+
 R15主控核boot_id确变且pre/post snapshot规范JSON逐字段相等，disabled状态OS重启规则/版本/观察保留可收取；AI配置后态仅引用pre备份证据不足，已要求原会话只读追补/降notVerified，不重新启动设备凑证据。U7修复源码编辑错误后待完整分析/停写卡，未集成。
 
 R14已核idle/卡及原始dumpsys：真实SupervisionService前台运行，开启后异步running由false转true，关闭后off；force-stop后规则/版本/反馈/配置保留。未触权限/规则，专用AVD已停。R15继续仅guest OS reboot持久化（disabled基线，非开启态启动恢复），免费原会话纯CLI；U7实现独立继续，结束后接免费测试不停止。
