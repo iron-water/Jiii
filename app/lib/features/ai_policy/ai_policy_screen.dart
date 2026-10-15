@@ -168,6 +168,8 @@ class _AiPolicyScreenState extends State<AiPolicyScreen>
         TextField(
             controller: _packages,
             enabled: ready,
+            autocorrect: false,
+            enableSuggestions: false,
             decoration: const InputDecoration(labelText: '允许建议的应用包名（空格或逗号分隔）'),
             onChanged: _inputChanged),
         Align(
