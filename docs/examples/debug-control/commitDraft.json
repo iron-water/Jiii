@@ -1,0 +1,27 @@
+{
+  "operationId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "baseRules": [
+    {
+      "id": "rule-001",
+      "title": "已有规则",
+      "kind": "task",
+      "packageName": "",
+      "startsAtMs": 1735689600000,
+      "endsAtMs": 1735693200000,
+      "enabled": true,
+      "cooldownMinutes": 5
+    }
+  ],
+  "rules": [
+    {
+      "id": "11111111-2222-3333-4444-555555555555",
+      "title": "AI 建议：停用短视频",
+      "kind": "avoidApp",
+      "packageName": "com.example.shorts",
+      "startsAtMs": 1735689600000,
+      "endsAtMs": 1735693200000,
+      "enabled": false,
+      "cooldownMinutes": 5
+    }
+  ]
+}

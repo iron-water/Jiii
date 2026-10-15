@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "id": "rule-001",
+      "title": "停用示例：短视频",
+      "kind": "avoidApp",
+      "packageName": "com.example.shorts",
+      "startsAtMs": 1735689600000,
+      "endsAtMs": 1735693200000,
+      "enabled": false,
+      "cooldownMinutes": 5
+    }
+  ]
+}
