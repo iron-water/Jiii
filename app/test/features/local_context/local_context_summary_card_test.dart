@@ -123,4 +123,59 @@ void main() {
     expect(find.text('监督未启用'), findsOneWidget);
     expect(find.textContaining('观察 0 条'), findsOneWidget);
   });
+
+  testWidgets('global disabled marks enabled rules as not supervised',
+      (tester) async {
+    const rule = SupervisionRule(
+      id: 'r1',
+      title: 'Active window rule',
+      kind: 'task',
+      packageName: '',
+      startsAtMs: 1000,
+      endsAtMs: 2000,
+      enabled: true,
+      cooldownMinutes: 10,
+    );
+    const state = SupervisionRuleState(
+      ruleId: 'r1',
+      ruleVersion: 'v1',
+      suppressedUntilMs: null,
+      completed: false,
+    );
+
+    // Global disabled: an in-window enabled rule with a clean state must
+    // not be presented as currently effective.
+    final offSummary = buildLocalContextSummary(
+      _snapshot(
+        enabled: false,
+        serviceRunning: false,
+        rules: const [rule],
+        ruleStates: const [state],
+      ),
+      1500,
+    );
+    await tester.pumpWidget(_host(offSummary));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Active window rule · 监督未启用'), findsOneWidget);
+    expect(find.text('规则 1 条 · 当前生效 0 条'), findsOneWidget);
+
+    // Enabled but service not running: keep window fact, report the
+    // stopped service instead of "current effective".
+    final downSummary = buildLocalContextSummary(
+      _snapshot(
+        enabled: true,
+        serviceRunning: false,
+        rules: const [rule],
+        ruleStates: const [state],
+      ),
+      1500,
+    );
+    await tester.pumpWidget(_host(downSummary));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Active window rule · 服务未运行'),
+      findsOneWidget,
+    );
+    expect(find.text('规则 1 条 · 当前生效 0 条'), findsOneWidget);
+  });
 }

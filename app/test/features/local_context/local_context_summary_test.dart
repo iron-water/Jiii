@@ -106,6 +106,8 @@ void main() {
 
     test('disabled rules are never reported as active', () {
       final snapshot = _snapshot(
+        enabled: true,
+        serviceRunning: true,
         rules: [
           _rule(id: 'on'),
           _rule(id: 'off', enabled: false),
@@ -163,6 +165,8 @@ void main() {
 
     test('active suppression hides the rule from active count', () {
       final snapshot = _snapshot(
+        enabled: true,
+        serviceRunning: true,
         rules: [_rule(id: 'r1')],
         ruleStates: const [
           SupervisionRuleState(
@@ -436,6 +440,48 @@ void main() {
       // compared across sessions.
       expect(summary.sessionCount, 2);
       expect(summary.observationCount, 2);
+    });
+
+    test('global disabled or stopped service never counts active rules', () {
+      SupervisionSnapshot withGlobal({
+        required bool enabled,
+        required bool serviceRunning,
+      }) =>
+          _snapshot(
+            enabled: enabled,
+            serviceRunning: serviceRunning,
+            rules: [_rule(id: 'r1')],
+            ruleStates: const [
+              SupervisionRuleState(
+                ruleId: 'r1',
+                ruleVersion: 'v1',
+                suppressedUntilMs: null,
+                completed: false,
+              ),
+            ],
+          );
+
+      // Rule is enabled, inside its window, state delivered and not
+      // completed/suppressed: only the global gate decides activity.
+      final normal = buildLocalContextSummary(
+        withGlobal(enabled: true, serviceRunning: true),
+        1500,
+      );
+      expect(normal.activeRuleCount, 1);
+
+      final globalOff = buildLocalContextSummary(
+        withGlobal(enabled: false, serviceRunning: false),
+        1500,
+      );
+      expect(globalOff.activeRuleCount, 0);
+
+      // Enabled configuration without a running service cannot be
+      // confirmed active either.
+      final serviceDown = buildLocalContextSummary(
+        withGlobal(enabled: true, serviceRunning: false),
+        1500,
+      );
+      expect(serviceDown.activeRuleCount, 0);
     });
   });
 }

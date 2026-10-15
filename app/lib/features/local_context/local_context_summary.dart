@@ -117,7 +117,9 @@ class LocalContextSummary {
   /// *and* whose current state is not completed and not still suppressed.
   /// A disabled or finished rule is never reported as active; a rule
   /// whose native state has not been delivered yet is not counted either,
-  /// because completion/suppression cannot be known without it.
+  /// because completion/suppression cannot be known without it. Nothing
+  /// counts as active while global supervision is disabled or the service
+  /// is not running: a configured-but-not-running rule is not executing.
   final int activeRuleCount;
 
   /// Number of retained reminder events (max 100 per protocol).
@@ -181,7 +183,14 @@ LocalContextSummary buildLocalContextSummary(
     serviceRunning: snapshot.serviceRunning,
     rules: List.unmodifiable(rules),
     ruleCount: snapshot.rules.length,
-    activeRuleCount: rules.where(_isActive).length,
+    activeRuleCount: rules
+        .where(
+          (rule) => _isActive(
+            rule,
+            supervisionActive: snapshot.enabled && snapshot.serviceRunning,
+          ),
+        )
+        .length,
     eventCount: snapshot.events.length,
     feedbackCount: snapshot.feedback.length,
     observationCount: snapshot.observations.length,
@@ -221,7 +230,11 @@ LocalContextRuleSummary _summarizeRule(
   );
 }
 
-bool _isActive(LocalContextRuleSummary summary) =>
+bool _isActive(
+  LocalContextRuleSummary summary, {
+  required bool supervisionActive,
+}) =>
+    supervisionActive &&
     summary.rule.enabled &&
     summary.phase == LocalContextRulePhase.inWindow &&
     summary.currentState != null &&

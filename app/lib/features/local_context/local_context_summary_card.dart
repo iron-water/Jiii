@@ -101,6 +101,10 @@ class LocalContextSummaryCard extends StatelessWidget {
       case LocalContextRulePhase.inWindow:
         break;
     }
+    // Global gate: a configured rule in its window is not executing while
+    // supervision is disabled or the service is stopped.
+    if (!summary.supervisionEnabled) return '监督未启用';
+    if (!summary.serviceRunning) return '服务未运行';
     final state = item.currentState;
     if (state == null) return '时段内，等待原生状态';
     if (item.completed) return '任务已完成';
