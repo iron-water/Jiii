@@ -1,5 +1,7 @@
 # 开发状态
 
+N8-USAGE-CLIP已派原受管D1会话，显式devin/swe-2/high（实现+验证免费）。新独立tree C:/Users/mio/.codex/worktrees/usage-interval-fix/Jiii，起点5fc695c。修ScreenUsageHelper仍打开段未max(start)导致查询区间外过计，冻结仅时长交集及定向红绿反例，不改全局权限/网络/多窗口/监督。主控继续审查调用影响，待停写/HEAD/卡+回传后集成，不用旧回归充当新修复验证。
+
 R17最新4924候选正常启动/一次OS重启真实FGS恢复已独立复核并收取卡+回传+idle，收尾491d5f6一致。主控实际pull产物hash核匹配（执行者随后删临时副本，原工具证据保留）；boot_id edd2b780→047b1ff4，新PID2668/FGS/serviceRunning=true；规则/版本/反馈相等，旧obs逐条保留，配置post fixture-model，final off/19obs且仅5554在线。卡两启用session再次写反，主控附注纠正：bedf711e旧包3条、97acad2b新包启用2条、3771e012恢复3条。draftOperations缺post存储证据降notVerified，R16同项也纠正。首阶段错装旧包真实failed后恢复，不宣称全程零失败。无推送或工作树删除；仅已有adbkey未跟踪。
 
 R17出现执行错误：install Success但主控要求pull实装包核hash发现仍为A966旧包，先前启用检查不算新候选验收；执行者主动回报，尚未reboot。主控已明确原授权内返工：保留失败证据，关闭服务，精确绝对路径install-r 4924包，pull核hash一致才继续唯一一次reboot；若仍不符off收尾不循环安装。记录额外启停观察，保留旧数据，不假称零失败。R17新候选运行仍未验证。
