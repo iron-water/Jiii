@@ -4,7 +4,7 @@
 
 用途：不点界面、不用 GUI/测试 harness，通过 `adb shell content call` 直接控制已安装的 **debug 包** `com.mindful.android.jiii.debug`。
 
-当前交付状态：源码与客户端已集成；原生6项JUnit、客户端22项离线回归通过，debug/release合并清单边界已核。新增接口APK已在资源回升后构建成功：artifacts/releases/Jiii-direct-control-debug.apk，SHA256 E2D529BFC2F3E62B032BD4246CD3D2579D25E5670CBA45F7F92C067F340F1EEE。真实ADB端到端R13正在执行，未验收通过。此前旧安装包不包含此入口。
+当前交付状态：源码与客户端已集成；原生6项JUnit、客户端22项离线回归通过，debug/release合并清单边界已核。新增接口APK：artifacts/releases/Jiii-direct-control-debug.apk，SHA256 E2D529BFC2F3E62B032BD4246CD3D2579D25E5670CBA45F7F92C067F340F1EEE。R13已在隔离模拟器实际通过snapshot/apps、端点模型往返、停用规则保存及非法整批拒绝、CAS/幂等/冲突等无GUI调用。监督开启成功、非shell调用权限拒绝与真机仍未验证。此前旧安装包不包含此入口。
 
 依赖前提：
 

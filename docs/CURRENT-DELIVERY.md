@@ -1,5 +1,11 @@
 # 当前可安装增量
 
+## 最新候选：ADB直接控制
+
+`C:/Projects/Jiii/artifacts/releases/Jiii-direct-control-debug.apk`，215186094字节，SHA256=`E2D529BFC2F3E62B032BD4246CD3D2579D25E5670CBA45F7F92C067F340F1EEE`，产品源码27839d7。包含前述应用选择/本地摘要与包名输入设置修订。
+
+电脑入口：scripts/jiii-control.ps1，命令与JSON参数样例见docs/DEBUG-CONTROL.md。R13隔离设备已实际无GUI运行状态/应用列表、端点模型配置、停用规则保存和非法整批拒绝、CAS幂等/冲突。接口仅debug包+DUMP调用权限；不保存API密钥、不替代系统权限。不含真实AI/真机/监督开启成功/非shell权限拒绝验收。
+
 ## 最新候选：应用选择与本地摘要
 
 安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-local-context-debug.apk`，215186094字节，SHA256=`8C23A814D2028E3EC253DD7A6B4978F3F2DAF9EB435BDB3EBAB4E3505B783067`。产品源码47bdd48，后续仅测试/文档。旧包保留。
