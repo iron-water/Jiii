@@ -1,5 +1,7 @@
 # 开发状态
 
+U6-LOCAL-CONTEXT已创建第二执行位（免费devin/swe-2/high，独立worktree起点2338e4c）：按CONTEXT-CONTRACT仅实现本地事实摘要纯函数/组件，不改共享入口/协议、不上传观察。与R10设备验收独立并行，最多两执行者。U6待审核后由主控接现有snapshot并免费验证，不提前宣称交付。
+
 V10已核idle/卡/构建输入cbe7650与原始日志197.0s成功，主控独立核新包SHA256=0BBA54262D71512E9C2BED36143C329980FEF9408888E8E1A4A8F82799D4C80C，215186094字节，旧包保留。R10已派原设备会话免费devin/swe-2/high，仅JiiiIntegrationOnly/5586普通install-r/UI验收，禁止harness及产品设备；设备结果未验证。
 
 V9已核idle/clean/卡64e845f，定向25/25与分析通过；首次两个测试失败保留日志，审查确为输入状态错位/懒构建定位错误，修测试未改产品。主控已集成U5与V9四提交53f1275..cbe7650，V10免费构建实际派发，目标新包Jiii-app-picker-debug.apk，旧包保留。APK未验证，随后继续隔离设备UI验收。
