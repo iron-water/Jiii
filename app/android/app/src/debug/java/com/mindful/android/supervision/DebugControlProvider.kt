@@ -101,10 +101,13 @@ class DebugControlProvider : ContentProvider() {
                 snapshot(app, store)
             }
             "feedback" -> {
+                val fields = setOf("operationId", "ruleId", "ruleVersion", "action")
+                DebugControlProtocol.exactKeys(args, if (args.containsKey("minutes")) fields + "minutes" else fields)
                 store.applyFeedback(SupervisionStore.parseFeedbackRequest(args), System.currentTimeMillis())
                 snapshot(app, store)
             }
             "commitDraft" -> {
+                DebugControlProtocol.exactKeys(args, setOf("operationId", "baseRules", "rules"))
                 store.commitDraft(SupervisionDraft.parseRequest(args))
                 snapshot(app, store)
             }

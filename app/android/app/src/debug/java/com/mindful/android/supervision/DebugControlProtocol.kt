@@ -18,6 +18,10 @@ internal object DebugControlProtocol {
         exactKeys(value, setOf("requestId", "command", "arguments"))
         val requestId = value["requestId"] as? String ?: throw Failure("invalid_request")
         val command = value["command"] as? String ?: throw Failure("invalid_request")
+        if (requestId.isBlank() || requestId.length !in 1..80 || requestId.any { Character.isISOControl(it) } ||
+            command.isBlank() || command.length !in 1..80 || command.any { Character.isISOControl(it) }) {
+            throw Failure("invalid_request")
+        }
         @Suppress("UNCHECKED_CAST")
         val arguments = value["arguments"] as? Map<String, Any?> ?: throw Failure("invalid_request")
         return Request(requestId, command, arguments)

@@ -42,6 +42,13 @@ class DebugControlProtocolTest {
             """{"requestId":"SECRET","command":"snapshot","arguments":{},"apiKey":"SECRET"}""",
             """{"requestId":"SECRET","command":"snapshot","arguments":[]}""",
             """{"requestId":7,"command":"snapshot","arguments":{}}""",
+            """{"requestId":"","command":"snapshot","arguments":{}}""",
+            """{"requestId":"   ","command":"snapshot","arguments":{}}""",
+            """{"requestId":"${"x".repeat(81)}","command":"snapshot","arguments":{}}""",
+            """{"requestId":"SECRET\u0000","command":"snapshot","arguments":{}}""",
+            """{"requestId":"SECRET\u007f","command":"snapshot","arguments":{}}""",
+            """{"requestId":"SECRET","command":"${"x".repeat(81)}","arguments":{}}""",
+            """{"requestId":"SECRET","command":"snapshot\n","arguments":{}}""",
             """{"requestId":"SECRET","command":"snapshot","arguments":{"x":"\uD800"}}""",
         ).forEach { rejected(it.toByteArray(Charsets.UTF_8)) }
     }
