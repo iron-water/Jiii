@@ -1,8 +1,8 @@
 # 当前可安装增量
 
-安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-ai-context-debug.apk`。
-大小：215186094字节。SHA256：`A96604F94B38DFE7E4477C6E37A036E3C6F1F467BEDF1C03EDC6AACD9D26E613`。
-产品源码70697ed，后续仅记录；debug应用ID `com.mindful.android.jiii.debug`，不替换原Mindful。所有旧候选保留。
+安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-service-start-debug.apk`。
+大小：215186094字节。SHA256：`4924C8D9AA746975898CF93AB2CD46499C6948356BCE5AE2DF24B45E6FEFA19C`。
+产品源码8a64b11，后续仅记录；debug应用ID `com.mindful.android.jiii.debug`，不替换原Mindful。所有旧候选保留。最新包构建成功但未安装；R16设备证据对应前一摘要候选A96604…E613，两者区别是下述两处原生启动返回检查。
 
 已实现：本地任务/应用提醒、完成/延期/临时放行、采样观察时间线、本地事实摘要；兼容AI端点配置、严格草案预览及原生原子确认；AI允许应用本地多选与手填；ADB直接控制接口。
 
@@ -14,7 +14,7 @@
 
 R16已独立核实：新包install-r成功；监督开启态guest OS重启后，新PID真实前台服务恢复，规则/版本/反馈和旧观察保留，AI配置后态实读一致。新服务session为b433cf09，最终观察11条（包含开机系统应用变化与停服），已关闭监督并停止5586，仅保留AVD。模拟器处于SYSTEM_ALLOW_LISTED条件，不外推OEM限制。主控另核APK kernel包含摘要字段与勾选文案、dex包含直接控制provider。
 
-源码8a64b11另修复界面/开机入口忽略服务启动null返回的错误回滚漏洞；免费V16正在原生回归与构建，当前上方APK尚不含该修复，不能以源码修复冒称已更新产物。
+源码8a64b11修复界面/开机入口忽略服务启动null返回的错误回滚漏洞；免费V16本次原生78/78（含debug协议6项）、实际编译和正常debug APK构建82.3s成功，主控核日志/XML/hash及停写交接。上方APK已含修复；null真实系统路径未触发，运行期回滚仍未验证。
 
 尚未完成：真实AI提供商/TLS及真机生成确认、真机/OEM后台与锁屏、后台FGS拒绝回滚、非shell DUMP拒绝、目标应用页面逐版本兼容。B站/视频号/小红书没有实测节点，YT/IG是上游既有识别，当前目标版本未运行验收。U7目前为纯函数/controller/widget与构建证据，不冒称真实AI已分析成功。
 

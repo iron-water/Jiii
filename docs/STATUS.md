@@ -1,5 +1,7 @@
 # 开发状态
 
+V16已收卡+主动回传+idle，真实收尾HEAD af7589d与主树一致；主控核build82.3s成功日志、78项XML和产物哈希。最新Jiii-service-start-debug.apk SHA256 4924C8D9AA746975898CF93AB2CD46499C6948356BCE5AE2DF24B45E6FEFA19C/215186094B，源码8a64b11，旧包全保留。新包未安装，null真实系统失败回滚未验证。CURRENT-DELIVERY已更新，后续实际外部验收需机主应用配置真实兼容端点及目标手机/应用；不使用其他项目凭据，不把测试替身称真实AI。
+
 V16主控已读取本次Gradle XML：8 suites/78 tests/0 failures/0 errors/0 skipped，含迁到testDebug的DebugControlProtocolTest 6项，报告时间本轮08:23:10；正常原生编译及testDebugUnitTest 2m43s成功。新APK构建进行中，暂不替换当前产物。此78项为现有72原生+6debug协议合跑，不包含模拟的Android启动null注入测试。
 
 最新：R16卡/主动回传/idle已核，HEAD1db07b9一致；原始证据核rules/ruleStates/feedback相等、旧obs逐条保留、boot_id确变、真实FGS恢复、配置post一致、final off及仅5554在线。交接原把reboot前session误记为reboot后、漏记系统应用观察，已退原会话修正：reboot后b433cf09、最终11观察。已读回修订卡，8 passed/1 notRun，非真机验收。主控独立核新APK kernel摘要字段/opt-in文案与dex provider存在。
