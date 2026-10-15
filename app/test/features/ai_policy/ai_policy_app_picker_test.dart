@@ -111,7 +111,9 @@ void main() {
             ],
         transport: transport,
         store: store);
-    await tester.enterText(packageField(), 'org.manual org.manual');
+    // Two similar English package names exercise full-string fidelity
+    // through manual entry, selection, and the outgoing request.
+    await tester.enterText(packageField(), 'org.manual org.manuagle');
     await tester.enterText(find.widgetWithText(TextField, '希望安排的目标'), '学习');
     controller.updateConfig(config, secret);
     await controller.generate();
@@ -132,18 +134,20 @@ void main() {
     expect(controller.draft, isNull);
     expect(store.saves, 0);
     expect(jsonDecode(controller.sendingPreview)['allowedPackageNames'],
-        ['org.manual', 'org.video']);
+        ['org.manuagle', 'org.manual', 'org.video']);
     expect(
         tester
             .widget<SelectableText>(
                 find.byKey(const Key('ai-selected-packages')))
             .data,
-        '已选择包名：org.manual、org.video');
+        '已选择包名：org.manuagle、org.manual、org.video');
 
     await controller.generate();
     final body = jsonEncode(transport.sent);
     expect(body, contains('org.video'));
     expect(body, contains('org.manual'));
+    // Full strings are preserved verbatim, not a shared prefix.
+    expect(body, contains('org.manuagle'));
     expect(body, isNot(contains('org.music')));
     expect(body, isNot(contains('LOCAL_LABEL')));
     expect(body, isNot(contains('appIcon')));
