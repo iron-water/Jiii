@@ -1,5 +1,9 @@
 # 开发状态
 
+V17交接复核已闭环：原会话只读查证并修卡后idle/回传齐，实际一次Flutter build进程内首次Maven TLS握手失败（37.2s尝试），tool自动重试成功（25.8s尝试），最终产物hash主控已核B702…3C44。不是人工无变化重打包，也不把首失败计时当构建成功耗时。未更改TLS/全局设置，不真实AI调用，无设备改动。N8本地增量已交付，产品总体仍有真实端点/目标设备及目标应用版本验收未完成。
+
+N8/V17最新：主控核本次9套件84 tests/0 failures/errors/skipped、NativeTest2m31s成功；新Jiii-usage-clip-debug.apk SHA256 B702E317BA4A5A05F8BE84CD4338BCF03E8B53E1061EAFF4E2F9F2816E353C44/215186094B，源码4495e1e，构建输入b6f40e5。新包未安装，旧R17重启证据仍仅4924候选。收卡/回传/idle已核，发现build.log实际37.2s与25.8s两次成功，已原免费会话只读核为何重复/产物对应，禁止再build凑证据。源统计精度、异常吞空及多窗配对未扩展，边界见USAGE-STATISTICS。
+
 N8已核最终eb3646ec、工作树clean、idle/卡/主动回传齐；主控读red XML6/5失败（核心100000vs3700000）、green6/0失败并复核两处实际生产接线，集成4495e1e+ea44051。未扩展活动配对/多窗口/异常吞空等上游问题。V17已派原免费U1主树整合原生回归+新包构建，预计84项以实数为准；不重复Flutter/设备/重启，新包尚未验证。红绿证据保留于独立tree artifacts/N8-USAGE-CLIP，主树卡已导入。
 
 N8-USAGE-CLIP已派原受管D1会话，显式devin/swe-2/high（实现+验证免费）。新独立tree C:/Users/mio/.codex/worktrees/usage-interval-fix/Jiii，起点5fc695c。修ScreenUsageHelper仍打开段未max(start)导致查询区间外过计，冻结仅时长交集及定向红绿反例，不改全局权限/网络/多窗口/监督。主控继续审查调用影响，待停写/HEAD/卡+回传后集成，不用旧回归充当新修复验证。
