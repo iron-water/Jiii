@@ -159,6 +159,10 @@ void main() {
         await showScreen(tester, () async => [app('视频', 'org.video')]);
     await tester.enterText(packageField(), 'org.video, org.manual');
     controller.updateConfig(config, secret);
+    // Enter the goal through the field so the screen state and controller
+    // agree; otherwise the picker's confirm writes '' back and invalidates.
+    await tester.enterText(
+        find.widgetWithText(TextField, '希望安排的目标'), '学习');
     controller.updateInput('学习', {'org.video', 'org.manual'});
     await controller.generate();
     await tester.pumpAndSettle();

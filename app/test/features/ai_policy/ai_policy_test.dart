@@ -489,7 +489,11 @@ void main() {
     await tester.enterText(
         find.widgetWithText(TextField, 'API 密钥（仅本次页面会话）'), secret);
     await tester.enterText(find.widgetWithText(TextField, '希望安排的目标'), '学习');
-    await tester.ensureVisible(find.text('向上述端点生成草案'));
+    // The added app-picker widgets push this button below the fold; the
+    // ListView lazily builds it, so scroll it into view instead of
+    // ensureVisible on a not-yet-inflated element.
+    await tester.scrollUntilVisible(find.text('向上述端点生成草案'), 200,
+        scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('向上述端点生成草案'));
     await tester.pumpAndSettle();
