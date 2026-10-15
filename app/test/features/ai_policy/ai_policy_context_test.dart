@@ -533,6 +533,13 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(tester.widget<CheckboxListTile>(toggle).value, false);
+      // The default-scope sentence sits below the toggle; the ListView lazily
+      // builds it only once scrolled into view.
+      await tester.scrollUntilVisible(
+        find.textContaining('不发送观察、提醒、反馈、聊天'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.textContaining('不发送观察、提醒、反馈、聊天'), findsOneWidget);
       final readsBefore = supervision.reads;
       await tester.tap(toggle);
