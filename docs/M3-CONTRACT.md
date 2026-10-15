@@ -1,5 +1,7 @@
 # M3a AI策略草案接口（主控冻结）
 
+增量U7：可选摘要请求扩展以AI-CONTEXT-CONTRACT.md为准。默认仍不发送观察/提醒/反馈；仅当前页面显式勾选后，生成请求可附带严格白名单的有界计数及允许包名前台变化次数，不附原始记录/标题/正文。输出schema、配置持久化、密钥会话内存与原生CAS不变。U7尚在开发，不能据本段宣称已验收。
+
 目标：配置OpenAI兼容Chat Completions端点与模型，机主输入自然语言→显式生成→严格校验草案→查看确认；未确认不得写规则。先交付Flutter功能，主控随后接线原生原子确认。没有密钥/网络时显示不可用，现有本地监督不受影响。代理不得真实调用外部模型、读取其他项目凭证或花费API费用。
 
 范围app/lib/features/ai_policy/**（独立功能），tests同路径。入口`AiPolicyScreen` const构造，主控负责路由/主页/监督页入口。复用SupervisionApi读取规则、错误显示与createFeedbackOperationId UUID工具，不能修改supervision feature。无新增依赖，dart:io HttpClient，测试注入transport/client。
