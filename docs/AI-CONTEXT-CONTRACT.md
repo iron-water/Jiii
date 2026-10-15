@@ -1,0 +1,13 @@
+# AI上下文可选摘要 v1
+
+目标：原TODO的AI引用本地记录事实；保留默认不发送观察/提醒/反馈的现状，仅机主当前页面显式勾选后生成请求才附带有界统计摘要。不自动请求/重试，不持久化勾选，不加权限或读取链路。
+
+共享请求接口由主控新增buildAiPolicyRequest可选named参数retainedContextFacts:Map<String,Object>?，默认null且字段完全省略；非null只在user JSON添加retainedContextFacts。system提示其为保留抽样记录、不是全天/精确时长、未知不是未使用，不能据此推断正文/因果。输出草案schema和原生CAS不变。
+
+摘要纯函数只消费当前SupervisionSnapshot与本次allowedPackages，严格白名单：schemaVersion=1、scope=retained_snapshot、supervisionEnabled、serviceRunning、retainedReminderCount、retainedFeedbackCount、retainedObservationCount、retainedSessionCount、unknownObservationCount、screenOffObservationCount、foregroundChangesByAllowedPackage（仅本次用户明确允许包名且有foreground记录的采样状态变化次数，非时长）、feedbackActionCounts（仅complete/snooze/allow/resume四动作数量），coverageLimited=true、approximateSamplingMs=5000、observationRetentionLimit=200。不发送记录ID/时间/标题/消息/原始observations/events/feedback/ruleStates/未允许包名/应用名称或图标/机器数据。计数明确为当前保留集合，不伪称最近一天/完整历史。无记录!=没有使用。JSON大小天然受最多200/100/100既有保留限制，不附任意字段。
+
+UI：勾选默认false，具体文案和展开预览明确“将向配置端点附带本地保留记录计数；仅允许包名前台变化次数，无正文/原始记录，不代表时长”。原默认不发送文案须按开关状态准确，不能一边勾选发送计数一边承诺什么都不发。现有sendingPreview必须与生成时同一纯函数/快照/allowedPackages，清楚展示字段，模型key永不出现。
+
+状态：setIncludeLocalContext(bool)更改使旧草案失效/取消过时请求，忙时UI禁用（方法仍有代次保护）；refreshRules除既有rules变化外，仅当开关on且摘要白名单投影变化时失效，纯原始ID/时间或未允许包变化不改变摘要则不必失效。生成捕获独立不可变摘要，响应回来重新读快照比较（沿refresh规则），不可把旧记录对应草案误当当前。默认off时观察计数变化不影响原行为。关闭页面恢复false，不保存key或勾选。
+
+范围：执行者可修改AI controller/screen并新增ai_policy_context.dart及对应测试，禁止改models共享请求函数、local_context、原生、路由/依赖。主控提供请求参数接线及契约，审查集成；所有模型替身验证用免费devin/swe-2，不真实联网。

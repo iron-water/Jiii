@@ -132,7 +132,8 @@ Map<String, Object> buildAiPolicyRequest(
         required String goal,
         required Set<String> allowedPackages,
         required List<SupervisionRule> baseRules,
-        required DateTime now}) =>
+        required DateTime now,
+        Map<String, Object>? retainedContextFacts}) =>
     {
       'model': config.model.trim(),
       'stream': false,
@@ -144,6 +145,7 @@ Map<String, Object> buildAiPolicyRequest(
               '每条只含 title（trim后1到120字符）、kind（task或avoidApp）、packageName、startsAtMs、endsAtMs、cooldownMinutes（整数1到1440）。'
               '时间为非负epoch毫秒，区间[start,end)，end必须大于start。task的packageName必须为空，avoidApp只能使用allowedPackageNames中明确提供的包名。'
               '只建议新增规则，不修改已有规则；不支持周期等能力须在summary说明，不得猜测包名或扩展字段。'
+              '可选retainedContextFacts仅为有限保留抽样记录，不能当全天统计或精确时长；未知不等于未使用，不得推断正文或因果。'
         },
         {
           'role': 'user',
@@ -153,6 +155,8 @@ Map<String, Object> buildAiPolicyRequest(
             'timezoneOffsetMinutes': now.timeZoneOffset.inMinutes,
             'allowedPackageNames': allowedPackages.toList()..sort(),
             'baseRules': canonicalRules(baseRules),
+            if (retainedContextFacts != null)
+              'retainedContextFacts': retainedContextFacts,
           })
         },
       ],
