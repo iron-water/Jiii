@@ -37,6 +37,7 @@ object ScreenUsageHelper {
     ): Map<String, Long> {
         val usageMap = mutableMapOf<String, Long>()
         val lastResumedEvents = mutableMapOf<String, UsageEvents.Event>()
+        if (start >= end) return emptyMap()
         runCatching {
             // Load 3 hour earlier events for granularity
             val usageEvents = usageStatsManager.queryEvents(start - (3 * 60 * 60 * 1000), end)
@@ -55,15 +56,8 @@ object ScreenUsageHelper {
                     UsageEvents.Event.ACTIVITY_PAUSED, UsageEvents.Event.ACTIVITY_STOPPED -> {
                         // If any resume event for the key
                         lastResumedEvents.remove(eventKey)?.let { lastResumedEvent ->
-                            /// If app is paused or stopped after the start
-                            if (currentTimeStamp > start) {
-                                // MaxOf guarantee that the resume event is after the start
-                                val resumeTimeStamp = maxOf(lastResumedEvent.timeStamp, start)
-                                usageMap[packageName] = usageMap.getOrDefault(
-                                    packageName,
-                                    0L
-                                ) + (currentTimeStamp - resumeTimeStamp)
-                            }
+                            usageMap[packageName] = usageMap.getOrDefault(packageName, 0L) +
+                                clipToInterval(lastResumedEvent.timeStamp, currentTimeStamp, start, end)
                         }
                     }
 
@@ -78,12 +72,19 @@ object ScreenUsageHelper {
             ?.let { event ->
                 val packageName = event.packageName
                 val usageTime = usageMap.getOrDefault(packageName, 0L)
-                usageMap[packageName] = usageTime + (end - event.timeStamp)
+                usageMap[packageName] = usageTime + clipToInterval(event.timeStamp, end, start, end)
             }
 
         return usageMap
             .mapValues { it.value / 1000 }  // Convert ms to seconds
             .filterValues { it > 0L }       // Only keep entries with usage
+    }
+
+    /** Overlap between the raw usage segment [rawStart, rawEnd) and the requested [start, end). */
+    internal fun clipToInterval(rawStart: Long, rawEnd: Long, start: Long, end: Long): Long {
+        val clippedStart = maxOf(rawStart, start)
+        val clippedEnd = minOf(rawEnd, end)
+        return if (clippedEnd <= clippedStart) 0L else clippedEnd - clippedStart
     }
 
     /**
