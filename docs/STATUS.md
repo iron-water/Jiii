@@ -1,5 +1,7 @@
 # 开发状态
 
+V13更新：执行者停止消息到达前已启动build-r3，95.6s成功；主控核新包E2D529BFC2F3E62B032BD4246CD3D2579D25E5670CBA45F7F92C067F340F1EEE/215186094B，app源码27839d7。该轮JAVA_TOOL_OPTIONS完整生效且宿主余量同时回升，不单因果归因。R13已派原免费设备会话完全CLI/ADB验snapshot/apps/config/停用规则/CAS反例，禁止GUI/权限变更/产品设备；真实调用结果未验证。
+
 直接控制V13：6项JUnit真实通过、CLI22离线回归通过、debug provider+DUMP及release merged manifest不含入口已核；debug APK因宿主提交内存不足两次失败，有限R1重试daemon再次消失，实际JVM参数仅Xms64m，不能称完整低内存配置生效。主控已要求停止进一步试跑并partial交接。当前无direct-control新包、真实ADB调用未验证，不能在旧包宣称可用。不杀其他任务/设备、不改全局页面文件。
 
 D1/D2已核idle/卡/真实HEAD停写并集成：D2客户端首版9离线过但主控发现数组/响应等9失败反例，R1修复22全过后收取；D1 debug-only provider定向compile过（R替身，不当APK通过）及显式白名单/边界修订收取。主树03dcf3a，V13已派免费真实JUnit+CLI+manifest边界+debug包构建，无设备/GUI；依赖通过后派真实命令设备验收。
