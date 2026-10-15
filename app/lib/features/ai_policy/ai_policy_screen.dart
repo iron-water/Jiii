@@ -1,12 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:mindful/core/services/method_channel_service.dart';
+import 'package:mindful/models/app_info.dart';
+import 'ai_policy_app_picker.dart';
 import 'ai_policy_controller.dart';
 import 'ai_policy_models.dart';
 
 class AiPolicyScreen extends StatefulWidget {
-  const AiPolicyScreen({super.key, this.controller});
+  const AiPolicyScreen({super.key, this.controller, this.appLoader});
   final AiPolicyController? controller;
+  final Future<List<AppInfo>> Function()? appLoader;
   @override
   State<AiPolicyScreen> createState() => _AiPolicyScreenState();
 }
@@ -22,6 +26,7 @@ class _AiPolicyScreenState extends State<AiPolicyScreen>
   Timer? _poll;
   bool _configEdited = false;
   bool _resumed = true;
+  bool _pickingApps = false;
 
   @override
   void initState() {
@@ -60,12 +65,40 @@ class _AiPolicyScreenState extends State<AiPolicyScreen>
         _key.text);
   }
 
-  void _inputChanged(String _) => _controller.updateInput(
-      _goal.text,
-      _packages.text
-          .split(RegExp(r'[\s,，]+'))
-          .where((value) => value.isNotEmpty)
-          .toSet());
+  Set<String> get _allowedPackages => _packages.text
+      .split(RegExp(r'[\s,，]+'))
+      .where((value) => value.isNotEmpty)
+      .toSet();
+
+  void _inputChanged(String _) =>
+      _controller.updateInput(_goal.text, _allowedPackages);
+
+  Future<void> _chooseApps() async {
+    if (_pickingApps || _controller.busy || _controller.initializing) return;
+    setState(() => _pickingApps = true);
+    try {
+      final selected = await showModalBottomSheet<Set<String>>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (context) => AiPolicyAppPicker(
+          initialPackages: _allowedPackages,
+          loader: widget.appLoader ??
+              MethodChannelService.instance.fetchDeviceAppsInfo,
+        ),
+      );
+      if (!mounted ||
+          selected == null ||
+          _controller.busy ||
+          _controller.initializing) {
+        return;
+      }
+      _packages.text = (selected.toList()..sort()).join(', ');
+      _inputChanged('');
+    } finally {
+      if (mounted) setState(() => _pickingApps = false);
+    }
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -88,7 +121,8 @@ class _AiPolicyScreenState extends State<AiPolicyScreen>
 
   @override
   Widget build(BuildContext context) {
-    final ready = !_controller.initializing && !_controller.busy;
+    final ready =
+        !_controller.initializing && !_controller.busy && !_pickingApps;
     final draft = _controller.draft;
     return Scaffold(
       appBar: AppBar(title: const Text('AI 策略草案'), actions: [
@@ -136,6 +170,20 @@ class _AiPolicyScreenState extends State<AiPolicyScreen>
             enabled: ready,
             decoration: const InputDecoration(labelText: '允许建议的应用包名（空格或逗号分隔）'),
             onChanged: _inputChanged),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: ready ? _chooseApps : null,
+            icon: const Icon(Icons.apps),
+            label: const Text('从本机应用中选择'),
+          ),
+        ),
+        SelectableText(
+          _allowedPackages.isEmpty
+              ? '已选择包名：无'
+              : '已选择包名：${(_allowedPackages.toList()..sort()).join('、')}',
+          key: const Key('ai-selected-packages'),
+        ),
         const Text('仅发送你填写的目标、允许包名、当前时间/时区及已有规则字段。'
             '不发送观察、提醒、反馈、聊天、截图或设备应用列表。只有点击生成才联网，无自动重试。'),
         Text(
