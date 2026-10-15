@@ -1,5 +1,7 @@
 # 开发状态
 
+R15主控核boot_id确变且pre/post snapshot规范JSON逐字段相等，disabled状态OS重启规则/版本/观察保留可收取；AI配置后态仅引用pre备份证据不足，已要求原会话只读追补/降notVerified，不重新启动设备凑证据。U7修复源码编辑错误后待完整分析/停写卡，未集成。
+
 R14已核idle/卡及原始dumpsys：真实SupervisionService前台运行，开启后异步running由false转true，关闭后off；force-stop后规则/版本/反馈/配置保留。未触权限/规则，专用AVD已停。R15继续仅guest OS reboot持久化（disabled基线，非开启态启动恢复），免费原会话纯CLI；U7实现独立继续，结束后接免费测试不停止。
 
 用户继续推进：R14已派原免费设备会话纯CLI补监督启停与force-stop后规则/配置保留，不改权限或规则；U7独立实现会话gpt-6.1-sol/high已创建，按AI-CONTEXT-CONTRACT默认off的显式有界统计投影，主控f2cd24c已添加可选请求接口。最多两执行者，外部端点缺失不阻塞本地实现/替身验证，真实AI仍不代调。
