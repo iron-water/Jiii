@@ -1,5 +1,9 @@
 # 开发状态
 
+R10按partial收取：候选安装成功，System UI未响应/adb掉线后停止仅本任务5586 qemu，AVD保留，其他设备未动；AI入口与picker交互全部notRun，未验收通过。主控亲看图片并核XML，已追补更正截图归属/开工与收尾HEAD/单次guest资源样本不能定根因。V11独立验证继续，后续设备只允许正常重启同AVD一次，不清数据/改加速/重建。
+
+U6-R1已核idle/卡/0782f84 clean，主控审核并集成908fdda/401f21f/94f3d10/78f7edc；原始全局门控错误有red/green证据，16定向通过。主控47bdd48仅在监督页现有snapshot接本地摘要，无新轮询/存储/AI上传。V11免费独立接线验证已派，暂禁Gradle build等R10设备资源收尾；页面集成结果未验证。
+
 U6-LOCAL-CONTEXT已创建第二执行位（免费devin/swe-2/high，独立worktree起点2338e4c）：按CONTEXT-CONTRACT仅实现本地事实摘要纯函数/组件，不改共享入口/协议、不上传观察。与R10设备验收独立并行，最多两执行者。U6待审核后由主控接现有snapshot并免费验证，不提前宣称交付。
 
 V10已核idle/卡/构建输入cbe7650与原始日志197.0s成功，主控独立核新包SHA256=0BBA54262D71512E9C2BED36143C329980FEF9408888E8E1A4A8F82799D4C80C，215186094字节，旧包保留。R10已派原设备会话免费devin/swe-2/high，仅JiiiIntegrationOnly/5586普通install-r/UI验收，禁止harness及产品设备；设备结果未验证。
