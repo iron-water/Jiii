@@ -1,5 +1,7 @@
 # 开发状态
 
+V16主控已读取本次Gradle XML：8 suites/78 tests/0 failures/0 errors/0 skipped，含迁到testDebug的DebugControlProtocolTest 6项，报告时间本轮08:23:10；正常原生编译及testDebugUnitTest 2m43s成功。新APK构建进行中，暂不替换当前产物。此78项为现有72原生+6debug协议合跑，不包含模拟的Android启动null注入测试。
+
 最新：R16卡/主动回传/idle已核，HEAD1db07b9一致；原始证据核rules/ruleStates/feedback相等、旧obs逐条保留、boot_id确变、真实FGS恢复、配置post一致、final off及仅5554在线。交接原把reboot前session误记为reboot后、漏记系统应用观察，已退原会话修正：reboot后b433cf09、最终11观察。已读回修订卡，8 passed/1 notRun，非真机验收。主控独立核新APK kernel摘要字段/opt-in文案与dex provider存在。
 
 续推源码8a64b11：发现GUI bridge/boot receiver忽略Android启动服务null返回，两处均补checkNotNull进入既有异常回滚；debug provider原已处理。V16已明确派原免费devin/swe-2/high会话做原生testDebugUnitTest及正常APK构建，不启设备、不清数据。新修复编译/产物尚未验证，上轮A966候选仍有效且不含该补丁。下方为按时间倒序的历史记录，以本段和CURRENT-DELIVERY为准。
