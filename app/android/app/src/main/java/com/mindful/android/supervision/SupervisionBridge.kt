@@ -49,9 +49,10 @@ class SupervisionBridge(private val activity: Activity) {
                         )
                         store.setEnabled(true)
                         try {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            val started = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                 activity.startForegroundService(Intent(activity, SupervisionService::class.java))
                             } else activity.startService(Intent(activity, SupervisionService::class.java))
+                            checkNotNull(started) { "service_start_failed" }
                         } catch (e: Exception) {
                             store.setEnabled(false)
                             SupervisionService.reportError("service_start_failed")

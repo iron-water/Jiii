@@ -28,8 +28,9 @@ class SupervisionBootReceiver : BroadcastReceiver() {
         }
         runCatching {
             val service = Intent(context, SupervisionService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(service)
+            val started = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(service)
             else context.startService(service)
+            checkNotNull(started) { "service_start_failed" }
         }.onFailure {
             SupervisionService.reportError("service_start_failed")
             store.setEnabled(false)
