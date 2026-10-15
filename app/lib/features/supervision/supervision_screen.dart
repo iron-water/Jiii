@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
+import 'package:mindful/features/local_context/local_context_summary.dart';
+import 'package:mindful/features/local_context/local_context_summary_card.dart';
 import 'package:mindful/features/supervision/supervision_api.dart';
 import 'package:mindful/models/app_info.dart';
 
@@ -429,6 +431,13 @@ class _SupervisionScreenState extends State<SupervisionScreen>
                     ? '启动或权限状态未知时会保持为空'
                     : '最近观察：${_dateTime(snapshot.lastObservedAtMs!)}',
               ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          LocalContextSummaryCard(
+            summary: buildLocalContextSummary(
+              snapshot,
+              DateTime.now().millisecondsSinceEpoch,
             ),
           ),
           const SizedBox(height: 8),
