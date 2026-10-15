@@ -1,5 +1,7 @@
 # 开发状态
 
+V15主控已核完整Flutter94/94日志、分析与正常产品build90s成功，新包Jiii-ai-context-debug.apk SHA256 A96604F94B38DFE7E4477C6E37A036E3C6F1F467BEDF1C03EDC6AACD9D26E613/215186094B，source70697ed；待最终停写卡对账。R16已派原免费设备会话纯CLI：新包install-r与开启态guest reboot恢复，后态config证据明确保存，不改规则/权限，结果未验证。
+
 U7/V14已核停写/idle/0514 final7c05ad1 clean，主控复核白名单投影和代次逻辑，41定向通过、首失败为视口测试已修，四提交已集成。V15免费主树整合回归与新候选build已实际派发；包含models可选接口/页面开关变更，故做一次全app/test而非无改动反复测。旧直接控制APK保留，新统计摘要产品包尚未构建。
 
 R15主控核boot_id确变且pre/post snapshot规范JSON逐字段相等，disabled状态OS重启规则/版本/观察保留可收取；AI配置后态仅引用pre备份证据不足，已要求原会话只读追补/降notVerified，不重新启动设备凑证据。U7修复源码编辑错误后待完整分析/停写卡，未集成。
