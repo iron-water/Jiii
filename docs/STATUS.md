@@ -1,5 +1,7 @@
 # 开发状态
 
+D1/D2已核idle/卡/真实HEAD停写并集成：D2客户端首版9离线过但主控发现数组/响应等9失败反例，R1修复22全过后收取；D1 debug-only provider定向compile过（R替身，不当APK通过）及显式白名单/边界修订收取。主树03dcf3a，V13已派免费真实JUnit+CLI+manifest边界+debug包构建，无设备/GUI；依赖通过后派真实命令设备验收。
+
 用户要求无需GUI直接控制：已停止R12点击并按partial收尾（输入框org.manual精确值通过，弹层后续未执行，设备已正常停）；转D1 debug原生命令provider（gpt-6.1-sol/high）和D2宿主PowerShell客户端（免费devin/swe-2/high）独立worktree并行。协议DEBUG-CONTROL-CONTRACT已冻581fb4a，开发版专用+DUMP显式调用权限，复用原生验证/存储，不直接改数据、不暴露release、不接收API密钥。下一主控审核/免费无GUI设备验证。
 
 V12已核idle/卡/23797ca，源码审查包名无替换路径、AI目录37定向通过/分析通过，新包8F64A062189574347E5E8EB24F72E246DE0C0F069AC6898718B8AFF052E0328C/215186094B，50.9s构建成功。主控不采纳“已证实IME根因”因果，仅确认关闭纠正/建议。R12实际派原设备会话，仅精确org.manual输入→取消→确认→预览保真，15分钟有限一次正常启动，设备结果未验证。
