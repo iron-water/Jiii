@@ -26,7 +26,8 @@ pwsh -NoLogo -NoProfile -NonInteractive -File scripts/jiii-control.ps1 `
   `snapshot` / `apps` / `saveRules` / `feedback` / `commitDraft` / `setEnabled` / `aiConfig.get` / `aiConfig.set`
 - `-ArgumentsPath <file.json>`：UTF-8 JSON **对象**；无参数可省略或传 `{}`。  
   顶层不是对象、含 `apiKey`/`secret`/`token`/`password` 等凭证字段一律拒绝。
-- `-AdbPath <path>`：默认 `adb`（PATH）。可指向离线 fake adb 做无设备测试。
+- `-AdbPath <path>`：默认 `adb`（PATH），必须是**可执行文件**。测试用 fake adb 需包一层可执行入口（如 `fake-adb.cmd` → `pwsh -File fake-adb.ps1`），不支持直接传 `.ps1`。
+- `-AdbTimeoutMs <ms>`：单次 adb 调用超时，默认 30000。
 
 脚本只把 **base64(UTF-8 JSON)** 传给 `content call --arg`，不拼接原始 JSON 到命令行；stderr 只回显固定错误，不回显请求 body 或设备原始正文。
 

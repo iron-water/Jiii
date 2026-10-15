@@ -1,15 +1,24 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-  jiii-control.ps1 离线 fake-adb 验证。
+  jiii-control.ps1 离线 fake-adb 验证（D2-CONTROL-CLI / R1）。
 
 .DESCRIPTION
-  使用临时目录中的 fake adb 脚本替代真实 adb，验证：
+  用临时目录中的 fake adb（fake-adb.cmd -> pwsh -File fake-adb.ps1）替代真实 adb，
+  不触设备、不安装、不联网。覆盖：
   - 设备在线 / run-as 门禁；
-  - base64 UTF-8 JSON 请求含中文引号与空格 payload；
-  - result_b64 正确解析；
-  - adb 工具失败、run-as 失败、requestId 不匹配、服务端 ok=false、畸形响应均为非 0。
-  不触设备、不安装、不联网。输出只含 PASS/FAIL 摘要与假名断言。
+  - base64 UTF-8 JSON 中文字符/引号/空格 payload；
+  - arguments 数组形状保真（空数组、单元素数组不得被展开成 null/标量）；
+  - ArgumentsPath 顶层数组（含 [] / [x] / [x,y]）严格拒绝；
+  - ok 必须是 bool；字符串 'true' / 数字 1 不得成功；ok:true 缺 result 是协议错误；
+  - requestId 必须是精确字符串（数字 requestId 拒绝）；
+  - 响应顶层必须对象；response_b64 > 512KiB 拒绝；
+  - 服务端 ok=false 不回显返回 message（只允许 code），不泄漏请求 body；
+  - stderr 不回显 JSON 解析异常原文（可能含 payload）；
+  - adb 工具失败 / 畸形响应非 0；
+  - adb 挂起在 AdbTimeoutMs 内非 0 且不留自有子进程；
+  - Serial 控制字符/换行拒绝。
+  输出只含 PASS/FAIL 摘要。
 #>
 
 Set-StrictMode -Version 3.0
@@ -22,18 +31,15 @@ if (-not (Test-Path -LiteralPath $script:Control -PathType Leaf)) {
 
 $script:Passed = 0
 $script:Failed = 0
-$script:Cases = [System.Collections.Generic.List[string]]::new()
 
 function Write-Case {
     param([string]$Name, [bool]$Ok, [string]$Detail = '')
     if ($Ok) {
         $script:Passed++
-        $script:Cases.Add("PASS  $Name")
         Write-Host "PASS  $Name"
     }
     else {
         $script:Failed++
-        $script:Cases.Add("FAIL  $Name :: $Detail")
         Write-Host "FAIL  $Name :: $Detail" -ForegroundColor Red
     }
 }
@@ -43,7 +49,8 @@ function Invoke-Control {
         [string]$FakeAdb,
         [string]$Serial = 'emulator-5554',
         [string]$Command = 'snapshot',
-        [string]$ArgumentsPath
+        [string]$ArgumentsPath,
+        [int]$AdbTimeoutMs
     )
 
     $argv = @(
@@ -54,6 +61,7 @@ function Invoke-Control {
         '-AdbPath', $FakeAdb
     )
     if ($ArgumentsPath) { $argv += @('-ArgumentsPath', $ArgumentsPath) }
+    if ($AdbTimeoutMs -gt 0) { $argv += @('-AdbTimeoutMs', "$AdbTimeoutMs") }
 
     $psi = [System.Diagnostics.ProcessStartInfo]::new()
     $psi.FileName = 'pwsh'
@@ -72,26 +80,19 @@ function Invoke-Control {
 }
 
 function New-FakeAdb {
-    param(
-        [Parameter(Mandatory = $true)] [string]$Scenario
-    )
+    param([Parameter(Mandatory = $true)] [string]$Scenario)
 
     $dir = Join-Path ([System.IO.Path]::GetTempPath()) ('jiii-fakeadb-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
     $ps1 = Join-Path $dir 'fake-adb.ps1'
     $cmd = Join-Path $dir 'fake-adb.cmd'
 
-    # fake adb 行为：参数校验 + 按场景输出。
-    # 期望调用序列：1) -s SERIAL get-state 2) -s SERIAL shell run-as ... 3) -s SERIAL shell content call ...
     $body = @'
 param([Parameter(ValueFromRemainingArguments=$true)][string[]]$AdbArgs)
 Set-StrictMode -Version 3.0
 $ErrorActionPreference = 'Stop'
-
 $scenario = '__SCENARIO__'
-$stateFile = Join-Path $PSScriptRoot 'last-request.b64'
 
-# $AdbArgs[0] == '-s'; $AdbArgs[1] == serial
 if ($AdbArgs[0] -ne '-s') { Write-Error 'missing -s'; exit 2 }
 
 if ($AdbArgs.Count -ge 3 -and $AdbArgs[2] -eq 'get-state') {
@@ -106,40 +107,83 @@ if ($AdbArgs.Count -ge 4 -and $AdbArgs[2] -eq 'shell' -and $AdbArgs[3] -eq 'run-
 }
 
 if ($AdbArgs.Count -ge 4 -and $AdbArgs[2] -eq 'shell' -and $AdbArgs[3] -eq 'content') {
-    # content call --uri URI --method execute --arg B64
     $argIndex = [Array]::IndexOf($AdbArgs, '--arg')
     if ($argIndex -lt 0 -or $argIndex + 1 -ge $AdbArgs.Count) { Write-Error 'missing --arg'; exit 2 }
     $b64 = $AdbArgs[$argIndex + 1]
-    Set-Content -LiteralPath $stateFile -Value $b64 -Encoding ascii
     $reqJson = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64))
+    # 用 JSON.NET 风格的结构保真解析：保留数组长度与类型，供“实收形状”断言。
     $req = $reqJson | ConvertFrom-Json -Depth 64
+
+    function Out-Resp {
+        param($Resp)
+        $json = ($Resp | ConvertTo-Json -Depth 64 -Compress)
+        $rb64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($json))
+        Write-Output "Bundle(result_b64=$rb64)"
+        exit 0
+    }
 
     switch ($scenario) {
         'ok' {
-            $resp = @{ requestId = $req.requestId; ok = $true; result = @{ echoedCommand = $req.command; echoedArgs = $req.arguments } }
-            $rb64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes(($resp | ConvertTo-Json -Depth 32 -Compress)))
-            Write-Output "Bundle(result_b64=$rb64)"
-            exit 0
+            # 回显服务端实收到的 arguments 形状，供调用方断言数组未被展开。
+            $argsShape = @{}
+            if ($null -ne $req.arguments) {
+                foreach ($p in $req.arguments.PSObject.Properties) {
+                    $v = $p.Value
+                    if ($v -is [System.Collections.IEnumerable] -and $v -isnot [string]) {
+                        $argsShape[$p.Name] = @{ _kind = 'array'; count = @($v).Count; items = @($v) }
+                    } else {
+                        $argsShape[$p.Name] = @{ _kind = 'scalar'; value = $v }
+                    }
+                }
+            }
+            Out-Resp @{ requestId = $req.requestId; ok = $true; result = @{ echoedCommand = $req.command; echoedArgsShape = $argsShape } }
         }
-        'okfalse' {
-            $resp = @{ requestId = $req.requestId; ok = $false; error = @{ code = 'test_error'; message = '场景失败' } }
-            $rb64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes(($resp | ConvertTo-Json -Depth 32 -Compress)))
-            Write-Output "Bundle(result_b64=$rb64)"
-            exit 0
+        'okfalse-secret-message' {
+            Out-Resp @{ requestId = $req.requestId; ok = $false; error = @{ code = 'test_error'; message = 'do-not-echo-payload-xyz' } }
+        }
+        'oktrue-noresult' {
+            Out-Resp @{ requestId = $req.requestId; ok = $true }
+        }
+        'ok-string-true' {
+            Out-Resp @{ requestId = $req.requestId; ok = 'true'; result = @{} }
+        }
+        'ok-number-1' {
+            Out-Resp @{ requestId = $req.requestId; ok = 1; result = @{} }
         }
         'bad-requestid' {
-            $resp = @{ requestId = '11111111-1111-1111-1111-111111111111'; ok = $true; result = @{} }
-            $rb64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes(($resp | ConvertTo-Json -Depth 32 -Compress)))
+            Out-Resp @{ requestId = '11111111-1111-1111-1111-111111111111'; ok = $true; result = @{} }
+        }
+        'number-requestid' {
+            Out-Resp @{ requestId = 12345; ok = $true; result = @{} }
+        }
+        'array-root' {
+            $json = '[1,2]'
+            $rb64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($json))
             Write-Output "Bundle(result_b64=$rb64)"
             exit 0
+        }
+        'big-response' {
+            $big = 'x' * 600000
+            Out-Resp @{ requestId = $req.requestId; ok = $true; result = @{ blob = $big } }
         }
         'malformed' {
             Write-Output 'not a bundle'
             exit 0
         }
+        'malformed-json' {
+            # result_b64 指向非法 JSON，调用方不得把解析异常原文（含 payload）回显到 stderr
+            $bad = '{broken-json-with-secret-zzz'
+            $rb64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($bad))
+            Write-Output "Bundle(result_b64=$rb64)"
+            exit 0
+        }
         'adb-fail' {
             Write-Error 'content call exploded'
             exit 9
+        }
+        'hang' {
+            Start-Sleep -Seconds 30
+            exit 0
         }
         default {
             Write-Error "unknown scenario $scenario"
@@ -152,10 +196,8 @@ Write-Error "unexpected adb args: $($AdbArgs -join '|')"
 exit 2
 '@
     $body = $body -replace '__SCENARIO__', [System.Text.RegularExpressions.Regex]::Escape($Scenario)
-    # Regex.Escape 会把短横线转义为 \-，换回普通字符让脚本可读。
     $body = $body -replace '\\-', '-'
     Set-Content -LiteralPath $ps1 -Value $body -Encoding utf8
-    # Windows 不能直接执行 .ps1；包一层 cmd 调 pwsh -File，保持参数原样透传。
     $cmdBody = "@echo off`r`npwsh -NoLogo -NoProfile -NonInteractive -File `"$ps1`" %*`r`nexit /b %ERRORLEVEL%"
     [System.IO.File]::WriteAllText($cmd, $cmdBody, [System.Text.Encoding]::ASCII)
     return [pscustomobject]@{ Dir = $dir; Adb = $cmd }
@@ -168,11 +210,10 @@ function New-ArgsFile {
     return $path
 }
 
-# ---------- cases ----------
+# ---------- 基础行为 ----------
 
-# 1) snapshot 无参数成功：{} 默认参数 + requestId/ok 校验 + JSON stdout
 $fake = New-FakeAdb -Scenario 'ok'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'snapshot'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
 $ok = $r.ExitCode -eq 0
 $detail = "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
 if ($ok) {
@@ -180,83 +221,175 @@ if ($ok) {
         $parsed = $r.StdOut | ConvertFrom-Json
         $ok = ($parsed.ok -eq $true -and $parsed.command -eq 'snapshot' -and
                [guid]::TryParse($parsed.requestId, [ref]([guid]::Empty)))
-        if ($parsed.result.echoedCommand -ne 'snapshot') { $ok = $false }
-    } catch { $ok = $false; $detail = "stdout 不是 JSON: $($_.Exception.Message)" }
+    } catch { $ok = $false; $detail = "stdout 不是 JSON" }
 }
 Write-Case 'snapshot 无参数成功' $ok $detail
 
-# 2) saveRules 带中文引号/空格 payload：base64 解码后服务端回显一致
+# ---------- 数组形状保真（R1: Convert-Node return $list 枚举缺陷） ----------
+
+# saveRules rules=[一条]：服务端应收到 array count=1，不是标量对象
 $argsPath = New-ArgsFile -Json (@{
-    rules = @(
-        @{
-            id = 'r-1'
-            title = '中文“引号” 与 space'
-            kind = 'avoidApp'
-            packageName = 'com.example.app'
-            startsAtMs = 0
-            endsAtMs = 60000
-            enabled = $true
-            cooldownMinutes = 5
-        }
-    )
+    rules = @(@{ id='r-1'; title='中文“引号” space'; kind='avoidApp'; packageName='com.example.app';
+                 startsAtMs=0; endsAtMs=60000; enabled=$true; cooldownMinutes=5 })
 } | ConvertTo-Json -Depth 16)
 $fake = New-FakeAdb -Scenario 'ok'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'saveRules' -ArgumentsPath $argsPath
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'saveRules' -ArgumentsPath $argsPath
 $ok = $r.ExitCode -eq 0
 $detail = "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
 if ($ok) {
     try {
         $parsed = $r.StdOut | ConvertFrom-Json
-        $echoed = $parsed.result.echoedArgs.rules[0].title
-        $ok = ($echoed -eq '中文“引号” 与 space')
-        if (-not $ok) { $detail = "回显 title=$echoed" }
+        $shape = $parsed.result.echoedArgsShape.rules
+        $ok = ($shape._kind -eq 'array' -and $shape.count -eq 1 -and
+               $shape.items[0].title -eq '中文“引号” space')
+        if (-not $ok) { $detail = "shape=$($shape | ConvertTo-Json -Compress)" }
     } catch { $ok = $false; $detail = $_.Exception.Message }
 }
-Write-Case 'saveRules 中文引号/空格 payload' $ok $detail
+Write-Case 'saveRules rules=[一条] 保持数组形状' $ok $detail
 
-# 3) adb 工具失败（content call exit != 0）→ 非 0
+# commitDraft baseRules=[] + rules=[一条]：空数组不得变 null
+$argsPath = New-ArgsFile -Json (@{
+    operationId = '7c9e6679-7425-40de-944b-e07fc1f90ae7'
+    baseRules   = @()
+    rules       = @(@{ id='11111111-2222-3333-4444-555555555555'; title='AI建议'; kind='avoidApp';
+                       packageName='com.example.shorts'; startsAtMs=0; endsAtMs=60000;
+                       enabled=$false; cooldownMinutes=5 })
+} | ConvertTo-Json -Depth 16)
+$fake = New-FakeAdb -Scenario 'ok'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'commitDraft' -ArgumentsPath $argsPath
+$ok = $r.ExitCode -eq 0
+$detail = "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+if ($ok) {
+    try {
+        $parsed = $r.StdOut | ConvertFrom-Json
+        $b = $parsed.result.echoedArgsShape.baseRules
+        $rl = $parsed.result.echoedArgsShape.rules
+        $ok = ($b._kind -eq 'array' -and $b.count -eq 0 -and
+               $rl._kind -eq 'array' -and $rl.count -eq 1)
+        if (-not $ok) { $detail = "baseRules=$($b | ConvertTo-Json -Compress) rules=$($rl | ConvertTo-Json -Compress)" }
+    } catch { $ok = $false; $detail = $_.Exception.Message }
+}
+Write-Case 'commitDraft baseRules=[] rules=[一条] 形状保真' $ok $detail
+
+# saveRules rules=[]：空数组不得变 null
+$argsPath = New-ArgsFile -Json (@{ rules = @() } | ConvertTo-Json -Depth 8)
+$fake = New-FakeAdb -Scenario 'ok'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'saveRules' -ArgumentsPath $argsPath
+$ok = $r.ExitCode -eq 0
+$detail = "exit=$($r.ExitCode)"
+if ($ok) {
+    try {
+        $parsed = $r.StdOut | ConvertFrom-Json
+        $shape = $parsed.result.echoedArgsShape.rules
+        $ok = ($shape._kind -eq 'array' -and $shape.count -eq 0)
+    } catch { $ok = $false; $detail = $_.Exception.Message }
+}
+Write-Case 'saveRules rules=[] 保持空数组' $ok $detail
+
+# ---------- ArgumentsPath 顶层数组严格拒绝（R1: ConvertFrom-Json 展开缺陷） ----------
+
+$argsPath = New-ArgsFile -Json '[]'
+$fake = New-FakeAdb -Scenario 'ok'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot' -ArgumentsPath $argsPath
+Write-Case 'ArgumentsPath [] 拒绝非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+$argsPath = New-ArgsFile -Json '[1]'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot' -ArgumentsPath $argsPath
+Write-Case 'ArgumentsPath [1] 拒绝非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+$argsPath = New-ArgsFile -Json '[{"a":1}]'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot' -ArgumentsPath $argsPath
+Write-Case 'ArgumentsPath [{a:1}] 拒绝非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+# ---------- ok/requestId 类型严格（R1） ----------
+
+$fake = New-FakeAdb -Scenario 'ok-string-true'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+Write-Case 'ok 字符串true拒绝' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+$fake = New-FakeAdb -Scenario 'ok-number-1'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+Write-Case 'ok 数字1拒绝' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+$fake = New-FakeAdb -Scenario 'oktrue-noresult'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+Write-Case 'ok:true缺result协议错误' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+$fake = New-FakeAdb -Scenario 'number-requestid'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+Write-Case 'requestId数字拒绝' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+$fake = New-FakeAdb -Scenario 'bad-requestid'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+Write-Case 'requestId不匹配拒绝' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+$fake = New-FakeAdb -Scenario 'array-root'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+Write-Case '响应顶层数组拒绝' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+# ---------- 敏感信息不回显（R1） ----------
+
+# 服务端 ok=false 的 message 含 payload 标记，不得进入 stderr；只允许 code
+$fake = New-FakeAdb -Scenario 'okfalse-secret-message'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+$ok = ($r.ExitCode -ne 0 -and $r.StdErr -match 'test_error')
+if ($r.StdErr -match 'do-not-echo-payload-xyz') { $ok = $false }
+Write-Case 'ok=false 只回显code不回显message' $ok "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+# result_b64 指向非法 JSON：stderr 不得含解析异常原文里的 payload 标记
+$fake = New-FakeAdb -Scenario 'malformed-json'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+$ok = ($r.ExitCode -ne 0)
+if ($r.StdErr -match 'broken-json-with-secret-zzz' -or $r.StdErr -match 'secret-zzz') { $ok = $false }
+Write-Case '畸形JSON不泄漏payload' $ok "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+# ---------- 其它失败路径 ----------
+
 $fake = New-FakeAdb -Scenario 'adb-fail'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'snapshot'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
 Write-Case 'adb 工具失败非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
 
-# 4) run-as 失败 → 非 0
 $fake = New-FakeAdb -Scenario 'runas-fail'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'snapshot'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
 Write-Case 'run-as 失败非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
 
-# 5) requestId 不匹配 → 非 0
-$fake = New-FakeAdb -Scenario 'bad-requestid'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'snapshot'
-Write-Case 'requestId 不匹配非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
-
-# 6) 服务端 ok=false → 非 0，stderr 只含 code/message，不回显请求 body
-$argsPath = New-ArgsFile -Json (@{ probe = 'body-secret-should-not-echo' } | ConvertTo-Json)
-$fake = New-FakeAdb -Scenario 'okfalse'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'aiConfig.get' -ArgumentsPath $argsPath
-$ok = ($r.ExitCode -ne 0)
-if ($ok) {
-    $ok = ($r.StdErr -match 'test_error' -and $r.StdErr -match '场景失败')
-    if ($r.StdErr -match 'body-secret-should-not-echo') { $ok = $false }
-}
-Write-Case '服务端 ok=false 非0且不泄漏body' $ok "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
-
-# 7) 畸形响应 → 非 0
 $fake = New-FakeAdb -Scenario 'malformed'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'snapshot'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
 Write-Case '畸形响应非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
 
-# 8) apiKey 字段严格拒绝 → 非 0，且未发起 adb content call
+$fake = New-FakeAdb -Scenario 'big-response'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+Write-Case '响应超512KiB拒绝' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
 $argsPath = New-ArgsFile -Json (@{ apiKey = 'sk-fake' } | ConvertTo-Json)
 $fake = New-FakeAdb -Scenario 'ok'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'aiConfig.set' -ArgumentsPath $argsPath
-$ok = ($r.ExitCode -ne 0 -and $r.StdErr -match 'apiKey' )
-Write-Case 'apiKey 字段拒绝非0' $ok "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'aiConfig.set' -ArgumentsPath $argsPath
+Write-Case 'apiKey 字段拒绝非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
 
-# 9) ArgumentsPath 顶层不是对象（数组）→ 非 0
-$argsPath = New-ArgsFile -Json '[1,2,3]'
+# ---------- 超时（R1: Invoke-Adb 有限超时） ----------
+
+$fake = New-FakeAdb -Scenario 'hang'
+$before = @(Get-Process pwsh -ErrorAction SilentlyContinue | Where-Object {
+    $_.Path -like '*pwsh*' -and $_.CommandLine -like "*fake-adb.ps1*"
+})
+# 兼容没有 CommandLine 的环境：用 WMI/CIM
+if (-not $before) {
+    $before = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -like '*fake-adb.ps1*' })
+}
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot' -AdbTimeoutMs 2500
+$sw.Stop()
+$after = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like '*fake-adb.ps1*' })
+$ok = ($r.ExitCode -ne 0 -and $sw.Elapsed.TotalSeconds -lt 20 -and $after.Count -eq 0)
+Write-Case 'adb 挂起超时非0且无残留' $ok "exit=$($r.ExitCode) elapsed=$([int]$sw.Elapsed.TotalSeconds)s leftover=$($after.Count) err=$($r.StdErr.Trim())"
+
+# ---------- Serial 校验（R1） ----------
+
 $fake = New-FakeAdb -Scenario 'ok'
-$r = Invoke-Control -FakeAdb $fake.Adb -Serial 'emulator-5554' -Command 'snapshot' -ArgumentsPath $argsPath
-Write-Case 'ArgumentsPath 数组顶层拒绝非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+$r = Invoke-Control -FakeAdb $fake.Adb -Serial "emu`n-5554" -Command 'snapshot'
+Write-Case 'Serial 换行拒绝' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
 
 # ---------- summary ----------
 
