@@ -512,4 +512,33 @@ void main() {
     expect(find.text('尚无观察记录。启用监督后才会开始记录。'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  // V11: the summary card is actually wired into the screen; a configured
+  // in-window rule must not read as "当前生效" while global supervision is
+  // disabled — the card has to say "监督未启用" instead.
+  testWidgets(
+    'summary card renders and an enabled in-window rule is not active while '
+    'supervision is globally disabled',
+    (tester) async {
+      final api = _FeedbackSupervisionApi(_feedbackSnapshot());
+      await tester.pumpWidget(MaterialApp(home: SupervisionScreen(api: api)));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('本地近期上下文'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('本地近期上下文'), findsOneWidget);
+      // The card header always shows the global state line, and the per-rule
+      // line must carry the gate, not a misleading "当前生效".
+      expect(find.text('监督未启用'), findsWidgets);
+      expect(find.textContaining('Study block · 监督未启用'), findsOneWidget);
+      expect(find.textContaining('Study block · 当前生效'), findsNothing);
+      expect(find.textContaining('当前生效 0 条'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }
