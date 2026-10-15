@@ -51,7 +51,7 @@
 - [x] 当前候选产品install-r前后监督prefs逐key一致，8/20/21/6记录保持、服务关闭（R5/R6）。
 - [x] Flutter48测试及定向分析、原生72测试及当前候选APK构建；各基线执行时间分别记录。
 
-M3a现有证据：Flutter44/Gradle55及M3a APK通过；离线设备入口/配置/本地监督通过。R4-NATIVE-R1报告3项测试中fake生成→controller→真实commitDraft通过，但测试工具卸载导致数据丢失，不能将其作为无副作用全验收。监督数据已按R4-RESTORE恢复；该测试代码仅供隔离AVD使用，runner静态替身验证通过、真实隔离运行未验证。真实提供商仍待机主在应用配置。
+M3a现有证据：Flutter44/Gradle55及M3a APK通过；离线设备入口/配置/本地监督通过。R4-NATIVE-R1报告3项测试中fake生成→controller→真实commitDraft通过，但测试工具卸载导致数据丢失，不能将其作为无副作用全验收。监督数据已按R4-RESTORE恢复。R7已通过安全runner在专用JiiiIntegrationOnly/emulator-5586实际运行3/3集成测试，覆盖预览/取消不写、controller确认停用草案、原生幂等和stale CAS拒绝；自动卸载限隔离设备，产品设备未操作。真实提供商仍待机主在应用配置。
 - [ ] B站、微信视频号、小红书、YouTube Shorts、Instagram Reels逐项适配与版本记录。
 - [ ] 目标手机后台存活、重启恢复、权限撤销、规则变更及防沉迷行为实测。
 

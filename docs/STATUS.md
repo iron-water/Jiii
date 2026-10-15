@@ -1,5 +1,9 @@
 # 开发状态
 
+R7-ISOLATED已收取：执行者idle、主动回传、卡stoppedWriting=true与root HEAD cd4c07a一致；主控核对pre/post和runner原始日志，JiiiIntegrationOnly/emulator-5586门禁通过，真实controller/MethodChannel集成3/3通过、退出0。测试后隔离包不存在，专用AVD已停止并保留定义；未操作产品AVD。该证据补齐隔离运行，不代表真实提供商或真机验收。现有交付APK未替换。
+
+2026-10-15续推：已实际派发R7-ISOLATED至原免费验证会话，补齐专用隔离AVD的AI native fixture验收；仅允许新建独立测试设备及证据/交接卡，不触产品模拟器和数据，不调用真实提供商。结果未验证。真实端点及目标手机条件仍待提供。
+
 更新：2026-10-14。主控：01a13916-2d49-7073-9078-6fd144498681。
 
 当前交付以docs/CURRENT-DELIVERY.md为准（下方M1段是历史记录）。最新AI-entry debug包E1EE52FE...4AA0696：Flutter48/原生72、安装及缺权限入口/配置保存/data保持证据已收取。真实AI待机主稍后在app配置，国产目标页需真实版本特征；不反复跑已过测试或扩展无证据节点。全部执行会话目前已交接停写，等待真实配置/目标手机条件，定时补漏保留但无变化安静，不将阶段交付宣称全目标完成。
