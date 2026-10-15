@@ -4,7 +4,7 @@
 
 用途：不点界面、不用 GUI/测试 harness，通过 `adb shell content call` 直接控制已安装的 **debug 包** `com.mindful.android.jiii.debug`。
 
-当前交付状态：源码与客户端已集成；原生6项JUnit、客户端22项离线回归通过，debug/release合并清单边界已核。新增接口APK：artifacts/releases/Jiii-direct-control-debug.apk，SHA256 E2D529BFC2F3E62B032BD4246CD3D2579D25E5670CBA45F7F92C067F340F1EEE。R13隔离模拟器已实际通过状态/应用查询、端点模型往返、停用规则保存及非法整批拒绝、CAS幂等/冲突；R14实际监督启停及进程重启规则/配置保留通过，R15仅监督关闭时OS重启snapshot保留通过。后台FGS拒绝回滚、非shell权限拒绝、开启态boot恢复和真机仍未验证。此前旧安装包不包含此入口。
+当前交付状态：源码与客户端已集成；原生6项JUnit、客户端22项离线回归通过，debug/release合并清单边界已核。当前可安装包与哈希以[CURRENT-DELIVERY.md](CURRENT-DELIVERY.md)为准（AI摘要候选同样包含直接控制入口）。R13隔离模拟器实际通过状态/应用查询、端点模型往返、停用规则保存及非法整批拒绝、CAS幂等/冲突；R14监督启停和进程重启持久化通过；R15关闭态OS重启snapshot保持、R16开启态OS重启新PID前台服务恢复和配置后态一致通过。后台FGS拒绝回滚、非shell权限拒绝和真机仍未验证。
 
 依赖前提：
 
@@ -15,9 +15,11 @@
 
 ## 用法
 
+以下`YOUR_DEVICE_SERIAL`必须替换为你已核实归属的设备序列号；不要照抄其他任务的模拟器编号。先只读执行snapshot，再决定是否写入。脚本不自动选择设备。
+
 ```powershell
 pwsh -NoLogo -NoProfile -NonInteractive -File scripts/jiii-control.ps1 `
-    -Serial emulator-5554 `
+    -Serial YOUR_DEVICE_SERIAL `
     -Command snapshot
 ```
 
@@ -40,13 +42,13 @@ pwsh -NoLogo -NoProfile -NonInteractive -File scripts/jiii-control.ps1 `
 ### 1. 无需点击取 snapshot
 
 ```powershell
-pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 -Command snapshot
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL -Command snapshot
 ```
 
 ### 2. 列出 launchable 应用
 
 ```powershell
-pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 -Command apps
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL -Command apps
 ```
 
 ### 3. 配置 AI endpoint/model（仅 aiConfig.set 允许字段）
@@ -61,7 +63,7 @@ pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 -Command ap
 ```
 
 ```powershell
-pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 `
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
     -Command aiConfig.set -ArgumentsPath docs/examples/debug-control/aiConfig.set.json
 ```
 
@@ -72,9 +74,9 @@ pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 `
 `saveRules` 是**整批替换**，不是追加。请先取一次 `snapshot` 拿到当前 `rules` 作基线，改完再整体提交。样例见 `docs/examples/debug-control/saveRules.json`。
 
 ```powershell
-pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 -Command snapshot > snapshot.json
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL -Command snapshot > snapshot.json
 # 手工把 snapshot.json 的 result.rules 改成目标列表后：
-pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 `
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
     -Command saveRules -ArgumentsPath docs/examples/debug-control/saveRules.json
 ```
 
@@ -83,14 +85,14 @@ pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 `
 沿用 M2a feedback 协议；`operationId` 用于幂等关联。见 `docs/examples/debug-control/feedback.json`。
 
 ```powershell
-pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 `
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
     -Command feedback -ArgumentsPath docs/examples/debug-control/feedback.json
 ```
 
 ### 6. 启停监督（setEnabled）
 
 ```powershell
-pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 `
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
     -Command setEnabled -ArgumentsPath docs/examples/debug-control/setEnabled.json
 ```
 
@@ -101,7 +103,7 @@ pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 `
 复用草案 CAS 语义；见 `docs/examples/debug-control/commitDraft.json`。配置后若页面已打开需退出重进才载入，不伪称实时同步。
 
 ```powershell
-pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial emulator-5554 `
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
     -Command commitDraft -ArgumentsPath docs/examples/debug-control/commitDraft.json
 ```
 

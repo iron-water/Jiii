@@ -1,5 +1,9 @@
 # 开发状态
 
+最新：R16卡/主动回传/idle已核，HEAD1db07b9一致；原始证据核rules/ruleStates/feedback相等、旧obs逐条保留、boot_id确变、真实FGS恢复、配置post一致、final off及仅5554在线。交接原把reboot前session误记为reboot后、漏记系统应用观察，已退原会话修正：reboot后b433cf09、最终11观察。已读回修订卡，8 passed/1 notRun，非真机验收。主控独立核新APK kernel摘要字段/opt-in文案与dex provider存在。
+
+续推源码8a64b11：发现GUI bridge/boot receiver忽略Android启动服务null返回，两处均补checkNotNull进入既有异常回滚；debug provider原已处理。V16已明确派原免费devin/swe-2/high会话做原生testDebugUnitTest及正常APK构建，不启设备、不清数据。新修复编译/产物尚未验证，上轮A966候选仍有效且不含该补丁。下方为按时间倒序的历史记录，以本段和CURRENT-DELIVERY为准。
+
 V15主控已核完整Flutter94/94日志、分析与正常产品build90s成功，新包Jiii-ai-context-debug.apk SHA256 A96604F94B38DFE7E4477C6E37A036E3C6F1F467BEDF1C03EDC6AACD9D26E613/215186094B，source70697ed；待最终停写卡对账。R16已派原免费设备会话纯CLI：新包install-r与开启态guest reboot恢复，后态config证据明确保存，不改规则/权限，结果未验证。
 
 U7/V14已核停写/idle/0514 final7c05ad1 clean，主控复核白名单投影和代次逻辑，41定向通过、首失败为视口测试已修，四提交已集成。V15免费主树整合回归与新候选build已实际派发；包含models可选接口/页面开关变更，故做一次全app/test而非无改动反复测。旧直接控制APK保留，新统计摘要产品包尚未构建。
