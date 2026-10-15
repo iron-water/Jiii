@@ -1,5 +1,7 @@
 # 开发状态
 
+直接控制V13：6项JUnit真实通过、CLI22离线回归通过、debug provider+DUMP及release merged manifest不含入口已核；debug APK因宿主提交内存不足两次失败，有限R1重试daemon再次消失，实际JVM参数仅Xms64m，不能称完整低内存配置生效。主控已要求停止进一步试跑并partial交接。当前无direct-control新包、真实ADB调用未验证，不能在旧包宣称可用。不杀其他任务/设备、不改全局页面文件。
+
 D1/D2已核idle/卡/真实HEAD停写并集成：D2客户端首版9离线过但主控发现数组/响应等9失败反例，R1修复22全过后收取；D1 debug-only provider定向compile过（R替身，不当APK通过）及显式白名单/边界修订收取。主树03dcf3a，V13已派免费真实JUnit+CLI+manifest边界+debug包构建，无设备/GUI；依赖通过后派真实命令设备验收。
 
 用户要求无需GUI直接控制：已停止R12点击并按partial收尾（输入框org.manual精确值通过，弹层后续未执行，设备已正常停）；转D1 debug原生命令provider（gpt-6.1-sol/high）和D2宿主PowerShell客户端（免费devin/swe-2/high）独立worktree并行。协议DEBUG-CONTROL-CONTRACT已冻581fb4a，开发版专用+DUMP显式调用权限，复用原生验证/存储，不直接改数据、不暴露release、不接收API密钥。下一主控审核/免费无GUI设备验证。

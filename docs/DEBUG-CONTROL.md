@@ -4,6 +4,8 @@
 
 用途：不点界面、不用 GUI/测试 harness，通过 `adb shell content call` 直接控制已安装的 **debug 包** `com.mindful.android.jiii.debug`。
 
+当前交付状态：源码与客户端已集成；原生6项JUnit、客户端22项离线回归通过，debug/release合并清单边界已核。新增接口APK构建被宿主内存阻塞，旧安装包不包含此入口，真实ADB端到端未验证。以下是新包成功构建安装后的用法，不代表旧包现已可用。
+
 依赖前提：
 
 - 手机/模拟器已安装该 debug 包（本脚本**不**自动安装）。
