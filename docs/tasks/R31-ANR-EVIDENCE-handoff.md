@@ -49,18 +49,18 @@
 
 ### D. 10:03 弹窗与任一具体 ANR 的对应关系未确认
 
-`shot-inbox-page.png`（10:03:43 UTC）为弹窗截图。`logcat-systemui-anr.txt`（截取 10:05:44–10:10:47）可见 SystemUI 进程 **PID 多次变化**（6630→6708→6727→6793→6815→6862→6885）及对应 AconfigPackage 初始化日志，并伴 `Slow dispatch took 43ms/227ms wmshell.main`。**边界**：PID 变化+AconfigPackage 重映射只能证明"所见进程被重新初始化/换 PID"，本 logcat 截取中**未见 `am_crash`/`FATAL EXCEPTION` 行**，不能据此断言"反复崩溃"或归因 platform/ImageWallpaper 绑定循环。10:03 弹窗与 09:54 ANR 在时间戳上无法精确对齐、且该时刻无对应 trace/dropbox 条目可归属，**无法确认其为同次 ANR、后续新发 ANR，或独立未响应事件**。
+`shot-inbox-page.png`（10:03:43 UTC）为弹窗截图。`logcat-systemui-anr.txt`（截取 10:05:44–10:10:47）中：标 `app=com.android.systemui` 的 Looper Slow dispatch 行其 PID 仍为 **1188**（与 09:54 ANR 同进程），而 6630/6708/6727/6793/6815/6862/6885 等 PID 上打印的 `AconfigPackage: com.android.systemui is mapped to system` 等日志，其中 `com.android.systemui` 是 **aconfig namespace 的映射名**，**不是该日志行所在进程的归属证明**——这些 PID 很可能是每次 uiautomator/dumpsys 等命令派生的 app_process（或其他短期进程），**归属未知**。因此本 logcat **不能证明 SystemUI 反复重启**，更不能由 PID 变化推出 ImageWallpaper 绑定循环或镜像根因；且截取中**未见 `am_crash`/`FATAL EXCEPTION` 行**。10:03 弹窗与 09:54 ANR 在时间戳上无法精确对齐、且该时刻无对应 trace/dropbox 条目可归属，**无法确认其为同次 ANR、后续新发 ANR，或独立未响应事件**。
 
 ## 确认 vs 假说 vs 缺失
 
-**确认（事实层）**：11 条 ANR 时间戳 09:53–09:56 且 Process 均非 Jiii；SystemUI 唯一 ANR 的采样栈顶为 Dagger 构造路径；Jiii 通知/回复时间戳晚于全部 ANR 时间戳 ≥5 分钟；10:00:48 后 dropbox 无 system_app_anr 条目、仅 strictmode；logcat 截取时段 SystemUI PID 多次变化。
-**假说/未确认**：10:03 弹窗与任一具体 ANR 的对应关系未确认；启动风暴/资源瓶颈为成因属假说；"SystemUI 反复崩溃"及 ImageWallpaper 绑定循环根因均未被 logcat 中 am_crash/FATAL 证据支撑；Jiii 对系统侧的影响既未证实也未排除。
+**确认（事实层）**：11 条 ANR 时间戳 09:53–09:56 且 Process 均非 Jiii；SystemUI 唯一 ANR 的采样栈顶为 Dagger 构造路径；Jiii 通知/回复时间戳晚于全部 ANR 时间戳 ≥5 分钟；10:00:48 后 dropbox 无 system_app_anr 条目、仅 strictmode；logcat 截取时段可见多个 PID（6630/6708/6727/6793/6815/6862/6885）打印 AconfigPackage 初始化日志，但其进程归属未知（可能为 uiautomator/app_process 等短期进程），不能据此认定 SystemUI 重启。
+**假说/未确认**：10:03 弹窗与任一具体 ANR 的对应关系未确认；启动风暴/资源瓶颈为成因属假说；"SystemUI 反复重启/崩溃"及 ImageWallpaper 绑定循环根因均未被 logcat 中 am_crash/FATAL 证据支撑（AconfigPackage 日志仅 namespace 映射，不构成进程归属）；Jiii 对系统侧的影响既未证实也未排除。
 **缺失**：Jiii 安装/首次启动的精确时间戳；`trace_*`/`temp_anr_*` 文件因 user-build 权限无法 pull；10:03 弹窗对应的可归属 ANR 记录（dropbox 条目或 am_anr logcat 行）不存在或已丢失。按派单口径**明确为缺失**，不补造。
 
 ## 可执行最小下一步
 
 1. **先补可归属日志再谈归因**：若需确认 10:03 弹窗对应事件，复用**现有** AVD 单次冷启动，在展开通知前先 `adb logcat -b all -v threadtime` 持续记录并同步 `adb shell dumpsys dropbox --print`，使弹窗时刻能落到具体 `am_anr`/`system_app_anr`/`am_crash` 行或明确无对应条目。这是为**补证据归属**的单次受控操作，非无限重启，也**不建议再建新 AVD 盲重试**。
-2. 若仍无对应 ANR 条目，则按"无法归属的未响应事件"记录，停止往 ANR 方向深挖；SystemUI 侧是否有独立稳定性问题需先在**无 Jiii** 的同镜像干净会话中确认 PID 变化是否复现，再谈根因（当前证据不足以指向具体 platform 组件）。
+2. 若仍无对应 ANR 条目，则按"无法归属的未响应事件"记录，停止往 ANR 方向深挖；SystemUI 侧是否有独立稳定性问题需先在**无 Jiii** 的同镜像干净会话中确认 Slow dispatch/进程行为是否复现，再谈根因（当前证据不足以指向任何具体 platform 组件或 Jiii）。
 3. **不推荐**：重启凑图、wipe、加 debug 后门、付费工具或改全局。
 
 ## 边界声明
