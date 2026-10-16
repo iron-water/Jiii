@@ -8,10 +8,16 @@
 ## 0. 定位先纠偏
 
 - OpenMinis 是 **GPL-3.0**（`LICENSE` 首行即 GPLv3 全文）。Jiii 当前 `app/LICENSE`
-  为 GPL-2.0。GPLv2-only 与 GPLv3 互不兼容（GNU 官方兼容性说明：
-  <https://www.gnu.org/licenses/gpl-faq.html#AllCompatibility>）。**本研究不复制其
-  产品代码，也不判断"可不可抄"；只提取架构事实。** 尚未有任何批准把 GPLv3 代码
-  混入 Jiii；是否引入是用户决定项。
+  为 GPLv2 标准全文——但该文件本身只是许可证文本，其尾部 "How to Apply" 是 FSF 的
+  **建议性模板**而非 Mindful 的授权声明。Mindful 源文件头实际声明为
+  "This source code is licensed under the GPL-2.0 license license found in the
+  LICENSE file"（`app/lib/main.dart`、`app/android/.../MainActivity.kt` 等），
+  **未明示 "-or-later"**。GPLv2-only 与 GPLv2-or-later 对 GPLv3 的条件不同
+  （GNU 官方：<https://www.gnu.org/licenses/gpl-faq.html#AllCompatibility>——
+  GPLv2-only 与 GPLv3 不兼容，但 GPLv2-or-later 因含 "or any later version" 可
+  随 GPLv3）。**当前 Jiii 授权范围未核实是否含 or-later**；本研究不复制其产品
+  代码、不判断"可不可抄"、不自行换许可证，只提取架构事实，条件兼容性按 GNU
+  原文处理。是否引入 GPLv3 组件是用户决定项。
 - OpenMinis 的"沙箱"是**兼容运行环境**（PRoot = ptrace + seccomp 的用户态系统调用
   翻译 + 绑定挂载），**不是安全隔离边界**：guest 与 app 同 UID，`-b /dev /proc /sys`
   直通，rootfs 位于 app 私有目录、host 可自由读写，native_offload 是有意的
@@ -175,10 +181,11 @@
 
 - OpenMinis 仓库整体：**GPL-3.0**，`LICENSE` 全文，README 同声明。
   `THIRD_PARTY_LICENSES.md` 明确 "iSH (ARM64 fork) GPL-3.0 … core reason the app is GPLv3"。
-- Jiii `app/LICENSE`：**GPL-2.0**。GPLv2 与 GPLv3 双向不兼容（FSF 官方
-  <https://www.gnu.org/licenses/gpl-faq.html#AllCompatibility>："GPLv2 and GPLv3
-  are incompatible"）。**本项目尚未批准混入 GPLv3 代码**；本文不提供"可直接抄"
-  结论，也不替用户决定是否改用 GPLv3 或另寻组件。
+- Jiii `app/LICENSE`：**GPLv2 全文**（含 FSF "How to Apply" 建议模板，非授权声明
+  本体）。Mindful 实际源文件头声明为 **"GPL-2.0"**，**未核实是否含 or-later**
+  授权范围。按 GNU 原文：GPLv2-only 与 GPLv3 不兼容，GPLv2-or-later 可随 GPLv3
+  ——条件兼容性取决于该 or-later 是否存在，**当前不直接混入 GPLv3 实现**；本文
+  不提供"可直接抄"结论，不替用户决定是否改许可证或另寻组件。
 - 可单独取用的组件许可（来自其 `THIRD_PARTY_LICENSES.md`，非 OpenMinis 自研）：
   proot GPL-2.0、talloc LGPL-3.0+、Alpine rootfs 聚合（musl MIT / busybox GPL-2.0
   等）、Shizuku API `dev.rikka.shizuku:api` 13.1.5 MIT。**思路与字段设计不受版权

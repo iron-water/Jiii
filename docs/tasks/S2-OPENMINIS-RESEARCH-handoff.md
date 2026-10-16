@@ -12,10 +12,13 @@
 
 ## 关键发现（摘要，详见研究文档）
 
-- **许可冲突是硬事实**：OpenMinis = GPL-3.0；Jiii `app/LICENSE` = GPL-2.0。FSF 官方
-  兼容性说明二者不兼容。**未批准混入 GPLv3 代码**；研究只取架构事实与字段设计，
-  未复制代码，未改许可证，未给无来源法律结论。proot(GPLv2)/talloc(LGPLv3+)/
-  Alpine 聚合/Shizuku-API(MIT) 的各自许可在 §7 逐条列出。
+- **许可条件兼容性未核实 or-later**：OpenMinis = GPL-3.0；Jiii `app/LICENSE` 为
+  GPLv2 全文，但其 "How to Apply" 是 FSF 建议模板而非授权声明；Mindful 源文件头
+  实际声明 "GPL-2.0" **未明示 -or-later**（`app/lib/main.dart`、
+  `app/android/.../MainActivity.kt`）。按 GNU 原文 GPLv2-only 与 GPLv3 不兼容、
+  GPLv2-or-later 可随 GPLv3；**授权范围未查清前暂不直接混入 GPLv3 实现**。
+  研究只取架构事实与字段设计，未复制代码，未改许可证，未给无来源法律结论。
+  proot(GPLv2)/talloc(LGPLv3+)/Alpine 聚合/Shizuku-API(MIT) 许可在 §7 逐条列出。
 - **rootfs 不下载**：Alpine 3.21.3 aarch64 minirootfs 构建期 curl 后打包进 APK
   assets，运行时本地解包。**无 hash/签名校验**（对照：两个 proot loader 反而
   sha256-pinned）。ABI 仅 arm64-v8a。
