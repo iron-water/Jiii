@@ -44,6 +44,7 @@ void main() {
     final toggle = find.byKey(const Key('ai-review-context'));
     await reveal(tester, toggle);
     expect(tester.widget<CheckboxListTile>(toggle).value, false);
+    await reveal(tester, find.textContaining('不发送本地观察、提醒、反馈记录或其计数'));
     expect(find.textContaining('不发送本地观察、提醒、反馈记录或其计数'), findsOneWidget);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
