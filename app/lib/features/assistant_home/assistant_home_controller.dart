@@ -5,7 +5,8 @@ import 'package:mindful/features/supervision/supervision_api.dart';
 import 'package:mindful/models/usage_model.dart';
 
 class AssistantUsageSample {
-  const AssistantUsageSample(this.seconds, this.appCount, this.day, this.readAt);
+  const AssistantUsageSample(
+      this.seconds, this.appCount, this.day, this.readAt);
 
   final int seconds;
   final int appCount;
@@ -19,9 +20,9 @@ class AssistantHomeController extends ChangeNotifier {
     required SupervisionApi api,
     required Future<Map<String, UsageModel>> Function() readUsage,
     required bool Function() canRead,
-  }) : _api = api,
-       _readUsage = readUsage,
-       _canRead = canRead;
+  })  : _api = api,
+        _readUsage = readUsage,
+        _canRead = canRead;
 
   final SupervisionApi _api;
   final Future<Map<String, UsageModel>> Function() _readUsage;
@@ -52,10 +53,15 @@ class AssistantHomeController extends ChangeNotifier {
 
   bool get _live => !_disposed && _visible && _canRead();
   bool get _needsSnapshot => _live && _tab != 1;
-  bool get _needsUsage => _live && _tab == 0 && !snapshotStale && snapshot?.usageAccess == true;
+  bool get _needsUsage =>
+      _live && _tab == 0 && !snapshotStale && snapshot?.usageAccess == true;
 
-  bool get usageIsCurrent => !usageStale && !snapshotStale && snapshot?.usageAccess == true &&
-      usage != null && sameDay(usage!.day, DateTime.now());
+  bool get usageIsCurrent =>
+      !usageStale &&
+      !snapshotStale &&
+      snapshot?.usageAccess == true &&
+      usage != null &&
+      sameDay(usage!.day, DateTime.now());
 
   /// Invalidate in-flight results on route coverage, lifecycle changes and tab switches.
   void activate({required bool visible, required int tab}) {
@@ -91,7 +97,8 @@ class AssistantHomeController extends ChangeNotifier {
     final generation = _generation;
     _snapshotGeneration = generation;
     // Publish the pending Future before listeners run, including synchronous injected failures.
-    final future = Future<void>.microtask(() => _loadSnapshot(generation, includeUsage));
+    final future =
+        Future<void>.microtask(() => _loadSnapshot(generation, includeUsage));
     _snapshotPending = future;
     return future;
   }
@@ -101,7 +108,8 @@ class AssistantHomeController extends ChangeNotifier {
       if (!_current(generation) || !_needsSnapshot) return;
       snapshotLoading = true;
       _notify();
-      final fresh = await _api.getSnapshot().timeout(const Duration(seconds: 10));
+      final fresh =
+          await _api.getSnapshot().timeout(const Duration(seconds: 10));
       if (!_current(generation)) return;
       if (fresh.schemaVersion != 1) throw const FormatException('snapshot');
       // The channel models expose Lists; retain an immutable copy of the observed snapshot.
@@ -134,7 +142,8 @@ class AssistantHomeController extends ChangeNotifier {
       if (!_current(generation)) return;
       snapshotStale = true;
       usageStale = true;
-      snapshotError = error is TimeoutException ? '读取监督状态超时，请重试。' : '未能读取监督状态，请重试。';
+      snapshotError =
+          error is TimeoutException ? '读取监督状态超时，请重试。' : '未能读取监督状态，请重试。';
     } finally {
       if (_current(generation)) {
         snapshotLoading = false;
@@ -147,7 +156,8 @@ class AssistantHomeController extends ChangeNotifier {
         _snapshotQueued = false;
         _queuedUsage = false;
         if (queued && _needsSnapshot) {
-          scheduleMicrotask(() => unawaited(refreshSnapshot(includeUsage: withUsage)));
+          scheduleMicrotask(
+              () => unawaited(refreshSnapshot(includeUsage: withUsage)));
         } else {
           _armPoll();
         }
@@ -180,13 +190,15 @@ class AssistantHomeController extends ChangeNotifier {
       if (!_current(generation) || !_needsUsage) return;
       // The legacy reader swallows errors into {}. Empty therefore cannot prove zero usage.
       if (data.isEmpty) throw const FormatException('empty_or_unavailable');
-      if (!sameDay(started, DateTime.now())) throw const FormatException('day_changed');
+      if (!sameDay(started, DateTime.now()))
+        throw const FormatException('day_changed');
       var seconds = 0;
       for (final value in data.values) {
         if (value.screenTime < 0) throw const FormatException('usage');
         seconds += value.screenTime;
       }
-      usage = AssistantUsageSample(seconds, data.length, DateTime(started.year, started.month, started.day), DateTime.now());
+      usage = AssistantUsageSample(seconds, data.length,
+          DateTime(started.year, started.month, started.day), DateTime.now());
       usageError = null;
       usageStale = false;
     } catch (_) {
@@ -210,7 +222,10 @@ class AssistantHomeController extends ChangeNotifier {
 
   void _armPoll() {
     _poll?.cancel();
-    if (!_needsSnapshot || !const {0, 2}.contains(_tab) || snapshot?.enabled != true || snapshot?.serviceRunning != true) return;
+    if (!_needsSnapshot ||
+        !const {0, 2}.contains(_tab) ||
+        snapshot?.enabled != true ||
+        snapshot?.serviceRunning != true) return;
     // Only the selected Today/Alerts tab needs live supervision updates; usage is not polled here.
     _poll = Timer(const Duration(seconds: 15), () {
       if (_needsSnapshot) unawaited(refreshSnapshot());
@@ -231,9 +246,12 @@ class AssistantHomeController extends ChangeNotifier {
     });
   }
 
-  static bool sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+  static bool sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
-  void _notify() { if (!_disposed) notifyListeners(); }
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
 
   @override
   void dispose() {

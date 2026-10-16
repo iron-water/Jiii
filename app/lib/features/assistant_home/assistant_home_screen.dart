@@ -34,7 +34,8 @@ class AssistantHomeScreen extends ConsumerStatefulWidget {
   final SupervisionApi? api;
 
   @override
-  ConsumerState<AssistantHomeScreen> createState() => _AssistantHomeScreenState();
+  ConsumerState<AssistantHomeScreen> createState() =>
+      _AssistantHomeScreenState();
 }
 
 class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
@@ -46,7 +47,12 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
   bool _navigating = false;
   bool _tabSettled = true;
 
-  bool get _canRead => mounted && _resumed && !_navigating && _tabSettled && _route?.isCurrent != false;
+  bool get _canRead =>
+      mounted &&
+      _resumed &&
+      !_navigating &&
+      _tabSettled &&
+      _route?.isCurrent != false;
   int get _initialTab => (widget.initialTabIndex ?? 0).clamp(0, 3).toInt();
 
   @override
@@ -72,7 +78,9 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
     super.didChangeDependencies();
     // ModalRoute.of subscribes to route-current changes, including externally pushed routes.
     _route = ModalRoute.of(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _syncActivity(); });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncActivity();
+    });
   }
 
   @override
@@ -87,10 +95,14 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
       _selected = _initialTab;
       _tabSettled = true;
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _syncActivity(); });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncActivity();
+    });
   }
 
-  void _changed() { if (mounted) setState(() {}); }
+  void _changed() {
+    if (mounted) setState(() {});
+  }
 
   void _syncActivity() => _model.activate(visible: _canRead, tab: _selected);
 
@@ -98,7 +110,10 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
     if (!mounted) return;
     if (active) {
       if (_selected == index && _tabSettled) return;
-      setState(() { _selected = index; _tabSettled = true; });
+      setState(() {
+        _selected = index;
+        _tabSettled = true;
+      });
     } else {
       if (_selected != index || !_tabSettled) return;
       setState(() => _tabSettled = false);
@@ -120,7 +135,8 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
     if (value.isLoading) {
       // First provider construction already starts its request. Wait instead of issuing a duplicate.
       final ready = Completer<Map<String, UsageModel>>();
-      final subscription = ref.listenManual<AsyncValue<Map<String, UsageModel>>>(
+      final subscription =
+          ref.listenManual<AsyncValue<Map<String, UsageModel>>>(
         todaysAppsUsageProvider,
         (_, next) {
           if (ready.isCompleted || next.isLoading) return;
@@ -136,14 +152,19 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
         final data = await ready.future.timeout(const Duration(seconds: 10));
         if (!_canRead || _selected != 0) throw StateError('hidden');
         return data;
-      } finally { subscription.close(); }
+      } finally {
+        subscription.close();
+      }
     }
     await notifier.refreshTodaysUsage().timeout(const Duration(seconds: 10));
-    if (!_canRead || _selected != 0 || !identical(notifier, ref.read(todaysAppsUsageProvider.notifier))) {
+    if (!_canRead ||
+        _selected != 0 ||
+        !identical(notifier, ref.read(todaysAppsUsageProvider.notifier))) {
       throw StateError('usage_superseded');
     }
     final fresh = ref.read(todaysAppsUsageProvider);
-    if (fresh.hasError || fresh.isLoading || fresh.value == null) throw StateError('usage_unavailable');
+    if (fresh.hasError || fresh.isLoading || fresh.value == null)
+      throw StateError('usage_unavailable');
     return Map<String, UsageModel>.unmodifiable(fresh.value!);
   }
 
@@ -155,7 +176,8 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
       await Navigator.of(context).pushNamed<void>(route, arguments: arguments);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('页面暂时无法打开，请稍后重试。')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('页面暂时无法打开，请稍后重试。')));
       }
     } finally {
       if (mounted) {
@@ -177,14 +199,16 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
   Widget build(BuildContext context) {
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !Navigator.of(context).canPop()) unawaited(SystemNavigator.pop());
+        if (!didPop && !Navigator.of(context).canPop())
+          unawaited(SystemNavigator.pop());
       },
       child: ScaffoldShell(
         key: ValueKey(_initialTab),
         canGoBack: false,
         initialTab: _initialTab,
         items: [
-          _navbar(0, '今天', FluentIcons.home_20_regular, FluentIcons.home_20_filled),
+          _navbar(
+              0, '今天', FluentIcons.home_20_regular, FluentIcons.home_20_filled),
           _navbar(1, '对话', Icons.chat_bubble_outline, Icons.chat_bubble),
           _navbar(2, '提醒', Icons.notifications_none, Icons.notifications),
           _navbar(3, '能力', Icons.shield_outlined, Icons.shield),
@@ -193,35 +217,43 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
     );
   }
 
-  NavbarItem _navbar(int index, String title, IconData icon, IconData filled) => NavbarItem(
-    titleText: title,
-    icon: icon,
-    filledIcon: filled,
-    actions: [
-      if (index != 1) IconButton(
-        tooltip: '刷新状态',
-        onPressed: _navigating || _model.snapshotLoading || _model.usageLoading ? null : () => unawaited(_model.refresh()),
-        icon: const Icon(Icons.refresh),
-      ),
-      if (index == 3) IconButton(
-        tooltip: '设置',
-        onPressed: _navigating ? null : () => unawaited(_open(AppRoutes.settingsPath)),
-        icon: const Icon(Icons.settings_outlined),
-      ),
-    ],
-    sliverBody: _AssistantTabBody(
-      key: ValueKey('assistant-tab-$index'),
-      index: index,
-      onActivityChanged: _tabActivity,
-      onRefresh: _model.refresh,
-      buildChildren: (context) => switch (index) {
-        0 => _AssistantHomeTabs(this)._today(context),
-        1 => _AssistantHomeTabs(this)._conversation(context),
-        2 => _AssistantHomeTabs(this)._alerts(context),
-        _ => _AssistantHomeTabs(this)._capabilities(context),
-      },
-    ),
-  );
+  NavbarItem _navbar(int index, String title, IconData icon, IconData filled) =>
+      NavbarItem(
+        titleText: title,
+        icon: icon,
+        filledIcon: filled,
+        actions: [
+          if (index != 1)
+            IconButton(
+              tooltip: '刷新状态',
+              onPressed:
+                  _navigating || _model.snapshotLoading || _model.usageLoading
+                      ? null
+                      : () => unawaited(_model.refresh()),
+              icon: const Icon(Icons.refresh),
+            ),
+          if (index == 3)
+            IconButton(
+              tooltip: '设置',
+              onPressed: _navigating
+                  ? null
+                  : () => unawaited(_open(AppRoutes.settingsPath)),
+              icon: const Icon(Icons.settings_outlined),
+            ),
+        ],
+        sliverBody: _AssistantTabBody(
+          key: ValueKey('assistant-tab-$index'),
+          index: index,
+          onActivityChanged: _tabActivity,
+          onRefresh: _model.refresh,
+          buildChildren: (context) => switch (index) {
+            0 => _AssistantHomeTabs(this)._today(context),
+            1 => _AssistantHomeTabs(this)._conversation(context),
+            2 => _AssistantHomeTabs(this)._alerts(context),
+            _ => _AssistantHomeTabs(this)._capabilities(context),
+          },
+        ),
+      );
 }
 
 /// Observe the shell's real TabController rather than polling off-screen TabBarView neighbours.
@@ -247,8 +279,12 @@ class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
   TabController? _tabs;
   bool _active = false;
 
-  bool get _selected => _tabs?.index == widget.index && _tabs?.indexIsChanging == false &&
-      ((_tabs?.animation?.value ?? widget.index.toDouble()) - widget.index).abs() < 0.001;
+  bool get _selected =>
+      _tabs?.index == widget.index &&
+      _tabs?.indexIsChanging == false &&
+      ((_tabs?.animation?.value ?? widget.index.toDouble()) - widget.index)
+              .abs() <
+          0.001;
 
   @override
   void didChangeDependencies() {
@@ -272,7 +308,8 @@ class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
   void _report() {
     final active = _active;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && active == _selected) widget.onActivityChanged(widget.index, active);
+      if (mounted && active == _selected)
+        widget.onActivityChanged(widget.index, active);
     });
   }
 
@@ -282,7 +319,10 @@ class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
   }
 
   @override
-  void dispose() { _detach(); super.dispose(); }
+  void dispose() {
+    _detach();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -290,20 +330,28 @@ class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
     final animate = _active && !MediaQuery.of(context).disableAnimations;
     final scroll = CustomScrollView(
       key: PageStorageKey('assistant-scroll-${widget.index}'),
-      physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      physics:
+          const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       slivers: [
         const SliverToBoxAdapter(child: SizedBox(height: 8)),
-        SliverList(delegate: SliverChildListDelegate(
-          animate ? children.animateListOnce(
-            ref: ref,
-            uniqueKey: 'assistant-home.tab.${widget.index}',
-            effects: DefaultEffects.transitionIn,
-            interval: const Duration(milliseconds: 65),
-          ) : children,
+        SliverList(
+            delegate: SliverChildListDelegate(
+          animate
+              ? children.animateListOnce(
+                  ref: ref,
+                  uniqueKey: 'assistant-home.tab.${widget.index}',
+                  effects: DefaultEffects.transitionIn,
+                  interval: const Duration(milliseconds: 65),
+                )
+              : children,
         )),
-        SliverToBoxAdapter(child: SizedBox(height: 112 + MediaQuery.of(context).padding.bottom)),
+        SliverToBoxAdapter(
+            child:
+                SizedBox(height: 112 + MediaQuery.of(context).padding.bottom)),
       ],
     );
-    return widget.index == 1 ? scroll : DefaultRefreshIndicator(onRefresh: widget.onRefresh, child: scroll);
+    return widget.index == 1
+        ? scroll
+        : DefaultRefreshIndicator(onRefresh: widget.onRefresh, child: scroll);
   }
 }
