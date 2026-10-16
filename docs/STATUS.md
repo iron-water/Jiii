@@ -1,5 +1,7 @@
 # 开发状态
 
+S4已收取：71eafd9卡/主动回传/idle/clean/停写一致，主控读原始成功日志与新增三套XML。debug原生AIDL/BuildConfig/Kotlin编译通过，JUnit实际169项、0失败/错误/跳过；debug与重新生成的release manifest通过核对。release Kotlin/R8、Flutter全量、设备和真实授权未验证。S4实际沿用既有2worker配置，不能写成单worker。已向原免费devin/swe-2/high会话派S5，以71eafd9冻结源码构建单份debug候选，明确--max-workers=1；先存S5证据目录，不覆盖现有交付APK、不操作手机。前端仍由副Agent负责。
+
 S1正式收取并集成至50b6e26：原树ea7224bd、卡/主动回传/停写齐全且idle/clean，主控审核新增14文件与原生边界。实现已有25项测试源码，执行0，不称编译通过。S2许可措辞修正feb6913已审核收取，研究不等于沙箱集成。已向原免费devin/swe-2/high会话01a1440b-a1bf-78e2-bdb6-4182f7950160实际派发S4，以50b6e26冻结源码做原生JUnit/AIDL/BuildConfig/mergedManifest验证；不写前端、不操作设备、不产APK。前端继续由副Agent单线负责。下一步处理S4真实结果，再决定单份候选构建；本次尚无新APK、真机授权或推送。
 
 已read_thread核用户最新原话“前端不用他管，立即停”：主控已停原型/视觉/导航扩展，原型9147服务仅自有PID31704已关闭；docs/prototypes现有文件不删除/不续写，交副Agent01a144bf-607d-77e3-afba-af93a265bf02。S3只任务书未派出，UI范围已撤回，无运行中的前端执行者。现有Shizuku标准Material功能页与最小路由/按钮保持现状，改版由该线程单线处理；已主动回传具体提交/路径。S1原生及S2沙箱研究不受影响，后续只推进Android/协议/API与免费原生验证，不擅改前端。S2已回传271c840，待核许可措辞后收取，不把“GPL2文本”直接断为GPL2-only。
