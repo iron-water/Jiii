@@ -44,7 +44,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     return PopScope(
-      onPopInvokedWithResult: (didPop, _) => SystemNavigator.pop(),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !Navigator.of(context).canPop()) {
+          SystemNavigator.pop();
+        }
+      },
       child: ScaffoldShell(
         initialTab: widget.initialTabIndex ?? homeTab.index,
         canGoBack: false,

@@ -1,5 +1,7 @@
 # 开发状态
 
+F1接线风险已处理：旧HomeScreen在正常route pop后仍调用SystemNavigator.pop，可能退出新产品首页。主控改为仅未pop且Navigator无可返回路由时退出，保留根页退出语义；共享源码修改未碰F1/F2允许路径。尚未实际测试，交产品整合免费验证补返回栈反例。
+
 F1 Flutter产品四tab实现已运行，主控新增legacyHomePath保留旧统计/通知/睡眠参数语义，现默认home尚未切新页，待实际Dart交付接线。S12 blocked卡74f588b已核收，release依赖离线缺失，未到Kotlin阶段，不称源码通过。空位已派F2给原免费devin会话，在product-shizuku-style独立树将真实Shizuku页面改用现有Flutter组件并做widget测试；只该页面与新测试，不与F1路径冲突。两执行者已占满，不新增HTML任务，不要求用户侧对话线程执行。
 
 方向纠正已核用户原话“前端要用mindful里面那一套去做…HTML仅供参考”。旧CSS-only边界不再满足交付目标，已更新AGENTS/PLAN并实际派F1给原受管实现会话gpt-6.1-sol/high，在product-home-flutter独立树落app/lib/features/assistant_home四tab真实前端。主控负责home共享入口；免费会话当前S12编译收尾后负责Flutter验证，最多两执行者。首增量复用真实ScaffoldShell/Sliver/主题/列表/动效和业务API，48页逐项映射，未实现不造假；不继续制作HTML。Momentum未跟踪文档不触碰，手机安装被拒未重试。
