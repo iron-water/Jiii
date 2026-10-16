@@ -47,6 +47,8 @@ class AppRoutes {
   static const String settingsPath = '/settings';
 
   static const String homePath = '/home';
+  /// Keeps the original dashboard/statistics/notifications/bedtime tab semantics.
+  static const String legacyHomePath = '/legacyHome';
   static const String activeSessionPath = '/activeSession';
   static const String focusModePath = '/focus';
 
@@ -120,6 +122,9 @@ class AppRoutes {
         ),
 
     /// Home screen
+    legacyHomePath: (context) => HomeScreen(
+          initialTabIndex: context.resolveParam<int>("tab"),
+        ),
     homePath: (context) => HomeScreen(
           initialTabIndex: context.resolveParam<int>("tab"),
         ),
