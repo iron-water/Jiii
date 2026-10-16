@@ -23,12 +23,15 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import com.mindful.android.supervision.SupervisionBridge
 import com.mindful.android.supervision.NotificationReplyBridge
+import com.mindful.android.shizuku.ShizukuBridge
 
 class MainActivity : FlutterFragmentActivity() {
     private lateinit var fgMethodCallHandler: FgMethodCallHandler
     private lateinit var vpnPermissionLauncher: ActivityResultLauncher<Intent>
     private var supervisionBridge: SupervisionBridge? = null
     private var notificationRepliesChannel: MethodChannel? = null
+    private var shizukuBridge: ShizukuBridge? = null
+    private var shizukuChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -61,6 +64,11 @@ class MainActivity : FlutterFragmentActivity() {
 
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        shizukuChannel?.setMethodCallHandler(null)
+        shizukuBridge?.close()
+        shizukuBridge = ShizukuBridge(this)
+        shizukuChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "jiii.shizuku.v1")
+            .also { it.setMethodCallHandler(shizukuBridge) }
         notificationRepliesChannel?.setMethodCallHandler(null)
         notificationRepliesChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger, "jiii.notificationReplies.v1"
@@ -87,6 +95,10 @@ class MainActivity : FlutterFragmentActivity() {
 
 
     override fun onDestroy() {
+        shizukuChannel?.setMethodCallHandler(null)
+        shizukuChannel = null
+        shizukuBridge?.close()
+        shizukuBridge = null
         notificationRepliesChannel?.setMethodCallHandler(null)
         notificationRepliesChannel = null
         supervisionBridge?.dispose()

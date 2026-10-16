@@ -15,6 +15,8 @@
 
 snapshot精确字段：`schemaVersion:1, state:String, binderAlive:bool, permissionGranted:bool, managerInstalled:bool, backendUid:int?, backendVersion:int?, permissions:Map`。state=`notInstalled/notRunning/permissionRequired/ready/unsupported/error`；binder优先，不要求官方manager包存在才允许Sui等真实binder。Android权限Map四项，每项精确`{supported:bool,granted:bool?}`，未知必须null，不能假成功。ready必须存活、版本支持且Shizuku授权已给；Shell UID2000与root UID0分别展示，不承诺与root等价。
 
+S1核官方源码后明确最低服务版本13，以使用可信Context构造UserService。低于13为unsupported，不以版本11以上就冒称本实现可执行。主控启用BuildConfig生成，安装包身份由BuildConfig与真实Context/UID交叉校验。
+
 get/request返回snapshot。grant返回`{capability,outcome,snapshot}`，outcome=`alreadyGranted/granted/unconfirmed/unsupported/unavailable/failed`。执行后重新查询Android实际权限，不能以进程exit0冒称权限已生效；binder重连/死亡与延迟回调不得把旧结果发布成当前成功。
 
 ## 受限执行

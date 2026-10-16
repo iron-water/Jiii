@@ -307,6 +307,13 @@ class _SupervisionScreenState extends State<SupervisionScreen>
         title: const Text('本地监督'),
         actions: [
           IconButton(
+            tooltip: 'Shizuku 权限',
+            onPressed: _busy || _loading
+                ? null
+                : () => Navigator.of(context).pushNamed(AppRoutes.shizukuPath),
+            icon: const Icon(Icons.admin_panel_settings_outlined),
+          ),
+          IconButton(
             tooltip: '通知回复',
             onPressed: _busy || _loading
                 ? null

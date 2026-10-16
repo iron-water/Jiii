@@ -12,6 +12,12 @@ import 'package:flutter/material.dart';
 import 'package:mindful/features/ai_policy/ai_policy_screen.dart';
 import 'package:mindful/features/ai_review/ai_review_screen.dart';
 import 'package:mindful/features/notification_replies/notification_replies_screen.dart';
+import 'package:mindful/features/shizuku/shizuku_screen.dart';
+import 'package:mindful/core/services/method_channel_service.dart';
+import 'package:mindful/ui/permissions/notification_permission_tile.dart';
+import 'package:mindful/ui/permissions/usage_access_permission_tile.dart';
+import 'package:mindful/ui/permissions/display_overlay_permission_tile.dart';
+import 'package:mindful/ui/permissions/alarm_permission_tile.dart';
 import 'package:mindful/features/supervision/supervision_screen.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
@@ -30,6 +36,7 @@ import 'package:mindful/ui/screens/websites_blocking/websites_blocking_screen.da
 import 'package:mindful/ui/splash_screen.dart';
 
 class AppRoutes {
+  static const String shizukuPath = '/shizuku';
   static const String notificationRepliesPath = '/notificationReplies';
   static const String aiReviewPath = '/aiReview';
   static const String aiPolicyPath = '/aiPolicy';
@@ -52,6 +59,23 @@ class AppRoutes {
   static const String notificationsPath = '/notifications';
 
   static final Map<String, Widget Function(BuildContext)> routes = {
+    shizukuPath: (context) => ShizukuScreen(
+          onOpenSystemSettings: () async {
+            if (!context.mounted) return;
+            await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                appBar: AppBar(title: const Text('系统权限设置')),
+                body: ListView(padding: const EdgeInsets.all(16), children: [
+                  const NotificationPermissionTile(),
+                  const UsageAccessPermissionTile(),
+                  const DisplayOverlayPermissionTile(),
+                  if (MethodChannelService.instance.deviceInfo.sdkVersion >= 31)
+                    const AlarmPermissionTile(),
+                ]),
+              ),
+            ));
+          },
+        ),
     notificationRepliesPath: (context) => NotificationRepliesScreen(
           onUseAsGoal: (text) async {
             if (!context.mounted) return;
