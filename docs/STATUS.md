@@ -1,5 +1,7 @@
 # 开发状态
 
+D3-SCREEN-USAGE已派原D1免费devin/swe-2/high独立tree C:/Users/mio/.codex/worktrees/debug-screen-usage/Jiii（起点74a054e）。主控正在接线debug provider与宿主screenUsage命令，未提交源修改为预期；原B702交付不含新命令。V18-CLI-ONLY并行原U1免费会话，仅跑现有fake-adb回归+新命令形状用例（预期23）；不设备/build。严格1..20包、最多一天、不回传全量事件或未请求包，原helper吞异常故rawQueryOutcomeAvailable=false，不能将空结果称未使用。
+
 R18已收卡/回传/idle，真实47d0d159一致。主控独立核installed.apk B702完整hash、监督/UniquePrefs字节一致、config原文一致、snapshot.result规范JSON一致（2停用规则/19观察/enabled=false/serviceRunning=false）。安装数据保留成立；额外启动一次违反任务边界，已记录且adb devices仅5554，5586停止AVD保留。卡引用不存在aiconfig-cli-post文件已主控附注撤销双证据说法，原始config后态实读仍成立；apps尝试失败非完全未执行，dumpsys空仅有限支持。无卸载清数据/规则权限修改/重构建/真实AI；系统时长查询流未验。当前产物仍B702，不再标未安装。
 
 V17交接复核已闭环：原会话只读查证并修卡后idle/回传齐，实际一次Flutter build进程内首次Maven TLS握手失败（37.2s尝试），tool自动重试成功（25.8s尝试），最终产物hash主控已核B702…3C44。不是人工无变化重打包，也不把首失败计时当构建成功耗时。未更改TLS/全局设置，不真实AI调用，无设备改动。N8本地增量已交付，产品总体仍有真实端点/目标设备及目标应用版本验收未完成。
