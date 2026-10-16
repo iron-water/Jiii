@@ -217,6 +217,16 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
             if (runCatching { requestFromJson(operation.getJSONObject("request")) }.getOrNull() != request) {
                 throw FeedbackException("operation_conflict")
             }
+            // Android may update memory even when the disk commit returns false. A same-id/same-params
+            // retry must recommit the CURRENT raw values, not mistake in-memory publication for
+            // durable success; recommitting must not overwrite intervening state/feedback/observations.
+            if (pendingFeedbackWrites[prefs] == true) {
+                commit(prefs.edit()
+                    .putString("state", prefs.getString("state", "{}") ?: "{}")
+                    .putString("feedback", prefs.getString("feedback", "[]") ?: "[]")
+                    .putString("feedbackOperations", prefs.getString("feedbackOperations", "[]") ?: "[]"))
+                pendingFeedbackWrites.remove(prefs)
+            }
             return@synchronized
         }
 
@@ -248,10 +258,12 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
         val states = root.optJSONObject("rules") ?: JSONObject()
         states.put(rule.id, state)
         root.put("rules", states)
+        pendingFeedbackWrites[prefs] = true
         commit(prefs.edit()
             .putString("state", root.toString())
             .putString("feedback", nextFeedback.toString())
             .putString("feedbackOperations", nextOperations.toString()))
+        pendingFeedbackWrites.remove(prefs)
     }
 
     @Throws(StorageException::class)
@@ -391,6 +403,7 @@ internal class SupervisionStore internal constructor(private val prefs: SharedPr
         private val PROCESS_LOCK = Any()
         private val pendingObservationWrites = WeakHashMap<SharedPreferences, Boolean>()
         private val pendingDraftWrites = WeakHashMap<SharedPreferences, Boolean>()
+        private val pendingFeedbackWrites = WeakHashMap<SharedPreferences, Boolean>()
         private fun isUuid(value: String): Boolean = runCatching {
             UUID.fromString(value).toString().equals(value, ignoreCase = true)
         }.getOrDefault(false)
