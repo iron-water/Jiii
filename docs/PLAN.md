@@ -21,6 +21,8 @@ M1 交付边界：本地监督提醒基础，不含云模型调用、自然语�
 
 ## 后续顺序
 
+N10/U10已冻结通知回复本地收件契约并派两个独立树（起点7faecce）：原生RemoteInput/50条持久收件/回执与Flutter不可变API/收件页分开实现，均gpt-6.1-sol/high，后交免费devin验证。主控单写MainActivity/channel/Manifest/NotificationActions.decorate/导航与监督页入口。通知回复只本机保存，显式选择才预填AI草案，允许包仍空/统计off/不带密钥，生成确认保持原流程；不把此增量冒称后台AI聊天。
+
 N9/V24/N11已收取集成，V25停写/卡/主动回传已核，主控已核整合原生115项通过及通知交互新APK（hash/范围见CURRENT-DELIVERY）。后续运行验收须解决R21系统ANR遮挡的证据缺口后单独安排，不能不断重启凑图；自然语言通知回复N10与后台AI仍未实现，不复用页面密钥偷跑云请求。现有新包属于开发候选，未宣称完整成品。
 
 N9已实际派独立notification-actions树实现，起点cd4214a，任务见tasks/N9-NOTIFICATION-ACTIONS.md；主控等待停写交接后独立审核接Manifest，再派免费定向验证/构建。未实现前不宣称通知按钮已可用。自然语言回复与后台AI仍为后续独立契约。
