@@ -8,6 +8,8 @@
 
 Snapshot精确结构：`{schemaVersion:1,entries:[{id:String,ruleId:String,ruleVersion:String,publicationId:String,receivedAtMs:int,text:String,reviewed:bool}]}`。id、ruleVersion、publicationId为标准小写UUID；ruleId非空1..80 UTF16单位；text为trim后1..1000 UTF16单位纯字符串，绝不截断冒完整；receivedAtMs为本机收到的epoch毫秒，0..253402300799999。entries最新追加在前，最多50条且id唯一；每项及列表不可变投影。reviewed仅表示读过说明，不表示任务完成、规则改变或AI已处理。
 
+跨语言trim固定为以下UTF16字符集合：0009..000D、0020、0085、00A0、1680、2000..200A、2028、2029、202F、205F、3000、FEFF；不依赖Kotlin/Dart各自默认trim版本。只裁text首尾，ruleId保持原值但同集合去空白后不得为空；text/ruleId拒绝孤立高/低surrogate（完整emoji代理对允许）。这防止原生已收文本被Flutter拒绝或编码替换。长度仍UTF16而非码点。
+
 ## 原生存储
 
 独立私有prefs `jiii_notification_replies_v1`，一份JSON entries单次同步commit，进程内所有Store实例共享锁；不动supervision prefs/Drift/旧数据。满50条时只可移除最老reviewed条目腾位，不能静默淘汰pending；全未读时拒绝inbox_full并明确未收下。原文不日志、不进统计摘要或既有AI上下文。
@@ -17,6 +19,8 @@ id绑定发布时生成的replyId：同id同source/context/text重送幂等，�
 ## 通知边界与原生接口
 
 Native实现独立object `NotificationReplyActions`，入口精确为 `fun addReplyAction(context: Context, builder: Notification.Builder, ruleId: String, ruleVersion: String, publicationId: String)`：向现有builder附加一个“回复说明”的RemoteInput动作及自身metadata；N9已有feedback动作/metadata不变。task原2按钮+回复=3，avoidApp原1+回复=2；低版N9原入应用按钮仍保留。API24+均可文字输入，API31+额外setAuthenticationRequired(true)，所有版本Receiver保存前再次确认Keyguard未锁定（未知按锁定处理）。
+
+回复动作是可选附加能力：主控decorate调用捕获其构造异常，不能让RemoteInput构造失败阻断原有监督提醒发布。交互去重的进程内metadata也须有明确上限，不维护随规则删除/重建无限增长的map；去重并不承诺超出持久50条保留窗口的无限重放保护。
 
 Receiver类 `NotificationReplyReceiver`，主控Manifest注册exported=false/no filter/default process。Native桥 `NotificationReplyBridge(context:Context): MethodChannel.MethodCallHandler`，供主控MainActivity接独立channel，无网络/后台订阅/额外权限。
 
