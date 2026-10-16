@@ -258,6 +258,9 @@
                 android:value="Owner-configured app usage supervision and reminders" />
         </service>
         <receiver
+            android:name=".supervision.ReminderActionReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".supervision.SupervisionBootReceiver"
             android:enabled="true"
             android:exported="false">
