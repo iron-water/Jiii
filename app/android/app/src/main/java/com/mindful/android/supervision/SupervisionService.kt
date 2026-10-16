@@ -185,17 +185,12 @@ class SupervisionService : Service() {
             }
             if (!eligible) continue
             val event = SupervisionStore.newEvent(rule, now, packageName)
-            if (postReminder(rule.id, event)) store.recordAlert(rule, event)
+            if (postReminder(rule, event)) store.recordAlert(rule, event)
         }
     }
 
-    private fun postReminder(id: String, event: SupervisionRules.Event): Boolean {
+    private fun postReminder(rule: SupervisionRules.Rule, event: SupervisionRules.Event): Boolean {
         if (!notificationsAllowed() || !store.enabled()) return false
-        val notification = NotificationCompat.Builder(this, REMINDER_CHANNEL)
-            .setSmallIcon(com.mindful.android.R.drawable.ic_mindful_notification)
-            .setContentTitle(event.title).setContentText(event.message)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(event.message))
-            .setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build()
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelAllowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ReminderNotificationPolicy.channelEnabled(Build.VERSION.SDK_INT,
@@ -206,8 +201,7 @@ class SupervisionService : Service() {
             return false
         }
         val notifyReturnedNormally = runCatching {
-            manager.notify("jiii_supervision_$id", id.hashCode(), notification)
-            true
+            NotificationActions.publish(this, store, rule, event)
         }.getOrDefault(false)
         val posted = ReminderNotificationPolicy.wasSuccessfullyPosted(channelAllowed, notifyReturnedNormally)
         if (!posted) errorText = "reminder_post_failed"
@@ -217,6 +211,9 @@ class SupervisionService : Service() {
     private fun buildOngoing(): Notification = NotificationCompat.Builder(this, SERVICE_CHANNEL)
         .setSmallIcon(com.mindful.android.R.drawable.ic_mindful_notification)
         .setContentTitle("监督提醒已运行").setContentText("正在本机检查已启用的规则")
+        .setContentIntent(NotificationActions.openSupervision(this))
+        .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+        .setPublicVersion(NotificationActions.publicSummary(this, SERVICE_CHANNEL, ongoing = true))
         .setOngoing(true).setCategory(NotificationCompat.CATEGORY_SERVICE).build()
 
     private fun ensureChannels() {
@@ -286,9 +283,7 @@ class SupervisionService : Service() {
         fun clearObservation() { observedPackage = null; observedAt = null }
         fun cancelReminderNotifications(context: Context) {
             runCatching {
-                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                manager.activeNotifications.filter { it.tag?.startsWith("jiii_supervision_") == true }
-                    .forEach { manager.cancel(it.tag, it.id) }
+                NotificationActions.cancelAll(context)
             }
         }
     }
