@@ -1,5 +1,7 @@
 # 开发状态
 
+R18已收卡/回传/idle，真实47d0d159一致。主控独立核installed.apk B702完整hash、监督/UniquePrefs字节一致、config原文一致、snapshot.result规范JSON一致（2停用规则/19观察/enabled=false/serviceRunning=false）。安装数据保留成立；额外启动一次违反任务边界，已记录且adb devices仅5554，5586停止AVD保留。卡引用不存在aiconfig-cli-post文件已主控附注撤销双证据说法，原始config后态实读仍成立；apps尝试失败非完全未执行，dumpsys空仅有限支持。无卸载清数据/规则权限修改/重构建/真实AI；系统时长查询流未验。当前产物仍B702，不再标未安装。
+
 V17交接复核已闭环：原会话只读查证并修卡后idle/回传齐，实际一次Flutter build进程内首次Maven TLS握手失败（37.2s尝试），tool自动重试成功（25.8s尝试），最终产物hash主控已核B702…3C44。不是人工无变化重打包，也不把首失败计时当构建成功耗时。未更改TLS/全局设置，不真实AI调用，无设备改动。N8本地增量已交付，产品总体仍有真实端点/目标设备及目标应用版本验收未完成。
 
 N8/V17最新：主控核本次9套件84 tests/0 failures/errors/skipped、NativeTest2m31s成功；新Jiii-usage-clip-debug.apk SHA256 B702E317BA4A5A05F8BE84CD4338BCF03E8B53E1061EAFF4E2F9F2816E353C44/215186094B，源码4495e1e，构建输入b6f40e5。新包未安装，旧R17重启证据仍仅4924候选。收卡/回传/idle已核，发现build.log实际37.2s与25.8s两次成功，已原免费会话只读核为何重复/产物对应，禁止再build凑证据。源统计精度、异常吞空及多窗配对未扩展，边界见USAGE-STATISTICS。

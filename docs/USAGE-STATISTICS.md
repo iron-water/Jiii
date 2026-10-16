@@ -10,7 +10,7 @@
 
 N8修复对象：ScreenUsageHelper会向请求start之前回溯3小时找resume；对仍打开的活动，原先按end-resume计算而未裁剪start。若在23:50打开、统计次日00:00至00:10，原算20分钟，区间内应为10分钟。修复仅处理单段与请求区间的交集，不宣称解决多窗口重复、漏事件或活动配对的所有误差。
 
-已交付：4495e1e，闭合段与仍打开段共用clipToInterval；无效查询区间提前返回空。N8红反例与绿6项由主控核XML，V17整合原生84项通过及新候选构建成功。产物见CURRENT-DELIVERY.md，新候选未安装、真实UsageStats事件流未验证。
+已交付：4495e1e，闭合段与仍打开段共用clipToInterval；无效查询区间提前返回空。N8红反例与绿6项由主控核XML，V17整合原生84项通过及新候选构建成功；R18已核新候选保留数据安装与实际APK哈希。产物见CURRENT-DELIVERY.md，真实UsageStats使用时长查询流仍未验证，不能把安装通过当作统计精度通过。
 
 当前错误边界：ScreenUsageHelper用runCatching包裹系统事件读取；Dart MethodChannelService.fetchAppsUsageForInterval异常也会返回空Map。该空集合不能证明使用时长为零，更不能自动作为AI约束依据。U7的AI可选摘要只使用监督保留计数，未接入此屏幕时长数据。本轮不为复用旧接口而新增自动网络请求或统计权限。
 
