@@ -1,5 +1,7 @@
 # 开发状态
 
+N9执行者主动报applyFeedback持久化不确定边界：commit(false)可能更新内存，当前账本同ID命中直接return会冒持久成功。主控读源码确认风险，已裁定N9失败通知移除变更动作、仅进监督页核对；另实际派N11免费devin/swe-2/high隔离树feedback-durability（起点ffcba8a）写红反例并修反馈pending重提交，禁止改N9/共享协议。当前两worker=N9实现+N11修复/定向验证，均未交付。未运行设备/真实AI，未接受该边界为通过。
+
 补漏已核既有V23/R21卡及回传，无新增漏报。通知P0已从调研进入N9实现：冻结NOTIFICATION-ACTIONS-CONTRACT及任务书（f8d1ccb/cd4214a），独立受管树C:/Users/mio/.codex/worktrees/notification-actions/Jiii起点cd4214a，已实际派原U8会话01a13ffb-b178-7fd0-93cf-a4279f5e5e7c，显式gpt-6.1-sol/high实现、后续devin免费验证。范围仅通知正文直达/本地反馈，API31认证与旧版本/重复/过期通知隔离，低版本回应用确认；不做后台AI/RemoteInput。主控Manifest依交付接线。当前执行者1/2，实现/测试/新包均未验证，不重复启动R21设备凑视觉证据。
 
 通知交互调研已保存 ANDROID-NOTIFICATION-INTERACTION.md：核官方Actions/RemoteInput/对话/气泡/Live Updates/锁屏渠道及本地源码，确认监督通知未接contentIntent/addAction、既有applyFeedback可复用；优先N9本地动作，后N10文字收件，不冒称后台AI可用或Live Updates适配通过。本轮仅调研/记录，未改产品源码/设备/密钥，通知交互未验证。
