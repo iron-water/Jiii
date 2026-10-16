@@ -8,6 +8,8 @@ UI中文：目标与近期安排输入、允许应用、端点模型/会话key�
 
 请求OpenAI-compatible Chat Completions沿现有transport：model/messages；system限定输出严格JSON，不根据计数推断精确时长/正文/因果/未使用，不把监督off称已生效。user JSON仅goal(<=4000字符)、nowMs、timezoneOffsetMinutes、baseRules（沿已有规则字段，明确会发标题/时段）、allowedPackageNames（<=20排序）、retainedContextFacts（仅显式勾选，沿U7白名单投影；关闭时完全省略）。实际预览与生成用同一builder；无ID/原始提醒/观察/反馈/聊天/截图/key/未允许包，承认baseRules本来包含规则字段。不接debug-only screenUsage，不虚构真实全天时长。
 
+baseRules投影明确：保留全部task规则及packageName在本次allowedPackageNames中的avoidApp规则；仅title/kind/packageName/startsAtMs/endsAtMs/enabled/cooldownMinutes，去id。不发送未允许应用对应规则，也不添加未冻结的省略计数字段。预览/说明应写“任务规则及允许应用的规则，含标题/时段；其他应用规则未发送”，system标明这只是可发送子集，不能说完整安排。controller内部失效比较仍可用完整原始规则（只本地不发送）保守检测变化。与已有策略草案CAS的完整baseRules是不同用途，不改原策略协议。
+
 严格响应：仅schemaVersion:int=1、summary:string(1..800)、limitations:List<string>(0..5，每项1..200)、suggestions:List<{title:string(1..80),reason:string(1..300),nextGoal:string(1..1000)}>(0..5)。拒绝未知字段/非整数schema/错类型/超界/markdown包裹；不可变深拷贝，固定安全错误、不回显raw provider正文。允许suggestions空列表（有时不应继续干预）。模型结果不直接写规则/发送通知或启用服务。
 
 controller异步：输入/端点/key/允许包/发送范围变化取消过时请求并清结果；dispose取消、不得回写。snapshot读取乱序代次保护。刷新仅规则变化及勾选时实际计数投影变化使结果失效，off时原观察变化不应抹结果；请求前读成功snapshot，响应后再次读成功snapshot并比较规则/所选事实投影，失败或变化不能呈现可采纳旧结果。已存在错误/旧返回不得覆盖新请求。无不必要定时poll（页面恢复与显式刷新够用），页面销毁安全。
