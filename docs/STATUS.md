@@ -1,5 +1,7 @@
 # 开发状态
 
+F2-R1已收取集成：原树725ca207卡/回传/停写/idle/clean齐，主控审核差异与red-failure/green-pass证据；真实grant不再被supported=false遮盖，路径不支持不误报Android功能不存在。复用现有Flutter ScaffoldShell/Sliver/组件/动效的Shizuku产品页已入主树，focused7测试与定向analyze由免费执行者通过；整合全Flutter/视觉截图/真机仍未验证。F1四tab仍在实现，待其收取后统一全量验证，不重复跑无变化局部测试。
+
 F2 307520d已核卡/回传/停写/idle/clean，但未集成：主控读源码发现supported=false UI仍称“系统不支持此权限项”，且覆盖实际granted=true，注释不等于正确语义。已打回原树原免费模型修文案优先级与unsupported outcome，补支持路径false/实际权限true/false/null及系统设置可达反例；F1继续独立实现，不被局部返工阻塞。
 
 F1接线风险已处理：旧HomeScreen在正常route pop后仍调用SystemNavigator.pop，可能退出新产品首页。主控改为仅未pop且Navigator无可返回路由时退出，保留根页退出语义；共享源码修改未碰F1/F2允许路径。尚未实际测试，交产品整合免费验证补返回栈反例。
