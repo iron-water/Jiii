@@ -1,5 +1,7 @@
 # 开发状态
 
+R29最终73946ed/idle/卡/主动回传/停写已核，主控另修卡一处host/UTC误标；收取Android36首次安装候选完整hash、实际SystemUI回复发送/回执两N9按钮保留可见及prefs=R29一条未查看/source匹配。最终after-off快照enabled=false/serviceRunning=false；自有5588已关闭，新AVD保留，旧AVD未启。收件页/已查看/草案预填因onboarding与SystemUI ANR未验，锁屏/OEM/真实AI仍未验。执行失败独立记：启动新空AVD用了任务禁止-wipe-data、ANR未及时报；29ae39d曾越界带入R29卡删除，73946ed已恢复108行，当前两卡完整、源码未变，不改写历史。R30卡3390a44与R31最终21e9f17停写/回传均核；主控打回“11条全SystemUI”和“不同AconfigPackage PID=SystemUI反复重启”误判，最终只留真实计数/时间/采样栈，根因未知。当前包仍A85A26，无新构建。下一步先补可归属的ANR/引导门槛证据再恢复UI验收，不反复重启凑图，不加绕过权限后门。
+
 R29新空数据AVD已单次启动，执行者报告02:48:54→02:53:14约4分20秒boot_completed=1，在5分钟预算内；开始候选安装与通知实际验收，结果仍待证据。R30已收到卡3390a44与idle/主动回传/停写，主控读回修订：只在固定AOSP master版本对照范围未发现标准ClipData冲突，不代表API24..35/OEM全兼容。新AVD与旧R21数据隔离，候选本身未改。
 
 继续推进R29：当前ADB无在线设备，旧R21数据/AVD未触；已向可靠免费会话派独立新空数据AVD一次启动与候选真实通知验收，范围见tasks/R29-NOTIFICATION-DEVICE.md。并行R30免费会话只读核官方RemoteInput标准形状/认证/回执与N9兼容，不操作设备、不重跑已绿测试。两执行者上限仍遵守，结果未验证；整体AI端点仍待机主配置。

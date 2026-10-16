@@ -49,7 +49,7 @@ emulator.exe -avd JiiiNotificationAcceptance -port 5588
 | 10:10:49 | 03:10:49 | canonical snapshot：enabled:false / serviceRunning:false | final-snapshot-after-off.json |
 | 10:11:01 | 03:11:01 | guest `date` 记录（取证时点） | anr-trace-files.txt |
 
-**时间线纠正（相对初版卡）**：ANR 集中段（09:53–09:56 UTC）**早于**通知产生（10:01 UTC）与回复发送（10:02 UTC），并非「通知期间」；回复全链是在 ANR 段之后完成的。「System UI isn't responding」弹窗出现在回复成功**之后**（10:03:43 host）。ANR 与 R29 的因果未确定，留待 R31 判定，本卡不归责也不免责。
+**时间线纠正（相对初版卡）**：ANR 集中段（09:53–09:56 UTC）**早于**通知产生（10:01 UTC）与回复发送（10:02 UTC），并非「通知期间」；回复全链是在 ANR 段之后完成的。「System UI isn't responding」弹窗截图在回复成功**之后**（10:03:43 UTC，即03:03:43 America/Tijuana）。截图与具体ANR条目的对应关系仍未确认。
 
 ## ANR 处置偏差（如实认责）
 
