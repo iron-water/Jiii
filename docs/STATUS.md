@@ -1,5 +1,7 @@
 # 开发状态
 
+通知交互调研已保存 ANDROID-NOTIFICATION-INTERACTION.md：核官方Actions/RemoteInput/对话/气泡/Live Updates/锁屏渠道及本地源码，确认监督通知未接contentIntent/addAction、既有applyFeedback可复用；优先N9本地动作，后N10文字收件，不冒称后台AI可用或Live Updates适配通过。本轮仅调研/记录，未改产品源码/设备/密钥，通知交互未验证。
+
 本轮收尾：B1/B2/U8实现与V22/V23交付已集成；R21卡最终3849d0f已核真实HEAD/停写/主动回传，安装身份与数据保留收取，视觉partial。执行者最初未提交卡、漏报截图ANR及因果表述不实，主控实际查看证据后打回原会话修齐，不能将本轮写成“执行者先主动发现”。最终卡明确不存在pkg-after、不拿空ANR文件当证据。新候选可供安装测试；总体目标仍待真实端点、视觉/真机/OEM及应用页版本验收，定时补漏继续。
 
 R21主控已独立核pull APK完整A93033…F8E9、两prefs字节hash、config原文、snapshot.result规范JSON全等（2停用规则/19观察/off）。MainActivity RESUMED证据有效，但实际截图是SystemUI ANR，focus也指向该弹窗；已立即打回视觉通过判断，要求partial卡并主动报告，不能声称新界面已验。设备最终清单为空，自有5586已停、AVD保留。原因未确定，不重新启动凑证据。V23-R1卡fe4ec52已修无证据“正常Flutter仍会下载CMake”断言，主控核实际aapt2标签“Jiii 监督助手（开发版）”；离线候选构建交付成立，正常联网构建未重跑。
