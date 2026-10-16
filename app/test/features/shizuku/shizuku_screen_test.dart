@@ -128,9 +128,75 @@ void main() {
       });
     await show(tester, api);
     expect(find.text('Shizuku 已连接并授权'), findsOneWidget);
-    expect(find.text('当前系统不支持此权限项'), findsOneWidget);
+    // supported=false no longer masks grant; it adds an accurate path note.
+    expect(
+        find.text('无需或无法通过 Shizuku 授予，请使用系统设置核对'), findsOneWidget);
+    expect(find.textContaining('当前系统不支持此权限项'), findsNothing);
     expect(find.text('未开启'), findsNWidgets(2));
+    // overlay granted==null + exactAlarms granted==null → two unknown states.
+    expect(find.text('状态未确认'), findsNWidgets(2));
+  });
+
+  testWidgets(
+      'supported=false shows real grant state plus path note; settings still works',
+      (tester) async {
+    var opens = 0;
+    // API<33 notifications: supported=false from Shizuku path but the actual
+    // grant can be true — the granted state must not be masked.
+    final api = FakeShizukuApi()
+      ..snapshotMap = _snapshot(state: 'ready', permissions: {
+        'notifications': _perm(false, true),
+        'usageAccess': _perm(false, null),
+        'overlay': _perm(true, false),
+        'exactAlarms': _perm(true, false),
+      });
+    await show(tester, api, onSettings: () => opens++);
+    // Real grant state is shown independently, not covered by "unsupported".
+    expect(find.text('已开启'), findsOneWidget);
     expect(find.text('状态未确认'), findsOneWidget);
+    expect(find.text('未开启'), findsNWidgets(2));
+    // The path note is accurate: it says the Shizuku grant path cannot be
+    // used — never claims the Android feature itself is unsupported.
+    expect(
+      find.text('无需或无法通过 Shizuku 授予，请使用系统设置核对'),
+      findsNWidgets(2),
+    );
+    expect(find.textContaining('当前系统不支持此权限项'), findsNothing);
+    expect(find.textContaining('当前系统不支持'), findsNothing);
+    // System settings entry remains reachable while unsupported items exist.
+    await tester.ensureVisible(find.text('系统权限设置'));
+    await tester.tap(find.text('系统权限设置'));
+    await _settle(tester);
+    expect(opens, 1);
+  });
+
+  testWidgets('stale request from replaced api cannot overwrite new snapshot',
+      (tester) async {
+    final oldApi = FakeShizukuApi()
+      ..snapshotMap = _snapshot(state: 'permissionRequired', permissionGranted: false)
+      ..requestGate = Completer<void>();
+    final newApi = FakeShizukuApi()
+      ..snapshotMap = _snapshot(state: 'ready');
+    tester.view.physicalSize = const Size(1000, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: ShizukuScreen(api: oldApi))),
+    );
+    await _settle(tester);
+    await tester.tap(_authorize); // in-flight on the old api
+    await tester.pump();
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: ShizukuScreen(api: newApi))),
+    );
+    await _settle(tester);
+    // Old api's late authorize result lands after the swap and must be dropped.
+    oldApi.requestGate!.complete();
+    await _settle(tester);
+    expect(find.text('Shizuku 已连接并授权'), findsOneWidget);
+    expect(find.text('等待你授权 Jiii'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('load error shows safe message; refresh re-reads and clears',

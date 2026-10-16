@@ -147,7 +147,7 @@ class _ShizukuScreenState extends ConsumerState<ShizukuScreen>
         _snapshot = result.snapshot;
         _notice = switch (result.outcome) {
           'granted' || 'alreadyGranted' => '${_names[key]}：已确认开启。',
-          'unsupported' => '${_names[key]}：当前系统不支持。',
+          'unsupported' => '${_names[key]}：该授予路径不支持，请使用系统设置核对。',
           'unavailable' => 'Shizuku 当前不可用，请刷新核对。',
           _ => '未确认${_names[key]}已开启，请使用系统设置核对。',
         };
@@ -304,17 +304,16 @@ class _ShizukuScreenState extends ConsumerState<ShizukuScreen>
     return List.generate(shizukuCapabilities.length, (i) {
       final key = shizukuCapabilities[i];
       final perm = snapshot?.permissions[key];
-      // "supported" 表示本机 Shizuku 授予路径可发起，不等同 Android 功能是否存在；
-      // granted==null 是真实未知态，不冒称已开启。
+      // "supported" 表示本机 Shizuku 授予路径可发起，不等同 Android 功能是否存在，
+      // 也不遮盖真实 grant 状态；granted==null 是真实未知态，不冒称已开启。
       final statusText = snapshot == null
           ? '尚未读取'
-          : perm!.supported == false
-              ? '当前系统不支持此权限项'
-              : switch (perm.granted) {
-                  true => '已开启',
-                  false => '未开启',
-                  null => '状态未确认',
-                };
+          : switch (perm!.granted) {
+              true => '已开启',
+              false => '未开启',
+              null => '状态未确认',
+            };
+      final showPathNote = snapshot != null && perm!.supported == false;
       final canGrant = !_busy &&
           _error == null &&
           snapshot?.state == 'ready' &&
@@ -332,6 +331,14 @@ class _ShizukuScreenState extends ConsumerState<ShizukuScreen>
             StyledText(statusText,
                 fontSize: 12,
                 color: perm?.granted == true ? scheme.tertiary : scheme.outline),
+            if (showPathNote) ...[
+              4.vBox,
+              StyledText(
+                '无需或无法通过 Shizuku 授予，请使用系统设置核对',
+                fontSize: 12,
+                color: scheme.outline,
+              ),
+            ],
           ],
         ),
         trailing: TextButton(
