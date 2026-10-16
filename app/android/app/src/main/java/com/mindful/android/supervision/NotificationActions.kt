@@ -80,6 +80,8 @@ internal object NotificationActions {
             notification.addAction(Notification.Action.Builder(R.drawable.ic_mindful_notification,
                 "进入应用确认", openSupervision(context)).build())
         }
+        // A reply affordance must not prevent the existing reminder from being posted.
+        runCatching { NotificationReplyActions.addReplyAction(context, notification, rule.id, version, event.id) }
         manager(context).notify(tag(rule.id), rule.id.hashCode(), notification.build())
         N9NotificationTransactions.published(rule.id, event.id, currentRules.map { it.id }.toSet())
         true

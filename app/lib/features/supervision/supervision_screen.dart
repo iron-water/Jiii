@@ -307,6 +307,14 @@ class _SupervisionScreenState extends State<SupervisionScreen>
         title: const Text('本地监督'),
         actions: [
           IconButton(
+            tooltip: '通知回复',
+            onPressed: _busy || _loading
+                ? null
+                : () => Navigator.of(context)
+                    .pushNamed(AppRoutes.notificationRepliesPath),
+            icon: const Icon(Icons.inbox_outlined),
+          ),
+          IconButton(
             tooltip: 'AI 近期复盘',
             onPressed: _busy || _loading
                 ? null

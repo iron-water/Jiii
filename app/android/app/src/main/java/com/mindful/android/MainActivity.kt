@@ -22,11 +22,13 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import com.mindful.android.supervision.SupervisionBridge
+import com.mindful.android.supervision.NotificationReplyBridge
 
 class MainActivity : FlutterFragmentActivity() {
     private lateinit var fgMethodCallHandler: FgMethodCallHandler
     private lateinit var vpnPermissionLauncher: ActivityResultLauncher<Intent>
     private var supervisionBridge: SupervisionBridge? = null
+    private var notificationRepliesChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -59,6 +61,10 @@ class MainActivity : FlutterFragmentActivity() {
 
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        notificationRepliesChannel?.setMethodCallHandler(null)
+        notificationRepliesChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger, "jiii.notificationReplies.v1"
+        ).also { it.setMethodCallHandler(NotificationReplyBridge(applicationContext)) }
         supervisionBridge = SupervisionBridge(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "jiii.supervision.v1")
             .setMethodCallHandler { call, result ->
@@ -81,6 +87,8 @@ class MainActivity : FlutterFragmentActivity() {
 
 
     override fun onDestroy() {
+        notificationRepliesChannel?.setMethodCallHandler(null)
+        notificationRepliesChannel = null
         supervisionBridge?.dispose()
         supervisionBridge = null
         fgMethodCallHandler.dispose()

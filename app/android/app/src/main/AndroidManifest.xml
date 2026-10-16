@@ -261,6 +261,9 @@
             android:name=".supervision.ReminderActionReceiver"
             android:exported="false" />
         <receiver
+            android:name=".supervision.NotificationReplyReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".supervision.SupervisionBootReceiver"
             android:enabled="true"
             android:exported="false">

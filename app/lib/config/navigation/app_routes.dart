@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 import 'package:mindful/features/ai_policy/ai_policy_screen.dart';
 import 'package:mindful/features/ai_review/ai_review_screen.dart';
+import 'package:mindful/features/notification_replies/notification_replies_screen.dart';
 import 'package:mindful/features/supervision/supervision_screen.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
@@ -29,6 +30,7 @@ import 'package:mindful/ui/screens/websites_blocking/websites_blocking_screen.da
 import 'package:mindful/ui/splash_screen.dart';
 
 class AppRoutes {
+  static const String notificationRepliesPath = '/notificationReplies';
   static const String aiReviewPath = '/aiReview';
   static const String aiPolicyPath = '/aiPolicy';
   static const String supervisionPath = '/supervision';
@@ -50,6 +52,18 @@ class AppRoutes {
   static const String notificationsPath = '/notifications';
 
   static final Map<String, Widget Function(BuildContext)> routes = {
+    notificationRepliesPath: (context) => NotificationRepliesScreen(
+          onUseAsGoal: (text) async {
+            if (!context.mounted) return;
+            await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+              builder: (_) => AiPolicyScreen(initialGoal: text),
+            ));
+          },
+          onOpenSupervision: () async {
+            if (!context.mounted) return;
+            await Navigator.of(context).pushNamed(AppRoutes.supervisionPath);
+          },
+        ),
     aiReviewPath: (context) => AiReviewScreen(
           onUseSuggestion: (nextGoal, allowedPackages) async {
             if (!context.mounted) return;
