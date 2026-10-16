@@ -3,6 +3,7 @@ package com.mindful.android.supervision
 import android.Manifest
 import android.app.AppOpsManager
 import android.app.NotificationManager
+import android.app.usage.UsageStatsManager
 import android.content.ContentProvider
 import android.content.ContentProviderOperation
 import android.content.ContentProviderResult
@@ -18,6 +19,7 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.util.Base64
 import androidx.core.app.NotificationManagerCompat
+import com.mindful.android.helpers.usages.ScreenUsageHelper
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -94,6 +96,14 @@ class DebugControlProvider : ContentProvider() {
             "apps" -> {
                 DebugControlProtocol.exactKeys(args, emptySet())
                 apps(app)
+            }
+            "screenUsage" -> {
+                val query = DebugControlUsage.parse(args, System.currentTimeMillis())
+                if (!hasUsageAccess(app)) throw DebugControlProtocol.Failure("usage_access_required")
+                val manager = app.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+                val usages = ScreenUsageHelper.fetchUsageForInterval(manager, query.startMs, query.endMs)
+                if (!hasUsageAccess(app)) throw DebugControlProtocol.Failure("usage_access_required")
+                DebugControlUsage.render(query, usages)
             }
             "saveRules" -> {
                 DebugControlProtocol.exactKeys(args, setOf("rules"))
