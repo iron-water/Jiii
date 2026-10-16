@@ -1,6 +1,18 @@
 # 当前可安装增量
 
-## 最新 Jiii 品牌与 AI 复盘候选
+## 最新通知交互开发候选
+
+安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-notification-actions-debug.apk`。大小215183771字节，SHA256：`3C07167D4F8CC22DB1B7A49621D005DC3E40EDBB43A837DF0E89389CDEBC912D`。构建源码HEAD ea8aec7（N9与主控Manifest接线cc6e8d6、N11反馈持久化修复2175e97）。主控已核具体字节/包名`com.mindful.android.jiii.debug`、标签“Jiii 监督助手（开发版）”及classes13.dex中的ReminderActionReceiver/N9NotificationPolicy/pendingFeedbackWrites，不能只凭文件名或大小判断新旧包。
+
+V25整合原生13套件115项，失败/错误/跳过均0；offline assembleDebug 38秒成功，未重复无Dart变更的Flutter120。V24两新增模块21项通过且debug/release merged接收器非导出、无filter/独立进程；N11独立58项及有效旧源码红3/1证据另存卡。构建/测试证据不等于通知系统手势验收。
+
+新增通知交互：正文和常驻通知进入监督页；Android API31+提供任务“已完成 / 延后10分钟”、应用提醒“放行5分钟”，要求设备解锁且接收器再次检查锁定状态。API24..30保守回应用确认。失败时保留同条通知为“操作结果未核实”，去掉变更按钮，仅留核对入口；旧通知/publication和重复操作隔离，复用原反馈账本，不自动启停监督。该版本不含RemoteInput、后台AI或气泡。
+
+修复反馈存储commit失败后内存提前变形可能导致同ID重试误报成功：同ID重试仍需重新提交当前raw状态，成功才清pending，不覆盖期间新状态。红绿来自SharedPreferences内存发布fixture，不声称物理磁盘断电通过。
+
+本包未安装、真实通知点击/锁屏认证/系统PendingIntent/进程重建与OEM行为未验证。前一R21仅对应下列A93033候选的安装数据保留，截图被SystemUI ANR遮挡；不得挪作本包运行证明。本轮无设备/AI/密钥操作。首次使用仍需配置权限、保存启用规则和开启监督；旧包/数据/工作树保留。
+
+## 前一 Jiii 品牌与 AI 复盘候选
 
 R21当前主控复核：专用模拟器普通install-r后pull实际APK，完整hash与下列新候选一致；监督/UniquePrefs字节hash相等，AI配置原文及snapshot.result规范JSON相等（2停用规则、19观察、监督off/serviceRunning=false）。MainActivity实际RESUMED，但截图被“System UI isn't responding”遮挡，focus为com.android.systemui ANR，因此新界面/品牌视觉未验，不能把活动状态当页面正常。SystemUI异常与本应用的因果未确定；未重启补证，自有5586已停、AVD数据保留。此项只收取安装身份/数据保留证据，不是完整运行验收。
 

@@ -1,5 +1,7 @@
 # 开发状态
 
+本轮N9/N11/V25收尾：已核V25实际8d3fff3与停写/卡/主动回传一致，原生13套件115/0/0/0、build38s；主控另核新APK完整3C07167D4F8CC22DB1B7A49621D005DC3E40EDBB43A837DF0E89389CDEBC912D/215183771B、aapt包名标签、classes13.dex中真实Receiver/Policy/pendingFeedbackWrites。新候选Jiii-notification-actions-debug.apk已交付，未安装/真实通知锁屏或系统行为未验，R21视觉ANR边界不挪用。旧V24会话后续恢复仅只读对账，无重复测试/构建/卡覆盖。没有新增设备、密钥、全局配置或push操作。下一步通知内文字回复按N10独立契约和运行验收推进；总体未全验收，定时补漏保留。
+
 N11已核停写0104333/原树clean、卡与回传一致，主控核raw-current +13行实现及7套件58/0/0/0 XML，导入2175e97/ea8aec7。有效旧源码红为夹具修正后的3项/1失败，首轮2/2混杂夹具日志确被覆盖，卡已如实说明，不能补造首失败文件。V24新免费会话已核2919fcf交接，21/0/0/0与debug/release merged Receiver非导出/无filter/默认进程证据齐。V25依赖已满足，实际派同新免费会话主树完整原生回归+一次offline新候选构建，source ea8aec7，产品冻结；无设备/AI，结果未验证。当前可安装包仍旧A93033，不提前宣称通知按钮已进包。
 
 V24原B1会话预执行失败：原生密封压缩历史绑定账户不能服务devin，未运行命令/测试。已保存tasks/V24-ROUTING-FAILURE.md并实际创建新上下文免费devin/swe-2/high验证会话01a143d6-c539-76f1-a1c6-281de1a7b0ef，不升级贵模型/登录/改全局，完整任务和授权已传入。当前worker仍2=N11+新V24，主树产品仍cc6e8d6，N9测试/merged清单尚未验证。
