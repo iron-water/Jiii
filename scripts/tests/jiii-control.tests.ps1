@@ -170,6 +170,15 @@ if ($AdbArgs.Count -ge 4 -and $AdbArgs[2] -eq 'shell' -and $AdbArgs[3] -eq 'cont
             Write-Output 'not a bundle'
             exit 0
         }
+        'empty-stdout' {
+            # R33 实测：adb content call 完全无 stdout。
+            exit 0
+        }
+        'blank-stdout' {
+            Write-Output ''
+            Write-Output '   '
+            exit 0
+        }
         'malformed-json' {
             # result_b64 指向非法 JSON，调用方不得把解析异常原文（含 payload）回显到 stderr
             $bad = '{broken-json-with-secret-zzz'
@@ -375,6 +384,21 @@ Write-Case 'run-as 失败非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r
 $fake = New-FakeAdb -Scenario 'malformed'
 $r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
 Write-Case '畸形响应非0' ($r.ExitCode -ne 0) "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+
+# ---------- D4: adb content call 空/空白 stdout → 固定安全错误、非0、stdout无JSON ----------
+# 旧实现：Mandatory [string]$AdbStdout 在参数绑定层抛“无法将自变量绑定到参数 'AdbStdout'”，
+# 掩盖真实失败。修复后应为固定中文“未收到有效控制响应”，exit 非0，stdout 不输出成功JSON。
+foreach ($sc in @('empty-stdout','blank-stdout')) {
+    $fake = New-FakeAdb -Scenario $sc
+    $r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'
+    $ok = ($r.ExitCode -ne 0)
+    # stderr 必须是固定中文安全提示，不是参数绑定错误
+    if ($r.StdErr -notmatch '未收到有效控制响应') { $ok = $false }
+    if ($r.StdErr -match '绑定到参数|AdbStdout') { $ok = $false }
+    # stdout 不得含成功 JSON（ok:true / requestId 字段）
+    if ($r.StdOut -match '"ok"\s*:\s*true' -or $r.StdOut -match 'requestId') { $ok = $false }
+    Write-Case "空stdout[$sc]固定错误非0无假成功" $ok "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+}
 
 $fake = New-FakeAdb -Scenario 'big-response'
 $r = Invoke-Control -FakeAdb $fake.Adb -Command 'snapshot'

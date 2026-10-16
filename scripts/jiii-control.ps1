@@ -298,7 +298,15 @@ function Invoke-DebugControlCall {
 }
 
 function ConvertFrom-ResultB64 {
-    param([Parameter(Mandatory = $true)] [string]$AdbStdout)
+    # [AllowEmptyString]：adb content call 可能返回完全空 stdout（R33 实测）。
+    # 不能依赖 Mandatory 参数绑定层拦截空串——那会产生“无法将自变量绑定到参数
+    # 'AdbStdout'”这类与协议无关的绑定错误，掩盖真实失败。空/空白 stdout 在函数体
+    # 内显式判为“未收到有效控制响应”，进入统一的协议错误路径（exit 非 0、stdout 无 JSON）。
+    param([Parameter(Mandatory = $true)] [AllowEmptyString()] [string]$AdbStdout)
+
+    if ([string]::IsNullOrWhiteSpace($AdbStdout)) {
+        throw '未收到有效控制响应（adb content call 返回空输出）。'
+    }
 
     $trimmed = $AdbStdout.Trim()
     if ($trimmed -notmatch 'result_b64=([A-Za-z0-9+/=]+)') {
