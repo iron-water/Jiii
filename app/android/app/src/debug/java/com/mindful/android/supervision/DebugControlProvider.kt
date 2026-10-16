@@ -49,7 +49,7 @@ class DebugControlProvider : ContentProvider() {
         } catch (e: SupervisionStore.DraftException) {
             response(requestId, error = safeCode(e.code))
         } catch (e: DebugShizukuStatus.Failure) {
-            response(requestId, error = e.code)
+            response(requestId, error = safeCode(e.code))
         } catch (e: SupervisionStore.FeedbackException) {
             response(requestId, error = safeCode(e.code))
         } catch (_: SupervisionStore.StorageException) {
@@ -280,6 +280,7 @@ class DebugControlProvider : ContentProvider() {
     companion object {
         private val COMMAND_LOCK = Any()
         private val SAFE_CODES = setOf("invalid_request", "invalid_argument", "request_too_large",
+            "shizuku_busy", "shizuku_timeout", "shizuku_unavailable", "shizuku_wrong_thread",
             "response_too_large", "unknown_command", "invalid_config", "config_storage_error", "storage_error",
             "stale_draft", "operation_conflict", "stale_rule", "rule_disabled", "rule_expired",
             "usage_access_required", "notifications_required", "reminder_channel_disabled", "service_start_failed")
