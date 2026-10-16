@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方案 B · 可交互原型</title>
+<style>
+:root{
+  /* ── Material3 derived dark skin (default) ─────────────────────────── */
+  --bg:#121318; --sf:#1a1b21; --sf2:#21222a; --sf3:#2a2b35;
+  --ln:#33343f; --ln2:#3f404c;
+  --fg:#e4e2ea; --fg2:#c9c5d4; --dim:#8f8ba3; --dim2:#6e6a83;
+  --acc:#c0c1ff; --accD:rgba(192,193,255,.14);
+  --ok:#7fdbb7; --okD:rgba(127,219,183,.14);
+  --warn:#f5bd6f; --warnD:rgba(245,189,111,.14);
+  --dan:#f2b8ba; --danD:rgba(242,184,186,.14);
+  --r:18px;
+}
+
+/* ── Mindful motion tokens ──────────────────────────────────────────────
+   Derived from app/lib/ui/transitions/default_effects.dart transitionIn
+   and tab_dashboard.dart animateListOnce(delay:100ms, interval:100ms).
+   easeOutBack  → cubic-bezier(.34,1.4,.64,1)  (overshoot, Mindful's signature)
+   easeOutSine  → cubic-bezier(.39,.58,.57,1) (fade curve)                 */
+:root{
+  --mb: cubic-bezier(.34,1.4,.64,1);   /* easeOutBack  */
+  --ms: cubic-bezier(.39,.58,.57,1);   /* easeOutSine  */
+  --stag: 100ms;                       /* animateListOnce interval */
+}
+
+/* ── Material3 derived light skin (auto via prefers-color-scheme) ────── */
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f7f5fa; --sf:#ffffff; --sf2:#f1eef6; --sf3:#e7e2f0;
+    --ln:#e3dff0; --ln2:#d5cfe6;
+    --fg:#1c1b21; --fg2:#474552; --dim:#73707f; --dim2:#9a96a6;
+    --acc:#4a53c8; --accD:rgba(74,83,200,.10);
+    --ok:#2e7d5b; --okD:rgba(46,125,91,.12);
+    --warn:#8a5a12; --warnD:rgba(138,90,18,.12);
+    --dan:#a13d45; --danD:rgba(161,61,69,.12);
+    --r:18px;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#06070a;color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{display:flex;gap:34px;padding:26px 26px 60px;max-width:1400px;margin:0 auto;
+  align-items:flex-start}
+.phone{width:352px;height:734px;background:var(--bg);border-radius:42px;
+  position:relative;flex:0 0 auto;display:flex;flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 0 0 1.5px #2b3142,0 0 0 10px #0f1218,
+             0 30px 70px -14px rgba(0,0,0,.9)}
+.phone::after{content:'';position:absolute;top:9px;left:50%;
+  transform:translateX(-50%);width:92px;height:21px;border-radius:12px;
+  background:#090b0f;z-index:60}
+.sb{height:36px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 22px 2px;font-size:10.5px;color:var(--fg2);flex:0 0 auto;
+  font-weight:600;z-index:55}
+.sb .r{display:flex;gap:5px;align-items:center}
+.bat{width:17px;height:9px;border:1.3px solid var(--fg2);border-radius:3px;
+  position:relative;opacity:.85}
+.bat::after{content:'';position:absolute;inset:1.5px;width:8px;
+  background:var(--fg2);border-radius:1px}
+.stack{flex:1 1 auto;position:relative;overflow:hidden}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;
+  background:var(--bg);
+  transform:translateX(100%);opacity:0;pointer-events:none;
+  transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .22s;
+  will-change:transform}
+.page.in{transform:translateX(0);opacity:1;pointer-events:auto}
+.page.out{transform:translateX(-22%);opacity:0;pointer-events:none}
+.page.tab{transform:none;opacity:0;transition:opacity .16s}
+.page.tab.in{opacity:1;pointer-events:auto}
+.page.tab.out{opacity:0;pointer-events:none;transform:none}
+.sc{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:0 16px 20px;
+  overscroll-behavior:contain}
+.sc::-webkit-scrollbar{width:0}
+.hd{padding:4px 2px 14px;display:flex;justify-content:space-between;
+  align-items:flex-start;gap:12px;position:sticky;top:0;z-index:20;
+  background:linear-gradient(180deg,var(--bg) 72%,transparent);
+  margin:0 -16px;padding:4px 18px 14px}
+.hd h2{margin:0;font-size:24px;font-weight:680;letter-spacing:-.55px;line-height:1.2}
+.hd .sub{margin-top:5px;font-size:11.5px;color:var(--dim);
+  display:flex;gap:7px;align-items:center}
+.hd .acts{display:flex;gap:7px;flex:0 0 auto;padding-top:2px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--ok);
+  box-shadow:0 0 0 3px var(--okD);animation:pl 2.4s ease-in-out infinite;
+  flex:0 0 auto}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.3}}
+.ib{width:34px;height:34px;border-radius:11px;background:var(--sf);
+  border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.15s;position:relative;flex:0 0 auto}
+.ib:active{transform:scale(.9)}
+.ib:hover{background:var(--sf2);border-color:var(--ln2)}
+.ib svg{width:17px;height:17px;stroke:var(--fg2);fill:none;stroke-width:1.75;
+  stroke-linecap:round;stroke-linejoin:round}
+.ib .bd{position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;
+  border-radius:8px;background:var(--acc);color:#0b0d12;font-size:9px;
+  font-weight:800;display:flex;align-items:center;justify-content:center;
+  padding:0 4px;box-shadow:0 0 0 2px var(--bg)}
+.hd2{display:flex;align-items:center;gap:12px;padding:8px 2px 14px;
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(180deg,var(--bg) 76%,transparent);
+  margin:0 -16px;padding:8px 18px 14px}
+.bk{width:34px;height:34px;border-radius:11px;background:var(--sf);
+  border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex:0 0 auto;transition:.15s}
+.bk:active{transform:scale(.9)}
+.bk svg{width:17px;height:17px;stroke:var(--fg2);fill:none;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round}
+.hd2 .ti{font-size:17px;font-weight:650;letter-spacing:-.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);
+  padding:15px 16px;margin-bottom:11px}
+.c.t{padding:4px 14px}
+.c.pad0{padding:0;overflow:hidden}
+.sec{display:flex;justify-content:space-between;align-items:baseline;
+  margin:20px 3px 10px}
+/* ContentSectionHeader: StyledText fontSize 12, FontWeight.bold,
+   colorScheme.primary — NOT uppercase, NOT dim (dashboard style removed) */
+.sec span{font-size:12px;color:var(--acc);
+  font-weight:700;letter-spacing:0;text-transform:none}
+.sec a{font-size:11.5px;color:var(--acc);text-decoration:none;font-weight:600;
+  cursor:pointer}
+.hero{background:linear-gradient(155deg,#1c2230,#161a24 58%,#141821);
+  border:1px solid var(--ln2);border-radius:22px;padding:17px 18px 15px;
+  margin-bottom:11px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-72px;right:-52px;width:195px;
+  height:195px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,154,255,.17),transparent 68%)}
+.hero .tp{display:flex;justify-content:space-between;align-items:center;
+  position:relative}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;
+  font-weight:700;color:var(--ok);background:var(--okD);
+  padding:4.5px 10px;border-radius:999px}
+.live i{width:5.5px;height:5.5px;border-radius:50%;background:var(--ok);
+  animation:pl 2.4s ease-in-out infinite}
+.hero .tp .n{font-size:10px;color:var(--dim2)}
+.mets{display:grid;grid-template-columns:1.3fr 1fr;gap:15px;margin-top:15px;
+  position:relative}
+.met .v{font-size:30px;font-weight:700;letter-spacing:-1.2px;line-height:1;
+  font-variant-numeric:tabular-nums}
+.met .v em{font-size:12.5px;font-weight:500;color:var(--dim);
+  font-style:normal;margin-left:3px;letter-spacing:0}
+.met .l{font-size:10.5px;color:var(--dim);margin-top:6px;display:flex;
+  align-items:center;gap:5px}
+.dlt{font-size:9.5px;font-weight:700;padding:1.5px 5px;border-radius:5px}
+.dlt.up{color:var(--warn);background:var(--warnD)}
+.dlt.dn{color:var(--ok);background:var(--okD)}
+.hc{display:flex;gap:2.5px;align-items:flex-end;height:32px;margin-top:12px;
+  position:relative}
+.hc i{flex:1;border-radius:2px;background:var(--sf3)}
+.hc i.f{background:var(--acc)}
+.trk{height:5px;border-radius:3px;background:var(--sf3);overflow:hidden;
+  margin-top:11px;position:relative}
+.trk i{display:block;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--acc),#a9b4ff)}
+.trk .mk{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--dim2);
+  border-radius:2px}
+.lg{display:flex;justify-content:space-between;margin-top:7px;font-size:9.5px;
+  color:var(--dim2)}
+.li{display:flex;align-items:center;gap:11px;padding:12px 0;
+  border-bottom:1px solid var(--ln);cursor:pointer;transition:.13s}
+.li:last-child{border-bottom:none}
+.li:active{opacity:.55}
+.c.t .li:first-child{padding-top:8px}
+.c.t .li:last-child{padding-bottom:8px}
+.li.nb{border-bottom:none}
+.ic{width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;font-size:12.5px;
+  font-weight:700}
+.ic svg{width:17px;height:17px;stroke:currentColor;fill:none;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.li .bt{flex:1;min-width:0}
+.li .t{font-size:13.5px;font-weight:560;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.li .s{font-size:11px;color:var(--dim);margin-top:3px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.li .e{font-size:11.5px;color:var(--dim);flex:0 0 auto;
+  font-variant-numeric:tabular-nums}
+.chev{width:14px;height:14px;stroke:var(--dim2);fill:none;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.tg{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;
+  padding:3px 8px;border-radius:7px;font-weight:680;flex:0 0 auto;
+  white-space:nowrap}
+.tg.ok{color:var(--ok);background:var(--okD)}
+.tg.wr{color:var(--warn);background:var(--warnD)}
+.tg.ac{color:var(--acc);background:var(--accD)}
+.tg.dn{color:var(--dan);background:var(--danD)}
+.tg.mu{color:var(--dim);background:var(--sf3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:12px;font-weight:620;padding:9px 15px;border-radius:11px;
+  cursor:pointer;transition:.15s;border:1px solid var(--ln2);
+  background:var(--sf2);color:var(--fg2);font-family:inherit}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#0a0c11}
+.btn.g{background:transparent}
+.btn.d{background:var(--danD);border-color:transparent;color:var(--dan)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sw{width:44px;height:26px;border-radius:13px;flex:0 0 auto;position:relative;
+  cursor:pointer;transition:.2s;background:var(--sf3)}
+.sw.on{background:var(--ok)}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;
+  background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on i{left:21px}
+.chat{display:flex;flex-direction:column;gap:9px;padding:2px 0}
+.m{max-width:84%;padding:11px 14px;font-size:13.5px;line-height:1.62;
+  border-radius:17px;word-break:break-word;animation:mi .28s cubic-bezier(.32,.72,0,1)}
+@keyframes mi{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:none}}
+.m.a{background:var(--sf2);border:1px solid var(--ln);
+  border-bottom-left-radius:6px;align-self:flex-start}
+.m.u{background:var(--acc);color:#0a0c11;font-weight:520;
+  border-bottom-right-radius:6px;align-self:flex-end}
+.m.a b{color:var(--acc);font-weight:650}
+.m.s{align-self:center;background:transparent;border:1px dashed var(--ln2);
+  color:var(--dim2);font-size:10.5px;padding:5.5px 13px;border-radius:999px;
+  max-width:100%;text-align:center}
+.step{align-self:flex-start;max-width:88%;background:#0f1219;
+  border:1px solid var(--ln2);border-radius:13px;padding:10px 13px;
+  font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11px;
+  color:var(--dim);line-height:1.55;animation:mi .28s}
+.step .h{display:flex;align-items:center;gap:6px;color:var(--ok);
+  font-weight:700;margin-bottom:6px;font-size:10px;letter-spacing:.03em}
+.step .h svg{width:12px;height:12px;stroke:var(--ok);fill:none;
+  stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.step .k{color:var(--acc)}
+.typing{display:flex;gap:4px;align-self:flex-start;padding:13px 15px;
+  background:var(--sf2);border:1px solid var(--ln);border-radius:17px;
+  border-bottom-left-radius:6px}
+.typing i{width:5px;height:5px;border-radius:50%;background:var(--dim);
+  animation:tp 1.3s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes tp{0%,60%,100%{opacity:.28;transform:translateY(0)}
+  30%{opacity:1;transform:translateY(-3px)}}
+.comp{flex:0 0 auto;padding:10px 14px 14px;border-top:1px solid var(--ln);
+  background:linear-gradient(180deg,rgba(11,13,18,.5),var(--bg) 42%)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:9px;
+  scrollbar-width:none}
+.chips::-webkit-scrollbar{height:0}
+.chip{flex:0 0 auto;font-size:11.5px;padding:6.5px 13px;border-radius:999px;
+  background:var(--sf);border:1px solid var(--ln);color:var(--fg2);
+  cursor:pointer;transition:.14s;font-weight:520;white-space:nowrap}
+.chip:active{transform:scale(.95)}
+.chip:hover{border-color:var(--acc);color:var(--fg)}
+.box{display:flex;gap:9px;align-items:flex-end;background:var(--sf);
+  border:1px solid var(--ln2);border-radius:23px;padding:5px 5px 5px 17px;
+  transition:.18s}
+.box:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--accD)}
+.box input{flex:1;background:none;border:none;outline:none;color:var(--fg);
+  font-size:13.5px;padding:9px 0;font-family:inherit;min-width:0}
+.box input::placeholder{color:var(--dim2)}
+.go{width:38px;height:38px;border-radius:19px;flex:0 0 auto;
+  background:var(--acc);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.16s}
+.go:active{transform:scale(.9)}
+.go svg{width:17px;height:17px;stroke:#0a0c11;fill:none;stroke-width:2.3;
+  stroke-linecap:round;stroke-linejoin:round}
+.nav{flex:0 0 auto;height:68px;border-top:1px solid var(--ln);
+  background:rgba(11,13,18,.93);backdrop-filter:blur(20px);
+  display:flex;align-items:center;position:relative;padding-bottom:5px;
+  z-index:30}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:9.5px;color:var(--dim2);text-decoration:none;cursor:pointer;
+  font-weight:600;transition:.16s}
+.nav a:active{transform:scale(.9)}
+.nav a svg{width:21px;height:21px;stroke:currentColor;fill:none;
+  stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.nav a.on{color:var(--acc)}
+.nav .ctr{flex:0 0 70px;display:flex;justify-content:center}
+.fbtn{width:50px;height:50px;border-radius:17px;margin-top:-26px;
+  background:linear-gradient(145deg,#98a5ff,#7484f5);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 8px 22px -4px rgba(139,154,255,.55),0 0 0 4px var(--bg);
+  transition:.18s}
+.fbtn:active{transform:scale(.92) translateY(-2px)}
+.fbtn:hover{transform:translateY(-2px)}
+.fbtn svg{width:23px;height:23px;stroke:#0a0c11;fill:none;stroke-width:2.3;
+  stroke-linecap:round;stroke-linejoin:round}
+.bars{display:flex;align-items:flex-end;gap:6px;height:72px;margin-top:6px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;
+  height:100%;justify-content:flex-end;cursor:pointer}
+.bars .b i{width:100%;border-radius:5px 5px 3px 3px;background:var(--sf3);
+  transition:.2s}
+.bars .b.act i{background:linear-gradient(180deg,var(--acc),#6b7ae8)}
+.bars .b:active i{opacity:.65}
+.bars .b span{font-size:9px;color:var(--dim2);font-weight:600}
+.bars .b.act span{color:var(--acc)}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:11px;color:var(--dim);font-weight:620;
+  margin-bottom:7px;letter-spacing:.02em}
+.fld .in{background:var(--sf2);border:1px solid var(--ln);border-radius:12px;
+  padding:11px 14px;font-size:13.5px;color:var(--fg);font-family:inherit;
+  width:100%;outline:none;transition:.15s}
+.fld .in:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accD)}
+.seg{display:flex;background:var(--sf2);border:1px solid var(--ln);
+  border-radius:12px;padding:3px;gap:3px}
+.seg div{flex:1;text-align:center;font-size:12px;padding:8px 4px;
+  border-radius:9px;cursor:pointer;color:var(--dim);font-weight:600;
+  transition:.15s}
+.seg div.on{background:var(--acc);color:#0a0c11}
+.seg div:active{transform:scale(.96)}
+.ann{font-size:11px;color:var(--warn);background:var(--warnD);border-radius:10px;
+  padding:10px 13px;margin-top:11px;line-height:1.65}
+.ann b{color:var(--warn)}
+.ann.ok{color:var(--ok);background:var(--okD)}
+.ann.ok b{color:var(--ok)}
+.ann.i{color:var(--fg2);background:var(--sf2)}
+.ann.i b{color:var(--fg2)}
+.ann code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:4px;
+  font-family:ui-monospace,Consolas,monospace;font-size:10.5px}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,14px);
+  background:rgba(30,35,48,.97);border:1px solid var(--ln2);color:var(--fg);
+  font-size:12.5px;padding:11px 18px;border-radius:13px;z-index:200;
+  opacity:0;pointer-events:none;transition:.26s cubic-bezier(.32,.72,0,1);
+  box-shadow:0 12px 32px rgba(0,0,0,.6);max-width:82%;text-align:center;
+  backdrop-filter:blur(14px);font-weight:520}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.mask{position:absolute;inset:0;background:rgba(5,6,9,.72);z-index:150;
+  display:flex;align-items:center;justify-content:center;padding:26px;
+  opacity:0;pointer-events:none;transition:.2s;backdrop-filter:blur(3px)}
+.mask.on{opacity:1;pointer-events:auto}
+.dlg{background:var(--sf2);border:1px solid var(--ln2);border-radius:20px;
+  padding:19px 20px;width:100%;transform:scale(.94);transition:.24s
+  cubic-bezier(.32,.72,0,1);box-shadow:0 22px 50px rgba(0,0,0,.7)}
+.mask.on .dlg{transform:scale(1)}
+.dlg h4{margin:0 0 9px;font-size:16px;font-weight:660}
+.dlg p{margin:0;font-size:12.5px;color:var(--dim);line-height:1.7}
+.notes{flex:1 1 300px;min-width:280px}
+.note{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);
+  padding:16px 18px;margin-bottom:12px}
+.note h3{margin:0 0 10px;font-size:13px;color:var(--acc);font-weight:680}
+.note p,.note li{font-size:12.5px;line-height:1.72;color:var(--dim);margin:0 0 8px}
+.note p:last-child,.note li:last-child{margin-bottom:0}
+.note b{color:var(--fg2);font-weight:600}
+.note code{background:#0e1118;padding:1.5px 6px;border-radius:5px;font-size:11px;
+  color:var(--acc);font-family:ui-monospace,Consolas,monospace}
+.note ul{margin:8px 0 0;padding-left:17px}
+.map{display:flex;flex-direction:column;gap:3px;margin-top:10px;
+  max-height:420px;overflow-y:auto}
+.map div{font-size:11.5px;color:var(--dim);padding:6px 10px;border-radius:8px;
+  background:var(--sf2);cursor:pointer;transition:.13s;
+  border-left:2px solid transparent}
+.map div:hover{background:var(--sf3);color:var(--fg2);
+  border-left-color:var(--acc)}
+.map div b{color:var(--fg2);font-weight:600}
+.map div .lv{font-size:9.5px;color:var(--dim2);float:right;
+  padding-top:1px;font-weight:600}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Mindful grouped-tile rework (CSS-only, DOM/class unchanged)
+   Source truth:
+     DefaultListTile → RoundedContainer per tile, margin top:4,
+       ItemPosition radius 24(none)/24+6(top|mid|bottom), NOT one card
+       with dividers.  .c.t is demoted to a transparent group wrapper.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* group wrapper becomes transparent; tiles carry their own surface */
+.c.t{background:transparent;border:none;border-radius:0;
+  padding:0;margin-bottom:11px}
+
+/* every .li inside a .c.t is its own tile */
+.c.t .li{background:var(--sf);border:1px solid var(--ln);
+  padding:12px 14px;margin-top:4px;border-bottom:1px solid var(--ln);
+  border-radius:var(--r)}
+.c.t .li:first-child{margin-top:0}
+
+/* Mindful ItemPosition radius: first/last keep 18, mid compress to 6
+   (source uses 24; --r=18 keeps the skin's own scale consistent) */
+.c.t .li:not(:only-child):first-child{
+  border-radius:var(--r) var(--r) 6px 6px}
+.c.t .li:not(:only-child):last-child{
+  border-radius:6px 6px var(--r) var(--r)}
+.c.t .li:not(:only-child):not(:first-child):not(:last-child){
+  border-radius:6px}
+
+/* .li used outside .c.t (standalone rows) keep full radius */
+.c:not(.t) .li{background:transparent;border:none;border-bottom:none;
+  padding-left:0;padding-right:0}
+
+/* tile press feedback — Mindful ripple ≈ quick opacity+scale */
+.c.t .li:active{background:var(--sf2);opacity:1;transform:scale(.992)}
+
+/* standalone single-tile card look for .li.nb inside .c.t */
+.c.t .li.nb{border-radius:var(--r)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Entrance animation — staggered Fade+Move+Scale
+   Mirrors DefaultEffects.transitionIn + animateListOnce(interval:100ms):
+     Fade 1000ms easeOutSine | Move +100→0 750ms easeOutBack | Scale .8→1
+   Applied to direct children of the scroll body (.sc > *) so headers,
+   cards and sections cascade in.  NOTE: replays on every page build
+   because .sc is re-rendered — the real animateListOnce one-shot flag
+   needs JS state, listed as NOT implemented in the notes.
+   pointer-events stays auto throughout — animation never blocks taps.
+   ══════════════════════════════════════════════════════════════════════ */
+@keyframes mEnter{
+  0%{opacity:0;transform:translateY(100px) scale(.8)}
+  40%{opacity:1}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@media (prefers-reduced-motion: no-preference){
+  .sc>*{animation:mEnter 750ms var(--mb) both;
+    animation-timing-function:var(--ms),var(--mb);
+    backface-visibility:hidden}
+  .sc>*:nth-child(1){animation-delay:calc(var(--stag)*0)}
+  .sc>*:nth-child(2){animation-delay:calc(var(--stag)*1)}
+  .sc>*:nth-child(3){animation-delay:calc(var(--stag)*2)}
+  .sc>*:nth-child(4){animation-delay:calc(var(--stag)*3)}
+  .sc>*:nth-child(5){animation-delay:calc(var(--stag)*4)}
+  .sc>*:nth-child(6){animation-delay:calc(var(--stag)*5)}
+  .sc>*:nth-child(7){animation-delay:calc(var(--stag)*6)}
+  .sc>*:nth-child(8){animation-delay:calc(var(--stag)*7)}
+  .sc>*:nth-child(9){animation-delay:calc(var(--stag)*8)}
+  .sc>*:nth-child(n+10){animation-delay:calc(var(--stag)*9)}
+}
+
+/* reduced-motion: kill every animation/transition in the skin */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+    scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="sb"><span>21:42</span>
+      <span class="r">5G <span class="bat"></span></span></div>
+    <div class="stack" id="stack"></div>
+    <div class="toast" id="toast"></div>
+    <div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+  </div>
+  <div class="notes">
+    <div class="note">
+      <h3>这台手机是真的能用</h3>
+      <p>底部 <b>5 格可以点</b>，卡片可以点进二级页，二级页里还能再点进三级、四级。<b>能打的字都真能打</b>，开关能拨，返回能退。</p>
+      <p>所有数据是示例，不连手机、不连 AI、不会执行任何命令。</p>
+    </div>
+    <div class="note">
+      <h3>页面地图（点这里直接跳）</h3>
+      <div class="map" id="map"></div>
+    </div>
+    <div class="note">
+      <h3>请你标注</h3>
+      <ul>
+        <li><b>底部 5 格</b>：今天 / 对话 / ＋ / 提醒 / 能力 —— 分配对不对？</li>
+        <li><b>二级层级</b>：有没有多一层或少一层？</li>
+        <li><b>哪些页是废的</b>：这些页面里哪些你根本不会点开？</li>
+        <li><b>缺什么</b>：你想要但这里没有的页面</li>
+      </ul>
+      <p style="margin-top:10px;color:var(--warn)">色彩和图标我随便配的，你只看框架。</p>
+    </div>
+  </div>
+</div><script>
+const SV = {
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  chart:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
+  shield:'<path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6z"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  cal:'<path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  palette:'<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.8-.7 1.8-1.7 0-.4-.2-.8-.4-1-.3-.3-.4-.6-.4-1 0-1 .8-1.8 1.8-1.8H17c2.8 0 5-2.2 5-5 0-4.9-4.5-8.5-10-8.5z"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  layers:'<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  play:'<path d="m5 3 14 9-14 9z"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
+  sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="M12 8a4 4 0 0 0 4 4 4 4 0 0 0-4 4 4 4 0 0 0-4-4 4 4 0 0 0 4-4z"/>'
+};
+const I = k=>'<svg viewBox="0 0 24 24">'+SV[k]+'</svg>';
+
+const S = {
+  chatMsgs:[
+    {t:'s',v:'今天 21:38 · 它主动发起的'},
+    {t:'a',v:'今晚的学习时段还剩 <b>40 分钟</b>。刚才你在知乎连续待了 <b>12 分钟</b>，要我提醒你一下吗？'},
+    {t:'u',v:'提醒我，但别锁死'},
+    {t:'step',v:'createReminder(<span class="k">zhihu</span>, +10min, <span class="k">soft</span>)'},
+    {t:'a',v:'好。10 分钟后如果还在知乎，我会发一条<b>可延期</b>的提醒。它不会关掉应用，也不会改你的规则。'}
+  ],
+  sw:{notif:true,overlay:true,vib:false,amoled:true,strict:true},
+  seg:{rule:'task'}
+};
+
+const liEl=(ic,st,title,sub,onclick,right)=>
+  '<div class="li"'+(onclick?' data-go="'+onclick+'"':'')+'>'
+  +'<div class="ic" style="'+st+'">'+ic+'</div>'
+  +'<div class="bt"><div class="t">'+title+'</div>'
+  +(sub?'<div class="s">'+sub+'</div>':'')+'</div>'
+  +(right!==undefined?right:'<svg class="chev" viewBox="0 0 24 24">'+SV.chev+'</svg>')
+  +'</div>';
+const swEl=k=>'<div class="sw'+(S.sw[k]?' on':'')+'" data-sw="'+k+'"><i></i></div>';
+const hdEl=(t,s,a)=>'<div class="hd"><div><h2>'+t+'</h2>'
+  +(s?'<div class="sub">'+s+'</div>':'')+'</div>'
+  +(a?'<div class="acts">'+a+'</div>':'')+'</div>';
+const hd2El=(t,a)=>'<div class="hd2"><div class="bk" data-back="1">'+I('back')
+  +'</div><div class="ti">'+t+'</div>'
+  +(a?'<div style="margin-left:auto;display:flex;gap:7px">'+a+'</div>':'')+'</div>';
+const secEl=(t,a,go)=>'<div class="sec"><span>'+t+'</span>'
+  +(a?'<a'+(go?' data-go="'+go+'"':'')+'>'+a+'</a>':'')+'</div>';
+const ibEl=(k,b,go)=>'<div class="ib"'+(go?' data-go="'+go+'"':'')+'>'
+  +(b?'<span class="bd">'+b+'</span>':'')+I(k)+'</div>';
+
+const P = {};
+P.today=()=>({
+  tab:1,
+  body:hdEl('晚好，机主','<span class="dot"></span>监督中 · 已采集 38 次',
+    ibEl('bell',1,'alerts')+ibEl('gear',null,'settings'))
+  +'<div class="hero"><div class="tp">'
+  +'<span class="live"><i></i>监督运行中</span>'
+  +'<span class="n">2026年10月16日 周五</span></div>'
+  +'<div class="mets"><div class="met">'
+  +'<div class="v">3<em>时</em>12<em>分</em></div>'
+  +'<div class="l">今日屏幕时间 <span class="dlt up">+18%</span></div></div>'
+  +'<div class="met"><div class="v">12<em>分钟</em></div>'
+  +'<div class="l">知乎连续</div></div></div>'
+  +'<div class="hc"><i style="height:32%"></i><i style="height:48%"></i>'
+  +'<i style="height:26%"></i><i style="height:61%"></i>'
+  +'<i style="height:44%"></i><i style="height:72%"></i>'
+  +'<i style="height:38%"></i><i style="height:55%"></i>'
+  +'<i style="height:83%"></i><i style="height:66%"></i>'
+  +'<i class="f" style="height:94%"></i><i style="height:47%"></i></div>'
+  +'<div class="trk"><i style="width:64%"></i>'
+  +'<span class="mk" style="left:75%"></span></div>'
+  +'<div class="lg"><span>已用 3时12分</span><span>目标 5小时</span></div></div>'
+  +secEl('正在生效','管理规则','rules')
+  +'<div class="c t">'
+  +liEl('学','background:var(--accD);color:var(--acc)','学习时段',
+    '20:00 – 22:30 · 还剩 40 分钟','rule-detail','<span class="tg ac">生效中</span>')
+  +liEl('知','background:var(--warnD);color:var(--warn)','知乎使用提醒',
+    '连续 12 分钟 · 10 分钟后复查','rule-detail','<span class="tg wr">待触发</span>')
+  +'</div>'
+  +secEl('今天发生','全部','statistics')
+  +'<div class="c t">'
+  +liEl('知','background:#252b3a;color:#a8b2cc','知乎','21:28 – 21:40','app-detail','<div class="e">12 分</div>')
+  +liEl('微','background:#1c3529;color:#7fd6a8','微信','21:11 – 21:20','app-detail','<div class="e">9 分</div>')
+  +liEl('贴','background:#2d2438;color:#bba6e8','贴吧','20:52 – 21:02','app-detail','<div class="e">10 分</div>')
+  +'</div>'
+  +secEl('它最近做了什么')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','已发送提醒',
+    '20:00 · 请完成：整理项目报告','timeline','<div class="e">已发</div>')
+  +liEl(I('clock'),'background:var(--sf3);color:var(--dim)','下一次检查',
+    '21:52 · 如果还在知乎就提醒','rules','<div class="e">待</div>')
+  +'</div>'
+});
+P.chat=()=>({
+  tab:2,
+  body:hdEl('对话','本地模型未配置 · 使用你设置的端点',ibEl('plus',null,'ai-review'))
+  +'<div class="chat">'
+  +S.chatMsgs.map(m=>{
+    if(m.t==='a') return '<div class="m a">'+m.v+'</div>';
+    if(m.t==='u') return '<div class="m u">'+m.v+'</div>';
+    if(m.t==='s') return '<div class="m s">'+m.v+'</div>';
+    if(m.t==='step') return '<div class="step"><div class="h">'
+      +'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>已执行 · 1 步</div>'
+      +m.v+'</div>';
+    return '';
+  }).join('')
+  +'</div>',
+  comp:'<div class="chips">'
+  +'<div class="chip" data-q="今晚计划怎么安排？">今晚计划</div>'
+  +'<div class="chip" data-q="我今天用了多久？">我用了多久</div>'
+  +'<div class="chip" data-q="帮我拦住短视频">拦住短视频</div>'
+  +'<div class="chip" data-q="打开执行沙箱">跑个命令</div>'
+  +'</div>'
+  +'<div class="box"><input id="ci" placeholder="说点什么，或让我做件事…" '
+  +'onkeydown="if(event.key===\'Enter\')sendMsg()">'
+  +'<div class="go" onclick="sendMsg()">'+I('send')+'</div></div>'
+});P.alerts=()=>({
+  tab:3,
+  body:hdEl('提醒','2 条规则 · 1 条待处理',ibEl('plus',null,'rule-new'))
+  +secEl('待处理')
+  +'<div class="c" style="border-color:var(--ln2)">'
+  +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:9px">'
+  +'<span class="tg wr">待查看</span>'
+  +'<span style="font-size:10px;color:var(--dim2)">来自监督提醒 · 21:31</span></div>'
+  +'<div style="font-size:13.5px;line-height:1.62;color:var(--fg2)">'
+  +'“我在查工作资料，十分钟后再提醒。”</div>'
+  +'<div class="btnrow"><div class="btn" data-act="read">标记已查看</div>'
+  +'<div class="btn" data-go="reply-detail">查看详情</div>'
+  +'<div class="btn" data-go="ai-policy">用作策略草案</div></div>'
+  +'<div class="ann"><b>「已查看」不等于任务完成</b>，也不代表规则改了。'
+  +'「用作策略草案」只把原文预填到草案页，仍要你自己生成、预览、确认。</div>'
+  +'</div>'
+  +secEl('规则','管理','rules')
+  +'<div class="c t">'
+  +liEl('学','background:var(--accD);color:var(--acc)','学习时段',
+    '每日 20:00 – 22:30 · 任务提醒','rule-detail')
+  +liEl('知','background:var(--warnD);color:var(--warn)','知乎使用提醒',
+    '应用匹配时提醒 · 冷却 10 分钟','rule-detail')
+  +liEl('停','background:var(--sf3);color:var(--dim)','刷贴吧提醒',
+    '已停用','rule-detail','<span class="tg mu">停用</span>')
+  +'</div>'
+  +secEl('最近通知','全部','timeline')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--sf3);color:var(--dim2)','请完成：整理项目报告',
+    '20:00 已发送','timeline','<div class="e">已发</div>')
+  +liEl(I('check'),'background:var(--sf3);color:var(--dim2)','你正在使用知乎',
+    '21:31 已发送','timeline','<div class="e">已发</div>')
+  +'</div>'
+});
+P.statistics=()=>({
+  tab:4,
+  body:hdEl('统计','本周 · 屏幕时间',ibEl('cal',null,null))
+  +'<div class="c">'
+  +'<div style="display:flex;justify-content:space-between;align-items:baseline">'
+  +'<div><div style="font-size:27px;font-weight:700;letter-spacing:-1px;'
+  +'font-variant-numeric:tabular-nums">21<em style="font-size:12.5px;'
+  +'font-style:normal;color:var(--dim);font-weight:500;margin-left:3px">时 47 分</em></div>'
+  +'<div style="font-size:10.5px;color:var(--dim);margin-top:5px">日均 3 时 6 分</div></div>'
+  +'<span class="dlt dn">较上周 -12%</span></div>'
+  +'<div class="bars">'
+  +'<div class="b"><i style="height:58%"></i><span>一</span></div>'
+  +'<div class="b"><i style="height:74%"></i><span>二</span></div>'
+  +'<div class="b"><i style="height:41%"></i><span>三</span></div>'
+  +'<div class="b"><i style="height:86%"></i><span>四</span></div>'
+  +'<div class="b"><i style="height:63%"></i><span>五</span></div>'
+  +'<div class="b"><i style="height:38%"></i><span>六</span></div>'
+  +'<div class="b act"><i style="height:69%"></i><span>日</span></div></div></div>'
+  +secEl('应用','全部','apps-usage')
+  +'<div class="c t">'
+  +liEl('知','background:#252b3a;color:#a8b2cc','知乎','日均 52 分 · 打开 14 次','app-detail')
+  +liEl('微','background:#1c3529;color:#7fd6a8','微信','日均 38 分 · 打开 31 次','app-detail')
+  +liEl('贴','background:#2d2438;color:#bba6e8','贴吧','日均 27 分 · 打开 9 次','app-detail')
+  +'</div>'
+  +secEl('限制工具')
+  +'<div class="c t">'
+  +liEl(I('layers'),'background:var(--sf3);color:var(--fg2)','应用屏蔽','按应用设时长上限','apps-block')
+  +liEl(I('layers'),'background:var(--sf3);color:var(--fg2)','分组屏蔽','按分组批量限制','groups')
+  +liEl(I('play'),'background:var(--sf3);color:var(--fg2)','短视频限制','自动返回','shorts')
+  +liEl(I('lock'),'background:var(--sf3);color:var(--fg2)','网站屏蔽','按域名','websites')
+  +liEl(I('shield'),'background:var(--sf3);color:var(--fg2)','家长控制','访问保护与不可见模式','parental')
+  +'</div>'
+});
+P.caps=()=>({
+  tab:5,
+  body:hdEl('能力','它能做什么 · 需要你同意什么')
+  +secEl('Shizuku')
+  +'<div class="c">'
+  +liEl(I('shield'),'background:var(--accD);color:var(--acc)','Shizuku',
+    '已连接 · 可代你授予本应用权限','shizuku','<span class="tg ok">已就绪</span>')
+  +'<div class="trk" style="margin-top:4px">'
+  +'<i style="width:100%;background:linear-gradient(90deg,#5fd8ac,#8ee6c0)"></i></div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px">'
+  +'<div style="background:var(--sf2);border-radius:11px;padding:9px 11px">'
+  +'<div style="font-size:9.5px;color:var(--dim2)">后端 UID</div>'
+  +'<div style="font-size:13px;font-weight:650;margin-top:3px;'
+  +'font-family:ui-monospace,Consolas,monospace">2000 '
+  +'<span style="font-size:9.5px;color:var(--dim);font-family:inherit">shell</span></div></div>'
+  +'<div style="background:var(--sf2);border-radius:11px;padding:9px 11px">'
+  +'<div style="font-size:9.5px;color:var(--dim2)">服务版本</div>'
+  +'<div style="font-size:13px;font-weight:650;margin-top:3px;'
+  +'font-family:ui-monospace,Consolas,monospace">13.6.0</div></div></div>'
+  +'<div class="ann"><b>Shizuku 不能给你开机自启。</b>每次重启手机后都要你手动重开一次。'
+  +'Jiii 的开机恢复是它自己的 <code>BOOT_COMPLETED</code> 做的，和 Shizuku 无关。</div>'
+  +'</div>'
+  +secEl('Jiii 现在持有','权限','perms')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','使用情况访问','识别当前前台应用','perms','<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','通知权限','显示提醒','perms','<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','悬浮窗','用于已有应用限制','perms','<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','精确闹钟','按点提醒','perms','<span class="tg ok">已授予</span>')
+  +liEl(I('info'),'background:var(--warnD);color:var(--warn)','勿扰访问','需你在系统设置里手动开启','dnd-help','<span class="tg wr">待办</span>')
+  +'</div>'
+  +secEl('执行沙箱')
+  +'<div class="c t">'
+  +liEl(I('layers'),'background:var(--sf3);color:var(--dim)','Linux 环境','Alpine · 研究中','sandbox','<span class="tg mu">未启用</span>')
+  +liEl(I('file'),'background:var(--sf3);color:var(--dim)','可访问目录','会话工作目录挂载','sandbox')
+  +'</div>'
+  +secEl('AI 连接')
+  +'<div class="c t">'
+  +liEl(I('sparkle'),'background:var(--warnD);color:var(--warn)','端点与模型','尚未配置 · 密钥只留本次页面','ai-cfg')
+  +liEl(I('file'),'background:var(--sf3);color:var(--fg2)','AI 近期复盘','分析并给建议','ai-review')
+  +liEl(I('sparkle'),'background:var(--sf3);color:var(--fg2)','AI 策略草案','自然语言转规则','ai-policy')
+  +'</div>'
+});P.rules=()=>({
+  body:hd2El('监督与提醒','<div class="ib" data-go="rule-new">'+I('plus')+'</div>')
+  +'<div class="c"><div class="li nb" style="padding:2px">'
+  +'<div class="bt"><div class="t">启用监督</div>'
+  +'<div class="s">关闭后不再观察、不再提醒</div></div>'+swEl('strict')+'</div></div>'
+  +secEl('所需权限','设置','perms')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','使用情况访问','','perms','<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','通知权限','','perms','<span class="tg ok">已授予</span>')
+  +'</div>'
+  +secEl('规则 (3)')
+  +'<div class="c t">'
+  +liEl('学','background:var(--accD);color:var(--acc)','学习时段','每日 20:00 – 22:30 · 任务提醒','rule-detail')
+  +liEl('知','background:var(--warnD);color:var(--warn)','知乎使用提醒','应用匹配时提醒 · 冷却 10 分钟','rule-detail')
+  +liEl('停','background:var(--sf3);color:var(--dim)','刷贴吧提醒','已停用','rule-detail','<span class="tg mu">停用</span>')
+  +'</div>'
+  +secEl('当前观察')
+  +'<div class="c"><div style="font-size:12.5px;color:var(--fg2);line-height:1.7">'
+  +'前台应用 <b style="color:var(--acc)">知乎</b> · 已持续 12 分钟<br>'
+  +'<span style="font-size:11px;color:var(--dim)">约 5 秒采样 · 记录可能中断</span></div></div>'
+  +secEl('观察时间线','全部','timeline-obs')
+  +'<div class="c"><div style="font-size:11.5px;color:var(--dim);line-height:1.95">'
+  +'21:42 知乎 · usage_event<br>21:40 未知 · foreground_unknown<br>'
+  +'21:38 微信 · usage_event<br>21:28 知乎 · usage_event</div></div>'
+  +secEl('操作记录')
+  +'<div class="c"><div style="font-size:11.5px;color:var(--dim);line-height:1.95">'
+  +'21:31 allow · 知乎使用提醒<br>20:04 snooze · 学习时段</div></div>'
+});
+P['rule-detail']=()=>({
+  body:hd2El('学习时段','<div class="ib" data-go="rule-edit">'+I('plus')+'</div>')
+  +'<div class="c">'
+  +'<div style="display:flex;gap:8px;margin-bottom:12px">'
+  +'<span class="tg ac">生效中</span><span class="tg mu">任务提醒</span></div>'
+  +'<div style="font-size:13.5px;color:var(--fg2);line-height:1.7">'
+  +'每日 <b style="color:var(--fg)">20:00 – 22:30</b><br>'
+  +'剩余 <b style="color:var(--acc)">40 分钟</b></div>'
+  +'<div class="btnrow"><div class="btn" data-go="rule-edit">编辑</div>'
+  +'<div class="btn" data-act="pause">暂停 10 分钟</div>'
+  +'<div class="btn d" data-act="del">删除</div></div></div>'
+  +secEl('这条规则的记录')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--sf3);color:var(--dim2)','已发送提醒',
+    '今天 20:00 · 请完成：整理项目报告','timeline','<div class="e">已发</div>')
+  +liEl(I('clock'),'background:var(--sf3);color:var(--dim2)','延后',
+    '今天 20:04 · 延后 10 分钟',null,'<div class="e">10 分</div>')
+  +'</div>'
+  +secEl('规则版本')
+  +'<div class="c"><div style="font-size:11px;color:var(--acc);'
+  +'font-family:ui-monospace,Consolas,monospace;line-height:1.7;word-break:break-all">'
+  +'fd54265b-2f9c-4f9e-bb03-8dcc40c4cc4c</div>'
+  +'<div style="font-size:11px;color:var(--dim2);margin-top:10px;line-height:1.65">'
+  +'规则任何字段变化都会换版本。旧版本通知上的按钮不会影响新规则。</div></div>'
+});
+P['rule-edit']=()=>({
+  body:hd2El('编辑规则','<div class="btn p" data-act="save">保存</div>')
+  +'<div class="fld"><label>类型</label><div class="seg">'
+  +'<div class="on" data-seg="rule:task">任务提醒</div>'
+  +'<div data-seg="rule:avoid">应用提醒</div></div></div>'
+  +'<div class="fld"><label>标题</label><input class="in" value="学习时段"></div>'
+  +'<div class="fld"><label>目标应用</label>'
+  +'<div class="in" data-go="app-picker" style="cursor:pointer;color:var(--dim)">未选择（任务提醒不需要）</div></div>'
+  +'<div class="fld"><label>开始时间</label><input class="in" value="20:00"></div>'
+  +'<div class="fld"><label>结束时间</label><input class="in" value="22:30"></div>'
+  +'<div class="fld"><label>冷却时间（分钟）</label><input class="in" value="10"></div>'
+  +'<div class="c"><div class="li nb" style="padding:2px">'
+  +'<div class="bt"><div class="t">启用这条规则</div>'
+  +'<div class="s">保存后立即生效</div></div>'+swEl('strict')+'</div></div>'
+  +'<div class="ann i">修改规则会清除它的过时状态，并生成新的 <code>ruleVersion</code>。'
+  +'旧提醒上的按钮不会再影响这条规则。</div>'
+  +'<div class="btnrow"><div class="btn d" data-act="del">删除规则</div></div>'
+});
+P['rule-new']=()=>({
+  body:hd2El('新建规则','<div class="btn p" data-act="save">保存</div>')
+  +'<div class="fld"><label>类型</label><div class="seg">'
+  +'<div class="on" data-seg="rule:task">任务提醒</div>'
+  +'<div data-seg="rule:avoid">应用提醒</div></div></div>'
+  +'<div class="fld"><label>标题</label><input class="in" placeholder="例如 学习时段"></div>'
+  +'<div class="fld"><label>目标应用</label>'
+  +'<div class="in" data-go="app-picker" style="cursor:pointer;color:var(--dim)">选择应用</div></div>'
+  +'<div class="fld"><label>开始时间</label><input class="in" placeholder="20:00"></div>'
+  +'<div class="fld"><label>结束时间</label><input class="in" placeholder="22:30"></div>'
+  +'<div class="fld"><label>冷却时间（分钟）</label><input class="in" value="10"></div>'
+  +'<div class="c"><div class="li nb" style="padding:2px">'
+  +'<div class="bt"><div class="t">启用这条规则</div>'
+  +'<div class="s">保存后立即生效</div></div>'+swEl('vib')+'</div></div>'
+  +'<div class="ann i">新增规则不会自动强屏蔽，也不会改变原有 Mindful 限制。</div>'
+});
+P['app-picker']=()=>({
+  body:hd2El('选择应用','<div class="btn p" data-back="1">完成</div>')
+  +'<input class="in" placeholder="搜索应用…" style="margin-bottom:12px">'
+  +'<div class="c t">'
+  +liEl('知','background:#252b3a;color:#a8b2cc','知乎','com.zhihu.android',null,'<span class="tg ac">已选</span>')
+  +liEl('微','background:#1c3529;color:#7fd6a8','微信','com.tencent.mm',null,'<span class="tg mu">未选</span>')
+  +liEl('贴','background:#2d2438;color:#bba6e8','贴吧','com.huanchengfly.tieba.post',null,'<span class="tg mu">未选</span>')
+  +liEl('B','background:#3a2424;color:#e8a6a6','哔哩哔哩','tv.danmaku.bili',null,'<span class="tg mu">未选</span>')
+  +liEl('番','background:#243040;color:#a6c4e8','番组计划','com.czy0729.bangumi',null,'<span class="tg mu">未选</span>')
+  +liEl('E','background:#243040;color:#a6c4e8','欧几里得','com.hil_hk.euclidea',null,'<span class="tg mu">未选</span>')
+  +'</div>'
+  +'<div class="ann i">手填包名也可以。只选中的应用会进入 AI 请求范围。</div>'
+});P['reply-detail']=()=>({
+  body:hd2El('通知回复')
+  +'<div class="c">'
+  +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:11px">'
+  +'<span class="tg wr">待查看</span>'
+  +'<span style="font-size:10px;color:var(--dim2)">来自监督提醒 · 21:31</span></div>'
+  +'<div style="font-size:14.5px;line-height:1.7;color:var(--fg);'
+  +'background:var(--sf2);border-radius:12px;padding:13px 15px">'
+  +'“我在查工作资料，十分钟后再提醒。”</div>'
+  +'<div class="btnrow"><div class="btn" data-act="read">标记已查看</div>'
+  +'<div class="btn p" data-go="ai-policy">用作策略草案</div></div></div>'
+  +'<div class="ann">回复仅保存在本机；未调整规则、未发送 AI。'
+  +'<b>「已查看」只表示看过说明</b>，不代表任务完成、规则改变或 AI 已处理。</div>'
+  +'<div class="ann i">最多保留 50 条回复，未读不会静默丢弃。'
+  +'这里只显示收到的说明，<b>不是持续聊天</b>。</div>'
+  +secEl('原文来源')
+  +'<div class="c t">'
+  +liEl('学','background:var(--accD);color:var(--acc)','学习时段','规则版本 fd54265b…','rule-detail')
+  +liEl(I('clock'),'background:var(--sf3);color:var(--dim)','收到时间','2026-10-16 21:31',null,'<div class="e">21:31</div>')
+  +'</div>'
+});
+P['ai-policy']=()=>({
+  body:hd2El('AI 策略草案')
+  +'<div class="c"><div style="font-size:12.5px;color:var(--dim);line-height:1.7">'
+  +'描述你的目标，它会生成一份<b style="color:var(--fg2)">停用状态</b>的规则草案，'
+  +'预览后由你确认才写入。</div></div>'
+  +'<div class="fld"><label>你的目标</label>'
+  +'<textarea class="in" rows="4" style="resize:none;line-height:1.6">'
+  +'我在查工作资料，十分钟后再提醒。</textarea></div>'
+  +'<div class="fld"><label>允许应用</label>'
+  +'<div class="in" data-go="app-picker" style="cursor:pointer">已选 3 个 · 知乎、微信、贴吧</div></div>'
+  +'<div class="c"><div class="li" style="padding:2px 2px 12px">'
+  +'<div class="bt"><div class="t">附带本地保留记录计数</div>'
+  +'<div class="s">仅本次页面 · 改变范围会作废旧草案</div></div>'+swEl('notif')+'</div>'
+  +'<div class="li nb" style="padding:2px">'
+  +'<div class="bt"><div class="t">查看实际发送预览</div>'
+  +'<div class="s">发送前会重新读取当前安排</div></div>'
+  +'<svg class="chev" viewBox="0 0 24 24">'+SV.chev+'</svg></div></div>'
+  +'<div class="btnrow"><div class="btn p" data-go="ai-preview">生成草案预览</div>'
+  +'<div class="btn g" data-act="cancel">取消</div></div>'
+  +'<div class="ann i">密钥只在本次页面内存中，不保存、不跨页传递。'
+  +'新规则默认<b>停用</b>，需要你到监督页手动启用。</div>'
+});
+P['ai-preview']=()=>({
+  body:hd2El('预览草案','<div class="btn p" data-act="commit">确认写入</div>')
+  +'<div class="ann ok"><b>这是预览，还没写入。</b>确认后新增规则仍是停用状态。</div>'
+  +secEl('将新增 1 条规则')
+  +'<div class="c">'
+  +'<div class="li nb" style="padding:0 0 12px">'
+  +'<div class="ic" style="background:var(--warnD);color:var(--warn)">新</div>'
+  +'<div class="bt"><div class="t">知乎连续使用提醒</div>'
+  +'<div class="s">应用提醒 · 冷却 10 分钟 · 停用</div></div></div>'
+  +'<div style="margin-top:12px;font-size:11.5px;color:var(--dim);line-height:1.9">'
+  +'类型 <b style="color:var(--fg2)">avoidApp</b><br>'
+  +'包名 <b style="color:var(--fg2)">com.zhihu.android</b><br>'
+  +'时段 <b style="color:var(--fg2)">22:00 – 23:00</b><br>'
+  +'启用 <b style="color:var(--warn)">false</b></div></div>'
+  +secEl('上下文（会发给 AI 的）')
+  +'<div class="c"><div style="font-size:11px;font-family:ui-monospace,Consolas,monospace;'
+  +'color:var(--dim);line-height:1.85;word-break:break-all">'
+  +'{ "goal": "我在查工作资料…",<br>&nbsp;&nbsp;"nowMs": 1792155728242,<br>'
+  +'&nbsp;&nbsp;"allowedPackages": ["com.zhihu.android", …] }</div>'
+  +'<div style="font-size:11px;color:var(--dim2);margin-top:11px;line-height:1.65">'
+  +'不含原始记录、ID、正文或未允许的包。</div></div>'
+  +'<div class="btnrow"><div class="btn d" data-back="1">返回修改</div></div>'
+});
+P['ai-review']=()=>({
+  body:hd2El('AI 近期复盘')
+  +'<div class="c"><div style="font-size:12.5px;color:var(--dim);line-height:1.7">'
+  +'描述近期安排与目标，点击分析后获取复盘和下一步建议。'
+  +'<b style="color:var(--fg2)">建议由你选择</b>，不会自动写规则或启用监督。</div></div>'
+  +'<div class="fld"><label>近期安排与目标</label>'
+  +'<textarea class="in" rows="3" style="resize:none;line-height:1.6">'
+  +'这周想在下班后学两小时，但总被知乎打断。</textarea></div>'
+  +'<div class="fld"><label>允许应用</label>'
+  +'<div class="in" data-go="app-picker" style="cursor:pointer">已选 3 个</div></div>'
+  +'<div class="c"><div class="li nb" style="padding:2px">'
+  +'<div class="bt"><div class="t">附带本地保留记录计数</div>'
+  +'<div class="s">仅本次页面</div></div>'+swEl('notif')+'</div></div>'
+  +'<div class="btnrow"><div class="btn p" data-act="analyze">分析并给出建议</div></div>'
+  +secEl('上次结果')
+  +'<div class="c">'
+  +'<div style="font-size:12.5px;color:var(--fg2);line-height:1.75">'
+  +'<b style="color:var(--acc)">摘要</b><br>本周你在知乎的连续使用集中在 20:00–22:30，'
+  +'平均单次 11 分钟，共 14 次。</div>'
+  +'<div style="font-size:12.5px;color:var(--fg2);line-height:1.75;margin-top:12px">'
+  +'<b style="color:var(--acc)">限制</b><br>我没有屏幕内容，不能判断你在做什么，'
+  +'只能给出时长和切换次数。</div>'
+  +'<div style="font-size:12.5px;color:var(--fg2);line-height:1.75;margin-top:12px">'
+  +'<b style="color:var(--acc)">建议</b><br>在学习时段对知乎加一条应用提醒。</div>'
+  +'<div class="btnrow"><div class="btn p" data-go="ai-policy">以此生成规则草案</div></div>'
+  +'<div style="font-size:11px;color:var(--dim2);margin-top:11px;line-height:1.65">'
+  +'仅进入草案页面；仍需你重新填写密钥、显式生成并确认后才新增停用规则。</div></div>'
+});
+P.timeline=()=>({
+  body:hd2El('通知历史')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--sf3);color:var(--dim2)','请完成：整理项目报告',
+    '20:00 · 学习时段','rule-detail','<div class="e">已发</div>')
+  +liEl(I('check'),'background:var(--sf3);color:var(--dim2)','你正在使用知乎',
+    '21:31 · 知乎使用提醒','rule-detail','<div class="e">已发</div>')
+  +liEl(I('clock'),'background:var(--sf3);color:var(--dim2)','你正在使用知乎',
+    '昨天 22:14 · 知乎使用提醒','rule-detail','<div class="e">已发</div>')
+  +'</div>'
+  +secEl('收到的回复','','reply-detail')
+  +'<div class="c t">'
+  +liEl(I('chat'),'background:var(--warnD);color:var(--warn)','“我在查工作资料…”',
+    '21:31 · 待查看','reply-detail','<span class="tg wr">待查看</span>')
+  +'</div>'
+});
+P['timeline-obs']=()=>({
+  body:hd2El('观察时间线')
+  +'<div class="ann i">约 <b>5 秒采样</b>，最多保留 200 条，记录可能中断。'
+  +'未知或无记录<b>不是未使用</b>。</div>'
+  +'<div class="c"><div style="font-size:11.5px;color:var(--dim);line-height:2.1">'
+  +['21:42 知乎 · usage_event','21:40 未知 · foreground_unknown',
+    '21:38 微信 · usage_event','21:28 知乎 · usage_event',
+    '21:20 启动器 · usage_event','21:11 微信 · usage_event',
+    '20:52 贴吧 · usage_event','20:00 服务启动 · service_started']
+  .join('<br>')+'</div></div>'
+});P.perms=()=>({
+  body:hd2El('权限')
+  +'<div class="ann i">逐项真实状态。不会显示虚假的「已获得全部权限」。</div>'
+  +secEl('Jiii 持有的权限')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','使用情况访问','识别当前前台应用',null,'<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','通知权限','显示提醒',null,'<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','悬浮窗','用于已有应用限制',null,'<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','精确闹钟','按点提醒',null,'<span class="tg ok">已授予</span>')
+  +liEl(I('info'),'background:var(--warnD);color:var(--warn)','勿扰访问','需系统设置手动开启','dnd-help','<span class="tg wr">待办</span>')
+  +liEl(I('x'),'background:var(--sf3);color:var(--dim)','VPN','仅原产品功能需要',null,'<span class="tg mu">未授予</span>')
+  +'</div>'
+  +secEl('无障碍与通知访问')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','无障碍服务','识别页面控件',null,'<span class="tg ok">已启用</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','通知访问','读取通知并批量概括',null,'<span class="tg ok">已启用</span>')
+  +'</div>'
+  +secEl('通过 Shizuku 授予','Shizuku 页','shizuku')
+  +'<div class="c"><div style="font-size:12.5px;color:var(--dim);line-height:1.7">'
+  +'Shizuku 可以代你授予上面那些权限，免去逐个进系统设置。'
+  +'<b style="color:var(--fg2)">但每次重启手机后都要先重开 Shizuku。</b></div></div>'
+});
+P['dnd-help']=()=>({
+  body:hd2El('开启勿扰访问')
+  +'<div class="c">'
+  +'<div style="font-size:12.5px;color:var(--fg2);line-height:1.9">'
+  +'这个权限 <b style="color:var(--warn)">无法通过 ADB 或 Shizuku 授予</b>，只能手动开。路径：</div>'
+  +'<div style="font-size:12.5px;color:var(--dim);line-height:2.1;margin-top:12px;'
+  +'background:var(--sf2);border-radius:12px;padding:13px 15px">'
+  +'1. 打开系统设置<br>2. 通知与状态栏<br>3. 勿扰<br>'
+  +'4. 通知策略访问<br>5. 找到「Jiii 监督助手（开发版）」<br>6. 打开</div>'
+  +'<div class="btnrow"><div class="btn p" data-act="open-setting">打开系统设置</div>'
+  +'<div class="btn" data-act="recheck">重新检查</div></div></div>'
+  +'<div class="ann i">为什么需要它：提醒才能在勿扰模式下压过静音。'
+  +'不开也能用，只是提醒可能被系统静音。</div>'
+});
+P.shizuku=()=>({
+  body:hd2El('Shizuku')
+  +'<div class="c">'
+  +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:13px">'
+  +'<span class="tg ok">● 已连接</span>'
+  +'<span style="font-size:10.5px;color:var(--dim2)">v13.6.0.r1086</span></div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+  +'<div style="background:var(--sf2);border-radius:11px;padding:10px 12px">'
+  +'<div style="font-size:9.5px;color:var(--dim2)">后端 UID</div>'
+  +'<div style="font-size:13px;font-weight:650;margin-top:4px;'
+  +'font-family:ui-monospace,Consolas,monospace">2000 <span style="font-size:9.5px;'
+  +'color:var(--dim);font-family:inherit">shell</span></div></div>'
+  +'<div style="background:var(--sf2);border-radius:11px;padding:10px 12px">'
+  +'<div style="font-size:9.5px;color:var(--dim2)">权限</div>'
+  +'<div style="font-size:13px;font-weight:650;margin-top:4px">已授权 Jiii</div></div></div>'
+  +'</div>'
+  +secEl('可以代你授予')
+  +'<div class="c t">'
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','通知提醒','显示任务与应用使用提醒','g-notif','<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','使用情况访问','识别当前使用的应用','g-usage','<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','悬浮窗','用于已有应用限制功能','g-overlay','<span class="tg ok">已授予</span>')
+  +liEl(I('check'),'background:var(--okD);color:var(--ok)','精确闹钟','用于已有精确时间安排','g-alarm','<span class="tg ok">已授予</span>')
+  +'</div>'
+  +'<div class="ann"><b>Shizuku 不提供开机自启。</b>非 root 运行下，'
+  +'每次手机重启后都需要你手动重新启动 Shizuku。<br>'
+  +'Jiii 自己的开机恢复靠 <code>BOOT_COMPLETED</code>，与 Shizuku 无关。</div>'
+  +'<div class="ann i"><b>关于「不支持」</b>：如果某项显示不支持，意思是'
+  +'<b>这套系统无需/无法通过 Shizuku 授予它</b>，请改用系统设置——'
+  +'不代表手机不支持这个功能。</div>'
+  +secEl('状态')
+  +'<div class="c t">'
+  +liEl(I('shield'),'background:var(--sf3);color:var(--fg2)','重新检测','刷新 binder 与授权状态','shizuku')
+  +liEl(I('info'),'background:var(--sf3);color:var(--fg2)','打开 Shizuku 应用','用于重新启动服务',null,'<span class="tg mu">外部</span>')
+  +'</div>'
+});
+const GNAMES={'g-notif':'通知提醒','g-usage':'使用情况访问','g-overlay':'悬浮窗','g-alarm':'精确闹钟'};
+['g-notif','g-usage','g-overlay','g-alarm'].forEach(function(k){
+  P[k]=function(){return {body:hd2El(GNAMES[k])
+    +'<div class="c"><div class="li nb" style="padding:0">'
+    +'<div class="ic" style="background:var(--okD);color:var(--ok)">'+I('check')+'</div>'
+    +'<div class="bt"><div class="t">已授予</div>'
+    +'<div class="s">刚刚通过 Shizuku 完成 · 已重新读取实际权限</div></div></div>'
+    +'<div class="btnrow"><div class="btn" data-go="perms">去权限页看状态</div></div></div>'
+    +'<div class="ann ok"><b>不是靠命令返回 0 判断的。</b>'
+    +'执行后会重新查询 Android 里的真实权限，只有真为 granted 才显示已授予。</div>'
+    +'<div class="ann i">这个操作只作用于 <b>Jiii 自己</b>。不接受包名、UID 或任意命令。</div>'};};
+});
+P.sandbox=()=>({
+  body:hd2El('执行沙箱')
+  +'<div class="ann"><b>沙箱不是强安全边界。</b>里面的命令仍可能读到你给它的目录。'
+  +'所以每次执行前都会告诉你它要做什么、能碰到什么。</div>'
+  +secEl('环境')
+  +'<div class="c t">'
+  +liEl(I('layers'),'background:var(--sf3);color:var(--dim)','Linux 环境','Alpine · 尚未启用',null,'<span class="tg mu">未启用</span>')
+  +liEl(I('file'),'background:var(--sf3);color:var(--dim)','会话工作目录','命令只能在这里读写',null,'<span class="tg mu">—</span>')
+  +'</div>'
+  +secEl('执行策略')
+  +'<div class="c"><div style="font-size:12.5px;color:var(--dim);line-height:1.9">'
+  +'超时上限 <b style="color:var(--fg2)">固定</b><br>'
+  +'输出上限 <b style="color:var(--fg2)">固定</b><br>不会留下子进程<br>'
+  +'不会用 <code style="background:var(--sf2);padding:1px 5px;border-radius:4px;'
+  +'font-size:11px">sh -c</code> 拼命令</div></div>'
+  +'<div class="ann i">设备能力（日历、剪贴板、通知等）单独授权，不随沙箱一起放开。</div>'
+});
+P['ai-cfg']=()=>({
+  body:hd2El('AI 端点与模型','<div class="btn p" data-act="save">保存</div>')
+  +'<div class="fld"><label>完整端点 URL</label>'
+  +'<input class="in" placeholder="https://…/v1/chat/completions"></div>'
+  +'<div class="fld"><label>模型</label><input class="in" placeholder="例如 gpt-4o-mini"></div>'
+  +'<div class="fld"><label>密钥（不保存）</label>'
+  +'<input class="in" type="password" placeholder="只在本次页面内存中"></div>'
+  +'<div class="ann i">保存只写端点与模型，<b>不联网</b>。密钥不会写入磁盘、不跨页传递。'
+  +'保存后如果页面已打开，需退出重进才载入。</div>'
+  +'<div class="ann">只接受 HTTPS、无 userinfo/fragment。'
+  +'<code>apiKey</code> 之类的字段不会进入配置文件。</div>'
+});P['apps-usage']=()=>({
+  body:hd2El('全部应用')
+  +'<input class="in" placeholder="搜索应用…" style="margin-bottom:12px">'
+  +'<div class="c t">'
+  +liEl('知','background:#252b3a;color:#a8b2cc','知乎','52 分 / 天','app-detail')
+  +liEl('B','background:#3a2424;color:#e8a6a6','哔哩哔哩','41 分 / 天','app-detail')
+  +liEl('微','background:#1c3529;color:#7fd6a8','微信','38 分 / 天','app-detail')
+  +liEl('贴','background:#2d2438;color:#bba6e8','贴吧','27 分 / 天','app-detail')
+  +liEl('番','background:#243040;color:#a6c4e8','番组计划','19 分 / 天','app-detail')
+  +liEl('红','background:#3a2424;color:#e8a6a6','Reddit','12 分 / 天','app-detail')
+  +liEl('E','background:#243040;color:#a6c4e8','欧几里得','8 分 / 天','app-detail')
+  +'</div>'
+});
+P['app-detail']=()=>({
+  body:hd2El('知乎')
+  +'<div class="c">'
+  +'<div style="font-size:27px;font-weight:700;letter-spacing:-1px">52'
+  +'<em style="font-size:12.5px;font-style:normal;color:var(--dim);font-weight:500;'
+  +'margin-left:3px">分钟 / 天</em></div>'
+  +'<div style="font-size:10.5px;color:var(--dim);margin-top:5px">'
+  +'本周 6 时 4 分 · 打开 98 次</div></div>'
+  +secEl('每日')
+  +'<div class="c"><div class="bars">'
+  +'<div class="b"><i style="height:62%"></i><span>一</span></div>'
+  +'<div class="b"><i style="height:88%"></i><span>二</span></div>'
+  +'<div class="b"><i style="height:45%"></i><span>三</span></div>'
+  +'<div class="b"><i style="height:71%"></i><span>四</span></div>'
+  +'<div class="b act"><i style="height:59%"></i><span>五</span></div>'
+  +'<div class="b"><i style="height:33%"></i><span>六</span></div>'
+  +'<div class="b"><i style="height:52%"></i><span>日</span></div></div></div>'
+  +secEl('限制这个应用')
+  +'<div class="c t">'
+  +liEl(I('clock'),'background:var(--sf3);color:var(--fg2)','每日时长上限','未设置','app-limit','<div class="e">设置</div>')
+  +liEl(I('layers'),'background:var(--sf3);color:var(--fg2)','加入分组','未加入','groups')
+  +'</div>'
+});
+P['app-limit']=()=>({
+  body:hd2El('每日时长上限','<div class="btn p" data-act="save">保存</div>')
+  +'<div class="fld"><label>上限</label>'
+  +'<div class="seg"><div>15 分</div><div class="on">30 分</div>'
+  +'<div>1 小时</div><div>2 小时</div></div></div>'
+  +'<div class="fld"><label>到达上限时</label>'
+  +'<div class="seg"><div class="on">仅提醒</div><div>阻断打开</div></div></div>'
+  +'<div class="c"><div class="li nb" style="padding:2px">'
+  +'<div class="bt"><div class="t">单次使用上限</div>'
+  +'<div class="s">连续使用超过 20 分钟后提醒</div></div>'+swEl('vib')+'</div></div>'
+  +'<div class="ann i">这是原 Mindful 的限制能力，不是监督规则。'
+  +'它走原生限制模块，和本地监督提醒是两套。</div>'
+});
+P['apps-block']=()=>({
+  body:hd2El('应用屏蔽','<div class="ib" data-go="app-picker">'+I('plus')+'</div>')
+  +'<div class="ann i">按应用设时长上限或直接阻断。这是原 Mindful 能力，保留。</div>'
+  +'<div class="c t">'
+  +liEl('知','background:#252b3a;color:#a8b2cc','知乎','今日 52 分 · 上限 1 小时','app-detail','<span class="tg wr">接近</span>')
+  +liEl('贴','background:#2d2438;color:#bba6e8','贴吧','今日 27 分 · 无限制','app-detail','<span class="tg mu">—</span>')
+  +liEl('B','background:#3a2424;color:#e8a6a6','哔哩哔哩','今日 41 分 · 上限 45 分','app-detail','<span class="tg dn">超出</span>')
+  +'</div>'
+});
+P.groups=()=>({
+  body:hd2El('分组屏蔽','<div class="ib" data-go="group-edit">'+I('plus')+'</div>')
+  +'<div class="ann i">把多个应用编成一组，共用一套限制。</div>'
+  +'<div class="c t">'
+  +liEl(I('layers'),'background:var(--sf3);color:var(--fg2)','娱乐','3 个应用 · 上限 1 小时','group-edit','<span class="tg ac">生效</span>')
+  +liEl(I('layers'),'background:var(--sf3);color:var(--fg2)','社交','4 个应用 · 无限制','group-edit','<span class="tg mu">—</span>')
+  +'</div>'
+});
+P['group-edit']=()=>({
+  body:hd2El('编辑分组','<div class="btn p" data-act="save">保存</div>')
+  +'<div class="fld"><label>分组名称</label><input class="in" value="娱乐"></div>'
+  +secEl('组内应用','添加','app-picker')
+  +'<div class="c t">'
+  +liEl('知','background:#252b3a;color:#a8b2cc','知乎','com.zhihu.android')
+  +liEl('贴','background:#2d2438;color:#bba6e8','贴吧','com.huanchengfly.tieba.post')
+  +liEl('B','background:#3a2424;color:#e8a6a6','哔哩哔哩','tv.danmaku.bili')
+  +'</div>'
+  +secEl('限制')
+  +'<div class="c t">'
+  +liEl(I('clock'),'background:var(--sf3);color:var(--fg2)','每日总时长','1 小时','app-limit','<div class="e">1 小时</div>')
+  +liEl(I('cal'),'background:var(--sf3);color:var(--fg2)','生效时段','全天',null,'<div class="e">全天</div>')
+  +'</div>'
+});
+P.shorts=()=>({
+  body:hd2El('短视频限制')
+  +'<div class="c">'
+  +'<div style="display:flex;justify-content:space-between;align-items:baseline">'
+  +'<div style="font-size:26px;font-weight:700;letter-spacing:-1px">27'
+  +'<em style="font-size:12.5px;font-style:normal;color:var(--dim);font-weight:500;'
+  +'margin-left:3px">分钟</em></div>'
+  +'<span class="tg dn">超出目标</span></div>'
+  +'<div style="font-size:10.5px;color:var(--dim);margin-top:5px">'
+  +'今日 · 触发 3 次自动返回</div></div>'
+  +secEl('已适配的平台')
+  +'<div class="c t">'
+  +liEl('YT','background:#3a2424;color:#e8a6a6','YouTube Shorts','上游已有规则 · 目标版本未实测',null,'<span class="tg mu">待验</span>')
+  +liEl('IG','background:#2d2438;color:#bba6e8','Instagram Reels','上游已有规则 · 目标版本未实测',null,'<span class="tg mu">待验</span>')
+  +liEl('B','background:#243040;color:#a6c4e8','哔哩哔哩','没有实测节点',null,'<span class="tg wr">未适配</span>')
+  +liEl('视','background:#243040;color:#a6c4e8','微信视频号','没有实测节点',null,'<span class="tg wr">未适配</span>')
+  +liEl('书','background:#243040;color:#a6c4e8','小红书','没有实测节点',null,'<span class="tg wr">未适配</span>')
+  +'</div>'
+  +'<div class="ann">B 站 / 视频号 / 小红书<b>没有实测节点</b>，不编造已支持。'
+  +'适配需要逐项拿到真实控件特征并在目标版本验证。</div>'
+});
+P.websites=()=>({
+  body:hd2El('网站屏蔽','<div class="ib" data-act="addweb">'+I('plus')+'</div>')
+  +'<div class="c t">'
+  +liEl('网','background:var(--sf3);color:var(--fg2)','zhihu.com','已屏蔽',null,'<span class="tg ok">生效</span>')
+  +liEl('网','background:var(--sf3);color:var(--fg2)','bilibili.com','已屏蔽',null,'<span class="tg ok">生效</span>')
+  +'</div>'
+  +'<div class="ann i">网站屏蔽在浏览器内生效，依赖无障碍读取地址栏。'
+  +'不是所有浏览器都支持。</div>'
+});
+P.parental=()=>({
+  body:hd2El('家长控制')
+  +'<div class="c t">'
+  +liEl(I('lock'),'background:var(--sf3);color:var(--fg2)','访问保护','打开应用需要生物认证',null,swEl('amoled'))
+  +liEl(I('shield'),'background:var(--sf3);color:var(--fg2)','不可见模式','隐藏入口与通知','invincible')
+  +liEl(I('clock'),'background:var(--sf3);color:var(--fg2)','休眠安排','按时间自动限制','bedtime')
+  +'</div>'
+  +'<div class="ann i">这是原 Mindful 的防绕过能力，保留。和监督提醒互补。</div>'
+});
+P.invincible=()=>({
+  body:hd2El('不可见模式')
+  +'<div class="c t">'
+  +liEl(I('x'),'background:var(--sf3);color:var(--fg2)','隐藏应用图标','从启动器移除',null,swEl('vib'))
+  +liEl(I('bell'),'background:var(--sf3);color:var(--fg2)','隐藏通知内容','锁屏只显示摘要',null,swEl('overlay'))
+  +'</div>'
+  +'<div class="ann">开启后你自己也可能找不到入口。'
+  +'记得保留一条恢复路径（拨号盘代码或快捷方式）。</div>'
+});
+P.bedtime=()=>({
+  body:hd2El('睡眠时间')
+  +'<div class="c t">'
+  +liEl(I('clock'),'background:var(--sf3);color:var(--fg2)','就寝时间','23:30','bedtime-edit','<div class="e">23:30</div>')
+  +liEl(I('clock'),'background:var(--sf3);color:var(--fg2)','起床时间','07:00','bedtime-edit','<div class="e">07:00</div>')
+  +liEl(I('bell'),'background:var(--sf3);color:var(--fg2)','就寝提醒','提前 15 分钟',null,'<div class="e">15 分</div>')
+  +'</div>'
+  +secEl('就寝期间限制')
+  +'<div class="c t">'
+  +liEl('知','background:#252b3a;color:#a8b2cc','知乎','就寝期间阻断')
+  +liEl('B','background:#3a2424;color:#e8a6a6','哔哩哔哩','就寝期间阻断')
+  +'</div>'
+});
+P['bedtime-edit']=()=>({
+  body:hd2El('就寝时间','<div class="btn p" data-act="save">保存</div>')
+  +'<div class="fld"><label>小时</label><input class="in" value="23"></div>'
+  +'<div class="fld"><label>分钟</label><input class="in" value="30"></div>'
+  +'<div class="ann i">就寝期间应用会被阻断，除非它在「允许」列表里。</div>'
+});P.settings=()=>({
+  body:hd2El('设置')
+  +secEl('外观')
+  +'<div class="c t">'
+  +liEl(I('palette'),'background:var(--sf3);color:var(--fg2)','主题模式','跟随系统','set-theme','<div class="e">跟随系统</div>')
+  +liEl(I('palette'),'background:var(--sf3);color:var(--fg2)','主题色','Indigo','set-color','<div class="e">Indigo</div>')
+  +liEl(I('palette'),'background:var(--sf3);color:var(--fg2)','纯黑深色','AMOLED 省电',null,swEl('amoled'))
+  +'</div>'
+  +secEl('默认')
+  +'<div class="c t">'
+  +liEl(I('info'),'background:var(--sf3);color:var(--fg2)','应用语言','中文','set-lang','<div class="e">中文</div>')
+  +liEl(I('home'),'background:var(--sf3);color:var(--fg2)','默认首页','今天','set-hometab','<div class="e">今天</div>')
+  +liEl(I('chart'),'background:var(--sf3);color:var(--fg2)','使用历史保留','90 天','set-history','<div class="e">90 天</div>')
+  +'</div>'
+  +secEl('服务')
+  +'<div class="c t">'
+  +liEl(I('shield'),'background:var(--sf3);color:var(--fg2)','白名单应用','不受限制影响的应用','whitelist')
+  +liEl(I('check'),'background:var(--sf3);color:var(--fg2)','权限','逐项状态','perms','<span class="tg wr">1 待办</span>')
+  +'</div>'
+  +secEl('数据')
+  +'<div class="c t">'
+  +liEl(I('db'),'background:var(--sf3);color:var(--fg2)','备份与恢复','导出 / 导入数据库','set-db')
+  +liEl(I('file'),'background:var(--sf3);color:var(--fg2)','崩溃日志','查看与清除','set-crash')
+  +'</div>'
+  +secEl('关于')
+  +'<div class="c t">'
+  +liEl(I('info'),'background:var(--sf3);color:var(--fg2)','版本与来源','Jiii · GPL-2.0','about','<div class="e">1.2.0</div>')
+  +liEl(I('file'),'background:var(--sf3);color:var(--fg2)','更新日志','每一次改动','changelog')
+  +'</div>'
+});
+P['set-theme']=()=>({body:hd2El('主题模式')
+  +'<div class="c"><div class="seg" style="flex-direction:column;gap:5px">'
+  +'<div>浅色</div><div class="on">跟随系统</div><div>深色</div></div></div>'});
+P['set-color']=()=>({body:hd2El('主题色')
+  +'<div class="c"><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">'
+  +['#8b9aff','#5fd8ac','#ffb85c','#ff7b87','#bba6e8','#7fd6a8','#a8b2cc','#e8a6a6',
+    '#a6c4e8','#e8d6a6'].map((c,i)=>'<div style="height:44px;border-radius:12px;'
+  +'background:'+c+';cursor:pointer;'+(i===0?'box-shadow:0 0 0 2.5px var(--fg)':'')+'"></div>')
+  .join('')+'</div></div>'});
+P['set-lang']=()=>({body:hd2El('应用语言')
+  +'<div class="c t">'
+  +liEl('中','background:var(--accD);color:var(--acc)','中文','',null,'<span class="tg ac">当前</span>')
+  +liEl('EN','background:var(--sf3);color:var(--fg2)','English','')
+  +liEl('日','background:var(--sf3);color:var(--fg2)','日本語','')
+  +'</div>'});
+P['set-hometab']=()=>({body:hd2El('默认首页')
+  +'<div class="c t">'
+  +liEl(I('home'),'background:var(--accD);color:var(--acc)','今天','',null,'<span class="tg ac">当前</span>')
+  +liEl(I('chat'),'background:var(--sf3);color:var(--fg2)','对话','')
+  +liEl(I('chart'),'background:var(--sf3);color:var(--fg2)','统计','')
+  +'</div>'});
+P['set-history']=()=>({body:hd2El('使用历史保留')
+  +'<div class="c"><div class="seg"><div>30 天</div><div class="on">90 天</div>'
+  +'<div>1 年</div><div>永久</div></div></div>'});
+P.whitelist=()=>({body:hd2El('白名单应用','<div class="ib" data-go="app-picker">'+I('plus')+'</div>')
+  +'<div class="ann i">这些应用不受限制影响，也不会触发提醒。</div>'
+  +'<div class="c t">'
+  +liEl('电','background:#1c3529;color:#7fd6a8','电话','com.android.dialer')
+  +liEl('信','background:#1c3529;color:#7fd6a8','信息','com.android.mms')
+  +liEl('闹','background:#1c3529;color:#7fd6a8','时钟','com.android.deskclock')
+  +'</div>'});
+P['set-db']=()=>({body:hd2El('备份与恢复')
+  +'<div class="c t">'
+  +liEl(I('file'),'background:var(--sf3);color:var(--fg2)','导出数据库','保存到文件')
+  +liEl(I('file'),'background:var(--sf3);color:var(--fg2)','导入数据库','从文件恢复')
+  +liEl(I('x'),'background:var(--danD);color:var(--dan)','重置所有数据','不可撤销')
+  +'</div>'});
+P['set-crash']=()=>({body:hd2El('崩溃日志')
+  +'<div class="c"><div style="font-size:11.5px;color:var(--dim);'
+  +'font-family:ui-monospace,Consolas,monospace;line-height:1.9">'
+  +'2026-10-16 06:12:44 · NullPointerException<br>'
+  +'&nbsp;&nbsp;at SupervisionBridge.onMethodCall(...)<br><br>'
+  +'2026-10-15 22:03:11 · TimeoutException<br>'
+  +'&nbsp;&nbsp;at AiPolicyTransport.send(...)</div>'
+  +'<div class="btnrow"><div class="btn d" data-act="del">清除全部</div></div></div>'});
+P.about=()=>({body:hd2El('版本与来源')
+  +'<div class="c"><div style="text-align:center;padding:14px 0">'
+  +'<div style="width:64px;height:64px;border-radius:20px;margin:0 auto 13px;'
+  +'background:linear-gradient(145deg,#98a5ff,#7484f5);display:flex;'
+  +'align-items:center;justify-content:center;font-size:26px;font-weight:800;'
+  +'color:#0a0c11">J</div>'
+  +'<div style="font-size:17px;font-weight:660">Jiii 监督助手</div>'
+  +'<div style="font-size:11.5px;color:var(--dim);margin-top:5px">'
+  +'1.2.0 (120) · 开发版</div></div></div>'
+  +secEl('来源与许可')
+  +'<div class="c"><div style="font-size:12px;color:var(--dim);line-height:1.9">'
+  +'基于 Mindful 二次开发<br>'
+  +'上游：<b style="color:var(--fg2)">Mindful · GPL-2.0</b><br>'
+  +'原作者署名与许可完整保留</div></div>'
+  +secEl('隐私')
+  +'<div class="c"><div style="font-size:12px;color:var(--dim);line-height:1.9">'
+  +'行为记录只存在本机<br>AI 调用需你显式触发<br>'
+  +'密钥不落盘、不跨页<br>不自动上传任何原始记录</div></div>'});
+P.changelog=()=>({body:hd2El('更新日志')
+  +'<div class="c">'
+  +'<div style="font-size:12.5px;color:var(--fg2);line-height:1.8">'
+  +'<b style="color:var(--acc)">1.2.0</b><br>'
+  +'<span style="color:var(--dim)">通知文字回复收件 · Shizuku 权限接入 · '
+  +'监督提醒动作</span></div>'
+  +'<div style="font-size:12.5px;color:var(--fg2);line-height:1.8;margin-top:14px">'
+  +'<b style="color:var(--acc)">1.1.0</b><br>'
+  +'<span style="color:var(--dim)">AI 近期复盘 · 品牌改为 Jiii · '
+  +'本地上下文摘要</span></div></div>'});const stackEl=document.getElementById('stack');
+const toastEl=document.getElementById('toast');
+const maskEl=document.getElementById('mask');
+const dlgEl=document.getElementById('dlg');
+const hist=['today'];
+let cur='today';
+
+function navHTML(active){
+  const items=[['today','home','今天'],['chat','chat','对话'],
+    ['alerts','bell','提醒'],['caps','shield','能力']];
+  return '<div class="nav">'+items.map(function(it){
+    var k=it[0],ic=it[1],lb=it[2];
+    if(k==='NEW') return '<span class="ctr"><span class="fbtn" data-new="1">'
+      +'<svg viewBox="0 0 24 24">'+SV.plus+'</svg></span></span>';
+    return '<a class="'+(active===k?'on':'')+'" data-tab="'+k+'">'
+      +'<svg viewBox="0 0 24 24">'+SV[ic]+'</svg>'+lb+'</a>';
+  }).join('')+'</div>';
+}
+
+function render(name,isTab){
+  var def=P[name];
+  if(!def){ toastX('这个页面还没做'); return; }
+  var o=def();
+  var el=document.createElement('div');
+  el.className='page'+(isTab?' tab':'');
+  el.dataset.pg=name;
+
+  el.innerHTML='<div class="sc">'+o.body+'</div>'
+    +(o.comp?'<div class="comp">'+o.comp+'</div>':'')
+    +(o.tab?navHTML(name):'');
+  stackEl.appendChild(el);
+  var prev=stackEl.querySelector('.page.in');
+  requestAnimationFrame(function(){
+    if(prev){
+      prev.classList.remove('in');
+      prev.classList.add('out');
+      setTimeout(function(){ if(prev.parentNode&&!prev.classList.contains('in')) prev.remove(); },340);
+    }
+    el.classList.add('in');
+  });
+  setTimeout(function(){
+    var all=stackEl.querySelectorAll('.page');
+    if(all.length>2) all[0].remove();
+  },360);
+}
+
+function goto(name){
+  if(name===cur){ toastX('已经在这里了'); return; }
+  var isTab=!!(P[name]&&P[name]().tab);
+  hist.push(name); cur=name;
+  render(name,isTab); mapActive();
+}
+
+function back(){
+  if(hist.length<2){ toastX('已经在最外层了'); return; }
+  hist.pop();
+  var p=hist[hist.length-1]; cur=p;
+  render(p,!!(P[p]&&P[p]().tab)); mapActive();
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.closest('[data-back]')){ back(); return; }
+  var tabEl=t.closest('[data-tab]');
+  if(tabEl){ goto(tabEl.dataset.tab); return; }
+  if(t.closest('[data-new]')){
+    dlgEl.innerHTML='<h4>新建</h4><p style="margin-bottom:14px">你要新建什么？</p>'
+      +'<div style="display:flex;flex-direction:column;gap:8px">'
+      +'<div class="btn" style="justify-content:flex-start" data-dlg="rule-new">新建提醒规则</div>'
+      +'<div class="btn" style="justify-content:flex-start" data-dlg="chat">开一段新对话</div>'
+      +'<div class="btn" style="justify-content:flex-start" data-dlg="ai-policy">用自然语言写规则</div>'
+      +'</div><div class="btn g" style="margin-top:10px;width:100%" data-dlg-close="1">取消</div>';
+    maskEl.classList.add('on'); return;
+  }
+  if(t.closest('[data-dlg-close]')){ maskEl.classList.remove('on'); return; }
+  var db=t.closest('[data-dlg]');
+  if(db){ maskEl.classList.remove('on'); goto(db.dataset.dlg); return; }
+  if(t===maskEl){ maskEl.classList.remove('on'); return; }
+  var go=t.closest('[data-go]');
+  if(go&&go.dataset.go){ goto(go.dataset.go); return; }
+  var seg=t.closest('[data-seg]');
+  if(seg){
+    var parts=seg.dataset.seg.split(':'), g=parts[0], v=parts[1];
+    S.seg[g]=v;
+    var par=seg.parentNode;
+    par.querySelectorAll('[data-seg]').forEach(function(x){
+      x.classList.toggle('on', x.dataset.seg.split(':')[1]===v);
+    });
+    return;
+  }
+  var sw=t.closest('[data-sw]');
+  if(sw){
+    var k=sw.dataset.sw;
+    S.sw[k]=!S.sw[k];
+    document.querySelectorAll('[data-sw="'+k+'"]').forEach(function(x){
+      x.classList.toggle('on',S.sw[k]);
+    });
+    toastX(k==='strict'?(S.sw[k]?'监督已启用':'监督已停止'):(S.sw[k]?'已开启':'已关闭'));
+    return;
+  }
+  var act=t.closest('[data-act]');
+  if(act){
+    var a=act.dataset.act;
+    var M={read:'已标记为看过（不代表任务完成）',pause:'已暂停 10 分钟',
+      del:'示例：不会真的删除',save:'示例：不会真的写入',cancel:'已取消',
+      commit:'示例：不会真的写入规则',analyze:'示例：不会真的调用 AI',
+      addweb:'示例：不会真的添加', 'open-setting':'示例：不会真的打开系统设置',
+      recheck:'示例：不会真的重新检测'};
+    toastX(M[a]||'示例动作');
+    if(a==='commit') setTimeout(function(){ back(); back(); },700);
+    return;
+  }
+  var q=t.closest('[data-q]');
+  if(q){
+    var inp=document.getElementById('ci');
+    if(inp){ inp.value=q.dataset.q; inp.focus(); }
+    return;
+  }
+});
+
+var toastT;
+function toastX(msg){
+  toastEl.textContent=msg; toastEl.classList.add('on');
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){ toastEl.classList.remove('on'); },2100);
+}
+
+function sendMsg(){
+  var inp=document.getElementById('ci');
+  if(!inp) return;
+  var v=inp.value.trim();
+  if(!v){ toastX('先打点字'); return; }
+  inp.value='';
+  S.chatMsgs.push({t:'u',v:v});
+  var chat=document.querySelector('.page.in .chat');
+  if(chat){
+    chat.insertAdjacentHTML('beforeend','<div class="m u">'+v+'</div>');
+    chat.insertAdjacentHTML('beforeend','<div class="typing"><i></i><i></i><i></i></div>');
+    var sc=chat.closest('.sc');
+    if(sc) sc.scrollTop=sc.scrollHeight;
+    setTimeout(function(){
+      var tp=chat.querySelector('.typing');
+      if(tp) tp.remove();
+      chat.insertAdjacentHTML('beforeend',smartReply(v));
+      if(sc) sc.scrollTop=sc.scrollHeight;
+    },900);
+  }
+}
+
+function smartReply(v){
+  if(/多久|用了/.test(v)) return '<div class="m a">今天屏幕时间 <b>3 时 12 分</b>，'
+    +'其中知乎 52 分最多。要不要我设个上限？</div>';
+  if(/短视频|拦住/.test(v)) return '<div class="step"><div class="h">'
+    +'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>已执行 · 1 步</div>'
+    +'createReminder(<span class="k">shorts</span>, soft)</div>';
+  if(/沙箱|命令/.test(v)) return '<div class="m a">执行沙箱还在研究中，现在跑不了命令。'
+    +'等接好后，每次执行前我会先告诉你它要做什么。</div>';
+  return '<div class="m a">这是静态原型，<b>不会真的调用 AI</b>。'
+    +'真实版本里这条会走你配置的端点。</div>';
+}
+
+var MAP=[
+  ['today','今天','1'],['chat','对话','1'],['alerts','提醒','1'],
+  ['statistics','统计','1'],['caps','能力','1'],
+  ['rules','监督与提醒','2'],['rule-detail','规则详情','3'],
+  ['rule-edit','编辑规则','4'],['rule-new','新建规则','3'],
+  ['app-picker','选择应用','4'],
+  ['timeline','通知历史','2'],['reply-detail','通知回复详情','2'],
+  ['ai-policy','AI 策略草案','2'],['ai-preview','草案预览','3'],
+  ['ai-review','AI 近期复盘','2'],['timeline-obs','观察时间线','2'],
+  ['perms','权限','2'],['dnd-help','开启勿扰','3'],
+  ['shizuku','Shizuku','2'],['g-notif','授予：通知','4'],
+  ['g-usage','授予：使用情况','4'],['g-overlay','授予：悬浮窗','4'],
+  ['g-alarm','授予：精确闹钟','4'],
+  ['sandbox','执行沙箱','2'],['ai-cfg','AI 端点','2'],
+  ['apps-usage','全部应用','2'],['app-detail','应用详情','2'],
+  ['app-limit','时长上限','3'],
+  ['apps-block','应用屏蔽','2'],['groups','分组屏蔽','2'],
+  ['group-edit','编辑分组','3'],
+  ['shorts','短视频限制','2'],['websites','网站屏蔽','2'],
+  ['parental','家长控制','2'],['invincible','不可见模式','3'],
+  ['bedtime','就寝','2'],['bedtime-edit','就寝时间','3'],
+  ['settings','设置','2'],['set-theme','主题模式','3'],
+  ['set-color','主题色','3'],['set-lang','语言','3'],
+  ['set-hometab','默认首页','3'],['set-history','历史保留','3'],
+  ['whitelist','白名单','3'],['set-db','备份与恢复','3'],
+  ['set-crash','崩溃日志','3'],['about','关于','3'],['changelog','更新日志','3']
+];
+
+function renderMap(){
+  document.getElementById('map').innerHTML=MAP.map(function(m){
+    return '<div data-go="'+m[0]+'"><span class="lv">L'+m[2]+'</span><b>'+m[1]+'</b></div>';
+  }).join('');
+}
+var mapT;
+function mapActive(){
+  clearTimeout(mapT);
+  mapT=setTimeout(function(){
+    document.querySelectorAll('#map div').forEach(function(d){
+      d.style.borderLeftColor=d.dataset.go===cur?'var(--acc)':'transparent';
+      d.style.color=d.dataset.go===cur?'var(--fg)':'';
+    });
+  },60);
+}
+
+renderMap();
+render('today',true);
+mapActive();
+</script>
+</body>
+</html>
