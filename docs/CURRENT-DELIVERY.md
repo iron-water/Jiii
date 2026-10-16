@@ -1,5 +1,7 @@
 # 当前可安装增量
 
+主机工具后续D4：`scripts/jiii-control.ps1`收到ADB空/纯空白响应时，现在明确返回“未收到有效控制响应”并退出1，取代PowerShell参数绑定错误；不重试或伪造成功。离线fake-adb25项通过并已集成，Android APK不变。R33回执完成按钮实测因SystemUI ANR而blocked，关键步骤未执行，不能将R32收件UI通过推广到这一项。
+
 ## 最新通知文字回复开发候选
 
 安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-notification-replies-debug.apk`，215183771字节，SHA256 `A85A26A3AFFF2DFFE5E520743BFFF97629F1B3266D5BCB5206B68DDDB0FB079B`。构建输入08c9ff7，产品接线4a1c749；后续仅文档提交。主控独立核hash、Manifest中两个交互Receiver均非导出/无filter/默认进程、classes13.dex实际ReplyReceiver/Actions/Store/Bridge及classes11.dex中的`jiii.notificationReplies.v1`。
