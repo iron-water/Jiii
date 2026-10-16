@@ -1,5 +1,7 @@
 # 开发状态
 
+F4-R1已核f76a643卡/主动回传/停写/idle，主控读精确新测试：PRODUCT底层push真实旧Home后pop旧Home本身，监听系统退出次数；旧callback独立树红、主树修复绿，focused9通过。仅接受该返回回归与无问题定向分析，root真机返回和视觉截图仍未验，原F4无效场景已superseded。源码产品前端已接，但不能把48页/实际动态效果/真机整体交付标完成。
+
 F4审核再次发现返回测试无效：实际root旧Home推SUB再pop SUB，不会触发被pop旧Home的回调，不能证明8ee00c4。已返工原免费执行者，要求底层PRODUCT->push真实旧Home->pop旧Home，监听SystemNavigator.pop，并用独立环境旧callback反例验证测试能红；不再折腾失败截图方案。F4定向分析无问题证据可保留，但旧Home退出修复仍未验，截图仍未生成，不全盘接受“completed”。
 
 F3已核d946adf卡/回传/停写/idle，162测试报告通过，但主控读测试发现legacy用Scaffold替身，只证明新首页发送tab参数和返回，不证明真实旧Home退出逻辑。分析最终日志1条与卡8条也需校正，离线截图0字节未验。已派原免费执行者F4补真实边界、离线Flutter raster明暗图与实际旧Home可测验证；不把假路由当真实回归。主控仅给shizuku_api既有单行if加括号，其余F1 lint允许原免费执行者修，尚待定向分析。
