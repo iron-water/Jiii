@@ -17,8 +17,8 @@ class AppConstants {
   // App Defaults
   static const defaultThemeMode = AppThemeMode.system;
   static const defaultMaterialColor = "Indigo";
-  static const defaultLocale = "en";
-  static const defaultUsername = "Achiever";
+  static const defaultLocale = "zh";
+  static const defaultUsername = "机主";
   static const defaultCurve = Curves.fastEaseInToSlowEaseOut;
   static const defaultAnimDuration = Duration(milliseconds: 350);
 
