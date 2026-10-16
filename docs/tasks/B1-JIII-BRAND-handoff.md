@@ -32,7 +32,7 @@ status=completed
 | Android 本地化 | 30 份 strings.xml 已静态解析；实际有内容的 12 份替换产品名/权限说明/通知标题，其他空 locale 资源沿默认资源 fallback | 12 份为默认、ar、de、es、it、ja、nl、pt-BR、sr、tr、uk、zh-CN；其余未伪造已有翻译 |
 | launcher/API 24+ | `mipmap-anydpi` 的默认/round/foreground/background/monochrome 5 份原创 VectorDrawable；v26 原 adaptive 引用同名新矢量，新增 adaptive round | 未跑资源链接、launcher mask、Android 版本兼容/实际显示 |
 | 通知小图标 | `drawable-anydpi/ic_mindful_notification.xml`，原创单色 J、透明背景 | 保留技术资源 ID，未跑通知真实显示 |
-| 第三方功能图标 | 8 份 SVG 原样保留：bmc/facebook/github/instagram/reddit/snapchat/telegram/youtube | 通用第三方图标不是 Mindful 自身品牌；社交推广入口已撤下 |
+| 第三方通用图标 | 8 份 SVG 原样保留：bmc/facebook/github/instagram/reddit/snapchat/telegram/youtube | 5 份仍用于短内容功能，3 份原页脚推广图标现在未引用；无社交推广入口 |
 
 ## 资产来源、删除清单与共享接线
 
@@ -45,6 +45,8 @@ status=completed
 - `app/android/app/src/main/res/drawable-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_mindful_notification.png`，共 5 张。
 
 新增 7 份原生 XML：`mipmap-anydpi/ic_launcher.xml`、`ic_launcher_round.xml`、`ic_launcher_foreground.xml`、`ic_launcher_background.xml`、`ic_launcher_monochrome.xml`，以及 `mipmap-anydpi-v26/ic_launcher_round.xml`、`drawable-anydpi/ic_mindful_notification.xml`。原 v26 adaptive 的默认 launcher 文件保持不改，已引用同名新资源。
+
+未引用文件明确说明：`app/assets/vectors/bmc.svg`、`github.svg`、`telegram.svg` 三份原页脚通用推广图标仍保留在树中，当前 `app/lib` 已无引用，worker 的 pubspec 仍声明它们。它们不是 Mindful 自身 logo，故没有扩大删除；主控如收敛包内未使用资产，可另删三文件和 pubspec 三行。其余 instagram/snapchat/youtube/facebook/reddit 五份在 `sliver_shorts_quick_actions.dart` 有实际功能引用，必须保留。原自身 PNG/插画则 31 张全部删除，没有留未引用的原 Mindful 图像。
 
 本树未修改以下主控文件，不能用 worker 单独构建替代集成：
 
@@ -79,4 +81,4 @@ status=completed
 
 stoppedWriting=true
 
-卡提交后完整读回、实取最终 HEAD，再向主控主动回传并检查工具成功。无实现阻塞；独立免费验证/主控集成与视觉验收待执行。
+卡提交后完整读回、实取最终 HEAD，再向主控主动回传并检查工具成功。首次卡 `0cfb240abd2c8a314c8284992da7017c13cebea7` 后按主控最后要求仅补充了三份未引用通用推广 SVG 的明确台账；实现两提交未变，本卡最新提交为最终交付 HEAD。无实现阻塞；独立免费验证/主控集成与视觉验收待执行。
