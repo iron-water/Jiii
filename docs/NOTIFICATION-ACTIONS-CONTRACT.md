@@ -8,6 +8,7 @@
 - 仅本包Receiver，主控Manifest注册exported=false。解析严格白名单，固定分钟值，验证UUID/包内目标/操作类型；不得信任Intent title/text/任意分钟。动作不修改服务enabled、不授权、不绕过既有native规则版本/过期/启用校验。
 - Receiver调用SupervisionStore.applyFeedback并沿既有规则状态锁和持久化；不可另维护影子规则。成功后才撤原通知；失败不得撤销假装成功，可同ID更新为失败说明并保留进入监督页的入口，错误文案固定不回显任意输入。外来/无效/锁屏广播不产生成功反馈。异常必须捕获，不崩溃、不日志泄漏用户规则正文。
 - 幂等边界沿原最近100条操作账本，不宣称无限重放保护。不扩大现有store的语义。旧版本/删除/过期按钮不得影响新规则；通知消失不是反馈成功证据。
+- 每次发布也携带唯一publicationId（可用event.id），PendingIntent身份含它。同规则通知可沿稳定tag/id替换，但旧动作重放不得撤掉/覆盖后来发布的新通知；成功撤销或失败更新前必须核当前通知publicationId，且注意发布与检查/更新的串行性。仅核ruleVersion不足，因为同一规则版本也会多次提醒。旧成功operationId在store可能幂等返回，不能误当本次新修改并覆盖后来的通知。
 - 通知默认PRIVATE及简短publicVersion摘要，不在锁屏暴露规则标题/应用细节。已有渠道/通知权限失败策略、postReminder返回值和recordAlert先后语义保持；不绕过关通知状态或刷通知。
 - 代码边界：worker可新增NotificationActions.kt/ReminderActionReceiver.kt及必要纯策略辅助、修改SupervisionService通知构造；不改MainActivity/Manifest/共享Bridge/Store/Rules/M2a语义。主控单写Manifest。若发现共享改动必要立即报主控，不擅改。
 - 验证重点：不同规则/版本/action的PendingIntent身份、固定参数、旧版本/重复动作/保存失败不冒成功、锁屏与低版本降级、恶意/空参数、post失败不记提醒。优先独立纯策略/存储fixture测试，真实PendingIntent/系统解锁/通知操作只有隔离设备证据才可标通过。
