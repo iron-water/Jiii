@@ -1,5 +1,7 @@
 # 开发状态
 
+18:26Z补漏：F1/F2/F3/F4-R1均已收取，无重复集成/漏交接，tracked源码稳定，Momentum未跟踪保留。已向原免费执行者派F5实际构建当前Flutter四tab产品单份debug候选到artifacts/current-candidate，不重复失败截图方案、不动真机、不新增GitHub Release；旧已核包保留。下一步核真实新Flutter构建/hash后再安排独立稳定设备视觉验收，安装被拒不绕过。
+
 F4-R1已核f76a643卡/主动回传/停写/idle，主控读精确新测试：PRODUCT底层push真实旧Home后pop旧Home本身，监听系统退出次数；旧callback独立树红、主树修复绿，focused9通过。仅接受该返回回归与无问题定向分析，root真机返回和视觉截图仍未验，原F4无效场景已superseded。源码产品前端已接，但不能把48页/实际动态效果/真机整体交付标完成。
 
 F4审核再次发现返回测试无效：实际root旧Home推SUB再pop SUB，不会触发被pop旧Home的回调，不能证明8ee00c4。已返工原免费执行者，要求底层PRODUCT->push真实旧Home->pop旧Home，监听SystemNavigator.pop，并用独立环境旧callback反例验证测试能红；不再折腾失败截图方案。F4定向分析无问题证据可保留，但旧Home退出修复仍未验，截图仍未生成，不全盘接受“completed”。
