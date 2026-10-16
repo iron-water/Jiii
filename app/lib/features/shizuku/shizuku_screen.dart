@@ -152,6 +152,9 @@ class _ShizukuScreenState extends State<ShizukuScreen>
         if (_notice != null) Text(_notice!, key: const Key('shizuku-notice')),
         const SizedBox(height: 16),
         Text(snapshot == null ? '连接状态尚未读取' : _states[snapshot.state]!),
+        if (snapshot?.state == 'notInstalled' ||
+            snapshot?.state == 'notRunning')
+          const Text('请先在 Shizuku 应用中启动服务，再回到这里刷新；也可直接使用系统权限设置。'),
         if (_error != null && snapshot != null) const Text('下方为上次读取的信息，请刷新核对。'),
         if (snapshot?.backendUid != null)
           Text(switch (snapshot!.backendUid) {

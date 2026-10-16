@@ -58,7 +58,11 @@ class ShizukuSnapshot {
         !_optionalNonnegativeInt(map['backendUid']) ||
         !_optionalNonnegativeInt(map['backendVersion']) ||
         (state == 'ready' &&
-            (map['binderAlive'] != true || map['permissionGranted'] != true))) {
+            (map['binderAlive'] != true ||
+                map['permissionGranted'] != true ||
+                !const {0, 2000}.contains(map['backendUid']) ||
+                map['backendVersion'] is! int ||
+                (map['backendVersion'] as int) < 13))) {
       throw const FormatException('权限状态格式无效');
     }
     final raw = _exactMap(map['permissions'], shizukuCapabilities.toSet());
