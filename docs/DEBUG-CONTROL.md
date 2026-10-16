@@ -124,6 +124,8 @@ pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
 
 返回秒数仅属于请求包，缺包不补零。`coverageLimited=true/isExact=false/absenceMeansUnused=false/rawQueryOutcomeAvailable=false`说明原Mindful统计器不报告内部读取失败，空结果可能是缺事件或读取问题，**不能据此判断未使用**。此命令没有接入AI、没有自动上传，也不返回原始事件和未请求包。`ok=true`仅表示控制命令完成，不能当作系统事件完整或所有时长精确的证明。
 
+实际验证：V19原生91项与宿主23项通过；R20隔离API36模拟器安装新包并核实际APK哈希，近5分钟请求实返Settings37秒、非法区间非零invalid_argument，监督记录/配置前后不变。该数字是一次系统查询结果，不是固定样例输出，也不证明精确计时；物理手机/OEM未验。之后使用新时段查询，不照抄本次设备时间戳。
+
 - 不提供清数据/卸载/任意文件/任意反射命令。
 - 不自动安装 APK、不启动 AVD、不授予权限、不联网。
 - adb / run-as / content call 任何一步失败都退出非 0，不假成功。

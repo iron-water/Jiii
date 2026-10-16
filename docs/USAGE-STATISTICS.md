@@ -14,4 +14,6 @@ N8修复对象：ScreenUsageHelper会向请求start之前回溯3小时找resume�
 
 当前错误边界：ScreenUsageHelper用runCatching包裹系统事件读取；Dart MethodChannelService.fetchAppsUsageForInterval异常也会返回空Map。该空集合不能证明使用时长为零，更不能自动作为AI约束依据。U7的AI可选摘要只使用监督保留计数，未接入此屏幕时长数据。本轮不为复用旧接口而新增自动网络请求或统计权限。
 
+后续D3提供debug-only screenUsage只读入口，显式包名与最多24小时区间，rawQueryOutcomeAvailable=false/isExact=false/absenceMeansUnused=false如实保留上述边界。R20实际系统查询返Settings37秒，证明系统→helper→provider→CLI链路，无秒表精度承诺；监督存储/配置未改，未自动上传AI。使用见DEBUG-CONTROL.md。
+
 关键源码：app/android/app/src/main/java/com/mindful/android/helpers/usages/ScreenUsageHelper.kt、AppsUsageHelper.kt；services/tracking/RestrictionManager.kt；widgets/ScreenUsageWidgetProvider.kt；app/lib/core/services/method_channel_service.dart；app/lib/models/usage_model.dart。

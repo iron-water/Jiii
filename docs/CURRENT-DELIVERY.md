@@ -3,7 +3,7 @@
 安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-screen-usage-debug.apk`。
 大小：215186094字节。SHA256：`B7A37699241AC9BA38C35A1E310D17E2E7292E719533926A88F460C80B96DA4B`。
 
-最新只读screenUsage入口源码58c27f5（D3解析59a721b，CLI ac99828），V19原生91/91及产品build成功、CLI23/23，主控核hash和classes13.dex新类存在。最新包尚未安装，R20专用模拟器只读统计查询已派，未收取结果。原B702时长修复候选及下面R18安装证据保留，不把旧包证据挪给新增入口。
+最新只读screenUsage入口源码58c27f5（D3解析59a721b，CLI ac99828），V19原生91/91及产品build成功、CLI23/23，主控核hash和classes13.dex新类存在。R20已在专用模拟器保留数据安装，拉取实际APK核hash一致；真实近5分钟请求返回Settings37秒，仅请求包且四项有限性标记正确，缺包不补零；非法区间返回invalid_argument/BAD_EXIT=1。原始监督prefs/UniquePrefs/配置与完整snapshot前后相等，19观察保留、服务off；一次启动后自有5586已退出，AVD保留。这个正数是实际系统统计读取链路证据，不是秒表精度/全天完整性验收，也未接入AI自动上传。原B702及旧候选保留。
 上一B702候选：产品源码4495e1e（构建输入HEAD b6f40e5）；debug应用ID `com.mindful.android.jiii.debug`，不替换原Mindful。所有旧候选保留。R18已在专用模拟器保留数据安装该包，主控核设备拉取APK哈希一致；监督/UniquePrefs及AI配置安装前后字节一致，完整snapshot相等、19观察保留，监督关闭。执行者额外启动一次违反该任务边界，已记录并关闭5586，保留AVD；不称全流程无偏离。R17正常开启/系统重启证据仍对应更早4924候选，不挪作时长修复系统验证。
 
 本轮N8修复Mindful屏幕使用时长的区间外过计：查询前已打开且结束时仍运行的活动，现在只计请求区间内部分。两统计分支共用区间交集，保留秒数单位和原事件配对/回溯。真实Gradle红反例100000期望vs3700000旧算式实际、绿6/6，主控核红绿XML并审核集成；V17整合原生84/84（9套件，零失败/错误/跳过）及产品APK构建成功，主控核日志与哈希。未验真实UsageStats事件流/多窗口，未修改异常吞空行为，不据此宣称系统时长完全精确。来源与限制见USAGE-STATISTICS.md。

@@ -1,5 +1,7 @@
 # 开发状态
 
+R20已收停写卡/主动回传/idle，真实0d35d7e一致。主控核实装APK B7A376…DA4B、screenUsage真实返回Settings37秒/仅请求键/四有限标记、线程原始BAD_EXIT=1与invalid_argument；两prefs字节/config原文/snapshot.result全等（2停用规则/19观察/off）。resumed.txt空，但主控实际读取另一成功dumpsys工具输出有SettingsHomepageActivity RESUMED/mFocusedApp；不捏造已落文件或秒表精度。卡pkg-after引用不存在已附注撤销，安装身份以pull hash；final文件已更正且主控adb devices空，5586停止AVD保留。仅一次启动，无重启补证。新入口链路交付，未真实AI/真机/OEM/精度验收。当前包Jiii-screen-usage-debug.apk，完整hash见CURRENT-DELIVERY。
+
 V19已收卡/主动回传/idle，源码58c27f5后仅主控docs至63a4eaf；主控核91/0/0/0（10套件）、build167.6s单attempt无retry、APK B7A37699241AC9BA38C35A1E310D17E2E7292E719533926A88F460C80B96DA4B/215186094B、classes13.dex新类descriptor。源集DUMP边界已核，新release包未构建。R20已满足依赖并实际派原免费设备会话，一次启动/安装，只读screenUsage真实Settings事件链路与非法区间拒绝，保护19观察与原始prefs/config，不重启/改权限/GUI点击；结果尚未验证。
 
 D3/V18已收取：D3final4398a301 clean/idle/卡+主动回传齐，主控核反例7/1断言失败、最终7/0/0，复核严格参数/包过滤/三层不可变，集成59a721b/1de56ae；主控58c27f5接provider实际helper读取与前后usage权限检查，无prefs写。CLI23日志已核，ac99828提交。V19原免费会话主树原生完整回归+新包构建已派，结果未验证；新命令还不在B702现有候选中。R20任务已准备但依赖V19新hash，尚未派，不提前启动设备。
