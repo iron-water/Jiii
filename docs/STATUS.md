@@ -1,5 +1,7 @@
 # 开发状态
 
+F3已核d946adf卡/回传/停写/idle，162测试报告通过，但主控读测试发现legacy用Scaffold替身，只证明新首页发送tab参数和返回，不证明真实旧Home退出逻辑。分析最终日志1条与卡8条也需校正，离线截图0字节未验。已派原免费执行者F4补真实边界、离线Flutter raster明暗图与实际旧Home可测验证；不把假路由当真实回归。主控仅给shizuku_api既有单行if加括号，其余F1 lint允许原免费执行者修，尚待定向分析。
+
 F1已正式收取：原树dc0dc403、卡/回传/停写/idle/clean一致，主控读controller/screen异步与路由差异后集成a618a11/61233b1；e766c68默认/home已接真实AssistantHomeScreen，旧Map tab参数与legacyHomePath保留原功能语义。已向免费执行者实际派F3主树定向分析/全Flutter回归及关键controller/widget/返回栈反例，允许仅新测试与F1格式化；逻辑错误先回传主控修，不擅改共享源码。当前产品Dart已接线但尚未编译验收/截图/打包，48映射缺项仍在F1卡，不宣称全部页面完成。
 
 F2-R1已收取集成：原树725ca207卡/回传/停写/idle/clean齐，主控审核差异与red-failure/green-pass证据；真实grant不再被supported=false遮盖，路径不支持不误报Android功能不存在。复用现有Flutter ScaffoldShell/Sliver/组件/动效的Shizuku产品页已入主树，focused7测试与定向analyze由免费执行者通过；整合全Flutter/视觉截图/真机仍未验证。F1四tab仍在实现，待其收取后统一全量验证，不重复跑无变化局部测试。

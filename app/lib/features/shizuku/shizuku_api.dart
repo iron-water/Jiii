@@ -121,8 +121,9 @@ class ShizukuApi {
   Future<ShizukuSnapshot> requestPermission() async => ShizukuSnapshot.fromMap(
       await _channel.invokeMethod<Object?>('requestPermission'));
   Future<ShizukuGrantResult> grantPermission(String capability) async {
-    if (!shizukuCapabilities.contains(capability))
+    if (!shizukuCapabilities.contains(capability)) {
       throw const FormatException('不支持此权限');
+    }
     return ShizukuGrantResult.fromMap(
         await _channel.invokeMethod<Object?>(
             'grantPermission', {'capability': capability}),
