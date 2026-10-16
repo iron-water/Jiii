@@ -18,7 +18,7 @@
 | 10:46:14 | `am_anr [0,967,com.android.systemui,...,executing service .SystemUIService, waited 20132ms]` |
 | 10:46:19 | `ANR in com.android.systemui` + `DropBoxManagerService add tag=system_app_anr`；`/data/anr/anr_2026-10-16-10-46-14-401` 生成（user-build 无法 pull） |
 | 10:47:34 | `am_start MainActivity` → `wm_on_resume_called`（Jiii 拉起晚于 ANR ~75s） |
-| 10:47:47 | `Displayed MainActivity +29s350ms`（含 ANR 阻塞延迟） |
+| 10:47:47 | `Displayed MainActivity +29s350ms`（观察到的启动耗时；未单独归因这段耗时） |
 | 10:48 | 截图 `shot-anr.png`：真实 "System UI isn't responding" 弹窗（Close app/Wait），mCurrentFocus=该弹窗 |
 | 10:49–10:50 | 弹窗持续存在（轮询 mCurrentFocus 均 `Application Not Responding: com.android.systemui`） |
 | 10:50:10 | 收尾前设备时间 |
@@ -26,7 +26,7 @@
 ## 关键事实（确认 / 边界）
 
 - **确认**：本次会话仅 1 条 `am_anr`，主体 `com.android.systemui` PID 967（SystemUIService 启动超时 20132ms），发生于 boot 后 ~20s。无任何 `com.mindful`/`jiii` 的 am_anr 或 ANR 条目；Jiii 进程 2964 无 ANR 归属。
-- **边界**：SystemUI ANR 时间（10:46:19）早于 Jiii 拉起（10:47:34）只是**时间顺序**，不等于完整排除 Jiii 对该 ANR 的间接因果；但 ANR 发生时 Jiii 进程尚未存在（`am_proc_start` 无 mindful 记录于 ANR 前），故该 ANR 的直接成因指向 SystemUI 自身启动路径。
+- **边界**：SystemUI ANR 时间早于本次Jiii拉起只是**时间顺序**。该条记录主体与超时位置为SystemUIService；现有日志未见ANR前的Jiii进程启动记录，不等于已定位SystemUI启动超时根因或完整排除间接影响。
 - 弹窗阻塞后我立即停止 UI 输入并主动回报主控；未点 Wait/Close。Provider（content call）通道在 ANR 期间仍正常返回 snapshot（ok:true），仅做两次只读 snapshot。
 
 ## R33 关键验收
