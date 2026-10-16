@@ -1,5 +1,7 @@
 # Jiii 项目开发约定
 
+最新目标纠正（已核用户原话“前端要用mindful里面那一套去做…HTML仅供参考”）：产品交付必须落入app/lib Flutter源码，复用现有ScaffoldShell/Sliver/主题/列表/转场组件。此前主控不碰Flutter前端、仅CSS副本的限制已被该指令替代；主控负责派实现、共享入口和集成。HTML仅作信息结构参考，不是产品完成标准。用户侧对话线程仍是需求沟通渠道，不是执行者。Momentum接入形式仍待用户讨论。
+
 遵循用户最新 canonical Agent Guidelines。中文汇报，保护已有状态；不推送、不改写历史、不删除工作树、不登录、付费或公开部署。
 
 主控 threadId：01a13916-2d49-7073-9078-6fd144498681。共享入口、协议、集成由主控单写；最多两个执行者并行。先读 docs/PLAN.md、docs/CONTRACT.md、docs/STATUS.md 和对应任务书。
