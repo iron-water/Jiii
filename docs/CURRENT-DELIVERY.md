@@ -1,5 +1,11 @@
 # 当前可安装增量
 
+## 当前Flutter产品候选（F5，尚未设备验收）
+
+安装包：`C:/Projects/Jiii/artifacts/current-candidate/Jiii-current-debug.apk`，215183771字节，SHA256 `41F876CB91D7B5104D70CD6544433A1F229D62A256008E2267E923068277DA9C`。构建源码00016a7，F5卡37f2a3c；主控核真实文件hash及Flutter/assets/package任务实际执行成功。包名com.mindful.android.jiii.debug，v120/1.2.0，min24/target36。
+
+新增真实Flutter今天/对话/提醒/能力四栏首页及现有组件化Shizuku页；对话栏目前接现有AI复盘/策略流程，不提供伪造多轮聊天。旧统计/通知/睡眠保留入口。全Flutter回归162通过，后续首页定向9通过及定向分析无问题；真实旧Home回退红绿反例已验。该APK尚未安装，实际视觉/动效/真机Shizuku/真实AI/release仍未验，48页完整实现未完成。此前设备安装拒绝未绕过，旧包与数据未擅自清理；下方旧通知候选仅留作历史证据。
+
 主机工具后续D4：`scripts/jiii-control.ps1`收到ADB空/纯空白响应时，现在明确返回“未收到有效控制响应”并退出1，取代PowerShell参数绑定错误；不重试或伪造成功。离线fake-adb25项通过并已集成，Android APK不变。R33回执完成按钮实测因SystemUI ANR而blocked，关键步骤未执行，不能将R32收件UI通过推广到这一项。
 
 ## 最新通知文字回复开发候选
