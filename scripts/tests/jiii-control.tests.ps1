@@ -234,6 +234,21 @@ if ($ok) {
 }
 Write-Case 'snapshot 无参数成功' $ok $detail
 
+# shizukuSnapshot（debug 只读状态）：同一传输通道，command 保真、空 arguments。
+$fake = New-FakeAdb -Scenario 'ok'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'shizukuSnapshot'
+$ok = $r.ExitCode -eq 0
+$detail = "exit=$($r.ExitCode) err=$($r.StdErr.Trim())"
+if ($ok) {
+    try {
+        $parsed = $r.StdOut | ConvertFrom-Json
+        $ok = ($parsed.ok -eq $true -and $parsed.command -ceq 'shizukuSnapshot' -and
+               $parsed.result.echoedCommand -ceq 'shizukuSnapshot' -and
+               [guid]::TryParse($parsed.requestId, [ref]([guid]::Empty)))
+    } catch { $ok = $false; $detail = "stdout 不是 JSON" }
+}
+Write-Case 'shizukuSnapshot 无参数成功且command保真' $ok $detail
+
 # 新命令应沿同一传输保留整数时间和单元素包数组，而非被CLI白名单拒绝。
 $argsPath = New-ArgsFile -Json '{"startMs":1735689600000,"endMs":1735693200000,"packageNames":["org.example.app"]}'
 $fake = New-FakeAdb -Scenario 'ok'
