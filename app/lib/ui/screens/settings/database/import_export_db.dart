@@ -59,8 +59,9 @@ class _ImportExportDbState extends ConsumerState<ImportExportDb> {
             trailing: _isImporting
                 ? const SizedBox.square(
                     dimension: 24,
-                    child:
-                        CircularProgressIndicator(strokeCap: StrokeCap.round),
+                    child: CircularProgressIndicator(
+                      strokeCap: StrokeCap.round,
+                    ),
                   )
                 : const Icon(FluentIcons.chevron_right_20_regular),
             onPressed: _importDatabase,
@@ -99,9 +100,7 @@ class _ImportExportDbState extends ConsumerState<ImportExportDb> {
       if (result == null ||
           result.count < 1 ||
           result.files.first.extension != 'sqlite') {
-        throw Exception(
-          'Either selected file is null or invalid extension',
-        );
+        throw Exception('Either selected file is null or invalid extension');
       }
 
       /// Backup DB file
@@ -154,13 +153,15 @@ class _ImportExportDbState extends ConsumerState<ImportExportDb> {
       final timeStamp = DateFormat('yyyy-MM-dThh-mm-ss').format(DateTime.now());
       final dbVersionCode = DriftDbService.instance.driftDb.schemaVersion;
       final mindfulVersionCode = MethodChannelService
-          .instance.deviceInfo.mindfulVersion
+          .instance
+          .deviceInfo
+          .mindfulVersion
           .split("+")
           .lastOrNull;
 
       final resultPath = await FilePicker.platform.saveFile(
         fileName:
-            "Mindful_v${mindfulVersionCode}_dbv${dbVersionCode}_$timeStamp.sqlite",
+            "Jiii_v${mindfulVersionCode}_dbv${dbVersionCode}_$timeStamp.sqlite",
         bytes: Uint8List.fromList(dbFileBytes),
       );
 

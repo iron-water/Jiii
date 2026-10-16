@@ -12,21 +12,18 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
-import 'package:mindful/core/services/method_channel_service.dart';
-import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/providers/system/permissions_provider.dart';
 import 'package:mindful/ui/common/sliver_primary_action_container.dart';
 import 'package:mindful/ui/permissions/permission_sheet.dart';
 
 class AccessibilityPermissionCard extends ConsumerWidget {
-  const AccessibilityPermissionCard({
-    super.key,
-  });
+  const AccessibilityPermissionCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final havePermission = ref
-        .watch(permissionProvider.select((v) => v.haveAccessibilityPermission));
+    final havePermission = ref.watch(
+      permissionProvider.select((v) => v.haveAccessibilityPermission),
+    );
 
     return SliverPrimaryActionContainer(
       isVisible: !havePermission,
@@ -34,11 +31,6 @@ class AccessibilityPermissionCard extends ConsumerWidget {
       icon: FluentIcons.accessibility_20_regular,
       title: context.locale.permission_accessibility_title,
       information: context.locale.permission_accessibility_required,
-      negativeBtn: TextButton(
-        onPressed: () =>
-            MethodChannelService.instance.launchUrl(AppConstants.faqsUrl),
-        child: Text(context.locale.permission_button_help),
-      ),
       positiveBtn: FilledButton(
         child: Text(context.locale.permission_button_grant_permission),
         onPressed: () => showAccessibilityPermissionSheet(context, ref),
@@ -46,10 +38,7 @@ class AccessibilityPermissionCard extends ConsumerWidget {
     );
   }
 
-  void showAccessibilityPermissionSheet(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
+  void showAccessibilityPermissionSheet(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

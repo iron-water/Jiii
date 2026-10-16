@@ -8,13 +8,13 @@
  *
  */
 
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
+import 'package:mindful/ui/common/jiii_mark.dart';
 
 class PermissionGrantingSteps extends StatelessWidget {
   const PermissionGrantingSteps({
@@ -45,23 +45,16 @@ class PermissionGrantingSteps extends StatelessWidget {
           6.vBox,
 
           /// Second step
-          StyledText(
-            context.locale.permission_grant_step_two,
-            fontSize: 14,
-          ),
+          StyledText(context.locale.permission_grant_step_two, fontSize: 14),
           6.vBox,
           DefaultListTile(
             leading: RoundedContainer(
               circularRadius: 14,
               color: Theme.of(context).colorScheme.secondaryContainer,
               padding: EdgeInsets.all(4),
-              child: Icon(
-                FluentIcons.target_arrow_20_filled,
-                color: Theme.of(context).iconTheme.color,
-                size: 32,
-              ),
+              child: const JiiiMark(size: 32),
             ),
-            titleText: "Mindful",
+            titleText: "Jiii",
             subtitleText: isAccessibilityPerm
                 ? context.locale.permission_status_off
                 : context.locale.permission_status_not_allowed,
@@ -70,10 +63,7 @@ class PermissionGrantingSteps extends StatelessWidget {
           12.vBox,
 
           /// Third step
-          StyledText(
-            context.locale.permission_grant_step_three,
-            fontSize: 14,
-          ),
+          StyledText(context.locale.permission_grant_step_three, fontSize: 14),
           6.vBox,
           DefaultListTile(
             // margin: const EdgeInsets.only(left: 16, top: 4),

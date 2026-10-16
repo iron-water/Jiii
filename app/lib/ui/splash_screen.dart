@@ -27,6 +27,7 @@ import 'package:mindful/providers/system/permissions_provider.dart';
 import 'package:mindful/ui/common/breathing_widget.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
+import 'package:mindful/ui/common/jiii_mark.dart';
 import 'package:mindful/ui/transitions/default_effects.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -49,18 +50,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   void _checkOnboardingAndPerms() async {
-    final perms =
-        await ref.read(permissionProvider.notifier).fetchPermissionsStatus();
+    final perms = await ref
+        .read(permissionProvider.notifier)
+        .fetchPermissionsStatus();
 
     final settings = await ref.read(mindfulSettingsProvider.notifier).init();
     _isOnboardingDone = settings.isOnboardingDone;
-    _isAppUpdated = settings.appVersion !=
+    _isAppUpdated =
+        settings.appVersion !=
         MethodChannelService.instance.deviceInfo.mindfulVersion;
 
     _isAccessProtected =
         (await ref.read(parentalControlsProvider.notifier).init())
             .protectedAccess;
-    _haveAllEssentialPermissions = perms.haveUsageAccessPermission &&
+    _haveAllEssentialPermissions =
+        perms.haveUsageAccessPermission &&
         perms.haveDisplayOverlayPermission &&
         perms.haveAlarmsPermission &&
         perms.haveNotificationPermission;
@@ -125,60 +129,58 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         ),
         body: Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            /// Breathing logo
-            BreathingWidget(
-              dimension: min(420, MediaQuery.of(context).size.width * 0.8),
-              child: RoundedContainer(
-                circularRadius: 420,
-                color: Theme.of(context).colorScheme.secondaryContainer,
-                padding: const EdgeInsets.all(8),
-                child: const Icon(
-                  FluentIcons.target_arrow_20_regular,
-                  size: 64,
+          children:
+              [
+                /// Breathing logo
+                BreathingWidget(
+                  dimension: min(420, MediaQuery.of(context).size.width * 0.8),
+                  child: RoundedContainer(
+                    circularRadius: 420,
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    padding: const EdgeInsets.all(8),
+                    child: const JiiiMark(),
+                  ),
                 ),
-              ),
-            ),
 
-            Column(
-              children: [
-                /// Title
+                Column(
+                  children: [
+                    /// Title
+                    const StyledText(
+                      "Jiii",
+                      fontSize: 48,
+                      fontWeight: FontWeight.bold,
+                      height: 1,
+                    ),
+
+                    /// Tag line
+                    StyledText(
+                      context.locale.mindful_tagline,
+                      fontSize: 16,
+                      isSubtitle: true,
+                    ),
+                  ],
+                ),
+
+                const Divider(color: Colors.transparent),
+                _isAccessProtected
+                    ? FilledButton.icon(
+                        icon: const Icon(FluentIcons.fingerprint_20_regular),
+                        label: Text(context.locale.unlock_button_label),
+                        onPressed: _authenticate,
+                      )
+                    : 0.vBox,
+
+                /// Make
                 const StyledText(
-                  "Mindful",
-                  fontSize: 48,
+                  "Jiii",
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  height: 1,
                 ),
-
-                /// Tag line
-                StyledText(
-                  context.locale.mindful_tagline,
-                  fontSize: 16,
-                  isSubtitle: true,
-                ),
-              ],
-            ),
-
-            const Divider(color: Colors.transparent),
-            _isAccessProtected
-                ? FilledButton.icon(
-                    icon: const Icon(FluentIcons.fingerprint_20_regular),
-                    label: Text(context.locale.unlock_button_label),
-                    onPressed: _authenticate,
-                  )
-                : 0.vBox,
-
-            /// Make
-            const StyledText(
-              "Made with ♥️ in 🇮🇳",
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
-          ].animate(
-            effects: DefaultEffects.transitionIn,
-            delay: 100.ms,
-            interval: 100.ms,
-          ),
+              ].animate(
+                effects: DefaultEffects.transitionIn,
+                delay: 100.ms,
+                interval: 100.ms,
+              ),
         ),
       ),
     );

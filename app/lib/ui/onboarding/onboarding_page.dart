@@ -11,17 +11,18 @@
 import 'package:flutter/material.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/ui/common/styled_text.dart';
+import 'package:mindful/ui/common/jiii_mark.dart';
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({
     super.key,
-    required this.imgArtPath,
+    required this.illustrationIcon,
     required this.title,
     required this.description,
     this.bottomPadding = 148,
   });
 
-  final String imgArtPath;
+  final IconData illustrationIcon;
   final String title;
   final String description;
   final double bottomPadding;
@@ -39,9 +40,27 @@ class OnboardingPage extends StatelessWidget {
           /// Illustration
           AspectRatio(
             aspectRatio: 1,
-            child: Image.asset(
-              imgArtPath,
-              fit: BoxFit.contain,
+            child: Center(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const JiiiMark(size: 160),
+                  Positioned(
+                    right: -16,
+                    bottom: -16,
+                    child: CircleAvatar(
+                      radius: 32,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .secondaryContainer,
+                      foregroundColor: Theme.of(context)
+                          .colorScheme
+                          .onSecondaryContainer,
+                      child: Icon(illustrationIcon, size: 32),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
 

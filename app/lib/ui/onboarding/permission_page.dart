@@ -20,9 +20,7 @@ import 'package:mindful/ui/permissions/notification_permission_tile.dart';
 import 'package:mindful/ui/permissions/usage_access_permission_tile.dart';
 
 class PermissionsPage extends StatelessWidget {
-  const PermissionsPage({
-    super.key,
-  });
+  const PermissionsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +34,7 @@ class PermissionsPage extends StatelessWidget {
           OnboardingPage(
             bottomPadding: 0,
             title: context.locale.onboarding_page_permissions_title,
-            imgArtPath: "assets/illustrations/onboarding_4.png",
+            illustrationIcon: Icons.tune,
             description: context.locale.onboarding_page_permissions_info,
           ),
 

@@ -115,7 +115,7 @@ class _ExportClearCrashLogsState extends ConsumerState<ExportClearCrashLogs> {
         "Model": deviceInfo.model,
         "Android Version": deviceInfo.androidVersion,
         "SDK Version": deviceInfo.sdkVersion,
-        'Crash Logs': logs.map((e) => e.toJson()).toList()
+        'Crash Logs': logs.map((e) => e.toJson()).toList(),
       };
 
       final jsonString = jsonEncode(crashLogMap);
@@ -124,7 +124,7 @@ class _ExportClearCrashLogsState extends ConsumerState<ExportClearCrashLogs> {
       final timeStamp = DateFormat('yyyy-MM-dThh-mm-ss').format(DateTime.now());
 
       final resultPath = await FilePicker.platform.saveFile(
-        fileName: "Mindful_Logs_$timeStamp.json",
+        fileName: "Jiii_Logs_$timeStamp.json",
         bytes: Uint8List.fromList(utf8.encode(jsonString)),
       );
 

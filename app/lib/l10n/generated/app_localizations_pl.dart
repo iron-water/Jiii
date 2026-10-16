@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -37,7 +38,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get permission_sheet_privacy_info =>
-      'Mindful jest w 100% bezpieczny i działa offline. Nie zbieramy ani nie przechowujemy żadnych danych osobowych.';
+      'Jiii przetwarza dane lokalne na urządzeniu. Funkcje AI wysyłają tylko wybraną przez Ciebie treść do skonfigurowanego punktu końcowego.';
 
   @override
   String permission_grant_step_one(String button_label) {
@@ -46,7 +47,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get permission_grant_step_two =>
-      '2. Wybierz Mindful na następnym ekranie.';
+      '2. Wybierz Jiii na następnym ekranie.';
 
   @override
   String get permission_grant_step_three =>
@@ -60,7 +61,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get permission_alarms_info =>
-      'Proszę udzielić pozwolenia na ustawianie alarmów i przypomnień. Dzięki temu Mindful będzie mógł rozpocząć Twój harmonogram snu na czas i resetować timery aplikacji codziennie o północy, co pomoże Ci utrzymać się na właściwej drodze.';
+      'Proszę udzielić pozwolenia na ustawianie alarmów i przypomnień. Dzięki temu Jiii będzie mógł rozpocząć Twój harmonogram snu na czas i resetować timery aplikacji codziennie o północy, co pomoże Ci utrzymać się na właściwej drodze.';
 
   @override
   String get permission_alarms_device_tile_label =>
@@ -71,7 +72,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get permission_usage_info =>
-      'Proszę udzielić pozwolenia na dostęp do danych o użyciu. Pozwoli to Mindful monitorować użytkowanie aplikacji i zarządzać dostępem do niektórych aplikacji, zapewniając bardziej skoncentrowane i kontrolowane środowisko cyfrowe.';
+      'Proszę udzielić pozwolenia na dostęp do danych o użyciu. Pozwoli to Jiii monitorować użytkowanie aplikacji i zarządzać dostępem do niektórych aplikacji, zapewniając bardziej skoncentrowane i kontrolowane środowisko cyfrowe.';
 
   @override
   String get permission_usage_device_tile_label =>
@@ -82,7 +83,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get permission_overlay_info =>
-      'Proszę udzielić pozwolenia na wyświetlanie nakładki. Umożliwi to Mindful wyświetlanie nakładki po otwarciu wstrzymanej aplikacji, co pomoże Ci zachować koncentrację i utrzymać harmonogram.';
+      'Proszę udzielić pozwolenia na wyświetlanie nakładki. Umożliwi to Jiii wyświetlanie nakładki po otwarciu wstrzymanej aplikacji, co pomoże Ci zachować koncentrację i utrzymać harmonogram.';
 
   @override
   String get permission_overlay_device_tile_label =>
@@ -93,14 +94,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get permission_accessibility_info =>
-      'Proszę udzielić zezwolenia na dostępność. Pozwoli to Mindful ograniczyć dostęp do krótkich treści wideo (np. Reels, Shorts) w aplikacjach mediów społecznościowych i przeglądarkach oraz filtrować nieodpowiednie witryny.';
+      'Proszę udzielić zezwolenia na dostępność. Pozwoli to Jiii ograniczyć dostęp do krótkich treści wideo (np. Reels, Shorts) w aplikacjach mediów społecznościowych i przeglądarkach oraz filtrować nieodpowiednie witryny.';
 
   @override
   String get permission_accessibility_required =>
       'Pamiętaj, że aby skutecznie blokować krótkie treści i strony internetowe, wymagane jest pozwolenie na dostępność.';
 
   @override
-  String get permission_accessibility_device_tile_label => 'Używaj Mindful';
+  String get permission_accessibility_device_tile_label => 'Używaj Jiii';
 
   @override
   String get permission_dnd_title => 'Nie przeszkadzać';
@@ -137,7 +138,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get permission_vpn_info =>
-      'Proszę przyznać uprawnienia do tworzenia połączenia wirtualnej sieci prywatnej (VPN). Umożliwi to Mindful ograniczenie dostępu do internetu dla wyznaczonych aplikacji poprzez tworzenie lokalnych sieci VPN na urządzeniu.';
+      'Proszę przyznać uprawnienia do tworzenia połączenia wirtualnej sieci prywatnej (VPN). Umożliwi to Jiii ograniczenie dostępu do internetu dla wyznaczonych aplikacji poprzez tworzenie lokalnych sieci VPN na urządzeniu.';
 
   @override
   String get permission_admin_title => 'Admin';
@@ -155,11 +156,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get permission_notification_access_info =>
-      'Please grant notification access permission. This will allow Mindful to organize your notifications and deliver them on your schedule.';
+      'Please grant notification access permission. This will allow Jiii to organize your notifications and deliver them on your schedule.';
 
   @override
   String get permission_notification_access_required =>
-      'Mindful requires notification access to batch and schedule notifications.';
+      'Jiii requires notification access to batch and schedule notifications.';
 
   @override
   String get permission_notification_access_device_tile_label =>
@@ -281,7 +282,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get development_dialog_info =>
-      'Mindful is currently under development and may have bugs or incomplete features. If you encounter any issues, please report them to help us improve.\n\nThank you for your feedback!';
+      'Jiii is currently under development and may have bugs or incomplete features. If you encounter any issues, please report them to help us improve.\n\nThank you for your feedback!';
 
   @override
   String get development_dialog_button_report_issue => 'Report Issue';
@@ -328,33 +329,23 @@ class AppLocalizationsPl extends AppLocalizations {
       'Select at least one distracting app.';
 
   @override
-  String get donation_card_title => 'Support us';
-
-  @override
-  String get donation_card_info =>
-      'Mindful is free and open-source, developed with months of dedication. If it has helped you, your donation would mean the world to us. Every contribution helps us continue improving and maintaining it for everyone.';
-
-  @override
   String get operation_failed_snack_alert =>
       'Operation failed, something went wrong!';
-
-  @override
-  String get donation_card_button_donate => 'Donate';
 
   @override
   String get app_restart_dialog_title => 'Need restart';
 
   @override
   String get app_restart_dialog_info =>
-      'Mindful will automatically restart once the countdown finishes. Please be patient as changes are applied.';
+      'Jiii will automatically restart once the countdown finishes. Please be patient as changes are applied.';
 
   @override
   String get accessibility_tip =>
-      'Want smarter, more battery-friendly blocking? Enable Accessibility permission for Mindful.';
+      'Want smarter, more battery-friendly blocking? Enable Accessibility permission for Jiii.';
 
   @override
   String get battery_optimization_tip =>
-      'Mindful not working? Allow \'Ignore Battery Optimization\' in Settings to keep it running smoothly.';
+      'Jiii not working? Allow \'Ignore Battery Optimization\' in Settings to keep it running smoothly.';
 
   @override
   String get invincible_mode_tip =>
@@ -366,7 +357,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tamper_protection_tip =>
-      'Uninstalling Mindful? Enable the Uninstall Window to safely disable tamper protection first.';
+      'Uninstalling Jiii? Enable the Uninstall Window to safely disable tamper protection first.';
 
   @override
   String get notification_blocking_tip =>
@@ -463,7 +454,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboarding_page_one_info =>
-      'Pause distracting apps, block short content, and stay on track with customizable focus sessions. Whether you\'re working, studying, or relaxing, Mindful helps you stay in control.';
+      'Pause distracting apps, block short content, and stay on track with customizable focus sessions. Whether you\'re working, studying, or relaxing, Jiii helps you stay in control.';
 
   @override
   String get onboarding_page_two_title => 'Block Distractions.';
@@ -477,14 +468,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onboarding_page_three_info =>
-      'Mindful is 100% open-source and operates entirely offline. We don\'t collect or share your personal data — your privacy is guaranteed in every way.';
+      'Jiii processes local data on your device. AI features send only the content you choose to the endpoint you configure.';
 
   @override
   String get onboarding_page_permissions_title => 'Essential Permissions.';
 
   @override
   String get onboarding_page_permissions_info =>
-      'Mindful requires following essential permissions to track and manage your screen time, helping reduce distractions and improve focus.';
+      'Jiii requires following essential permissions to track and manage your screen time, helping reduce distractions and improve focus.';
 
   @override
   String get dashboard_tab_title => 'Dashboard';
@@ -753,7 +744,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get protected_access_tile_subtitle =>
-      'Protect Mindful with your device lock.';
+      'Protect Jiii with your device lock.';
 
   @override
   String get protected_access_no_lock_snack_alert =>
@@ -776,7 +767,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tamper_protection_confirmation_dialog_info =>
-      'Once enabled, you won\'t be able to uninstall, force stop, or clear Mindful\'s data, except during the selected uninstall window. There are no workarounds.\n\nProceed at your own risk.';
+      'Once enabled, you won\'t be able to uninstall, force stop, or clear Jiii\'s data, except during the selected uninstall window. There are no workarounds.\n\nProceed at your own risk.';
 
   @override
   String get uninstall_window_tile_title => 'Uninstall window';
@@ -1414,13 +1405,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get service_stopping_warning =>
-      'If Mindful stops working unexpectedly, please grant the \'Ignore Battery Optimization\' permission to keep it running in the background. If the issue continues, try whitelisting Mindful for uninterrupted performance.';
+      'If Jiii stops working unexpectedly, please grant the \'Ignore Battery Optimization\' permission to keep it running in the background. If the issue continues, try whitelisting Jiii for uninterrupted performance.';
 
   @override
-  String get whitelist_app_tile_title => 'Whitelist Mindful';
+  String get whitelist_app_tile_title => 'Whitelist Jiii';
 
   @override
-  String get whitelist_app_tile_subtitle => 'Allow Mindful to auto start.';
+  String get whitelist_app_tile_subtitle => 'Allow Jiii to auto start.';
 
   @override
   String get whitelist_app_unsupported_snack_alert =>
@@ -1521,8 +1512,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get privacy_policy_info =>
-      'Mindful is committed to protecting your privacy. We do not collect, store, or transfer any type of user data. The app operates entirely offline and does not require an internet connection, ensuring that your personal information remains private and secure on your device. As a Free and Open Source Software (FOSS) application, Mindful guarantees complete transparency and user control over their data.';
+      'Jiii processes local data on your device. AI features send only the content you choose to the endpoint you configure.';
 
   @override
   String get more_details_button => 'More details';
+
+  @override
+  String get open_source_heading => 'Licencje open source i pochodzenie';
+
+  @override
+  String get upstream_source_label => 'Oryginalny kod źródłowy';
 }

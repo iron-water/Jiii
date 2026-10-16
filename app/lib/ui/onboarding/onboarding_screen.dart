@@ -26,10 +26,7 @@ import 'package:mindful/ui/onboarding/permission_page.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({
-    required this.isOnboardingDone,
-    super.key,
-  });
+  const OnboardingScreen({required this.isOnboardingDone, super.key});
 
   final bool isOnboardingDone;
 
@@ -46,17 +43,17 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
   late final List<Widget> _pages = [
     OnboardingPage(
       title: context.locale.onboarding_page_one_title,
-      imgArtPath: "assets/illustrations/onboarding_1.png",
+      illustrationIcon: Icons.timer_outlined,
       description: context.locale.onboarding_page_one_info,
     ),
     OnboardingPage(
       title: context.locale.onboarding_page_two_title,
-      imgArtPath: "assets/illustrations/onboarding_2.png",
+      illustrationIcon: Icons.notifications_off_outlined,
       description: context.locale.onboarding_page_two_info,
     ),
     OnboardingPage(
       title: context.locale.onboarding_page_three_title,
-      imgArtPath: "assets/illustrations/onboarding_3.png",
+      illustrationIcon: Icons.privacy_tip_outlined,
       description: context.locale.onboarding_page_three_info,
     ),
     const PermissionsPage(),
@@ -68,22 +65,23 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
 
     /// Listen to permission changes an finish onboarding when
     /// user have granted all essential permissions
-    _subscription = ref.listenManual<PermissionsModel>(
-      permissionProvider,
-      (_, perms) {
-        final haveAllEssentialPermissions = perms.haveUsageAccessPermission &&
-            perms.haveDisplayOverlayPermission &&
-            perms.haveAlarmsPermission &&
-            perms.haveNotificationPermission;
+    _subscription = ref.listenManual<PermissionsModel>(permissionProvider, (
+      _,
+      perms,
+    ) {
+      final haveAllEssentialPermissions =
+          perms.haveUsageAccessPermission &&
+          perms.haveDisplayOverlayPermission &&
+          perms.haveAlarmsPermission &&
+          perms.haveNotificationPermission;
 
-        if (!haveAllEssentialPermissions ||
-            ModalRoute.of(context)?.isCurrent != true) {
-          return;
-        }
-        _finishOnboarding();
-        _subscription?.close();
-      },
-    );
+      if (!haveAllEssentialPermissions ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      _finishOnboarding();
+      _subscription?.close();
+    });
 
     /// Go to permissions page if already done onboarding
     /// but user removed some essential permissions
@@ -105,14 +103,12 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     if (mounted) {
       ref.read(mindfulSettingsProvider.notifier).markOnboardingDone();
 
-      Future.delayed(
-        200.ms,
-        () {
-          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-          NavigationService.instance
-              .init(showChangeLogsToo: !widget.isOnboardingDone);
-        },
-      );
+      Future.delayed(200.ms, () {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        NavigationService.instance.init(
+          showChangeLogsToo: !widget.isOnboardingDone,
+        );
+      });
     }
   }
 
@@ -130,7 +126,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final isLastPage = _currentPage == _pages.length - 1;
     final perms = ref.watch(permissionProvider);
-    final haveAllEssentialPermissions = perms.haveUsageAccessPermission &&
+    final haveAllEssentialPermissions =
+        perms.haveUsageAccessPermission &&
         perms.haveDisplayOverlayPermission &&
         perms.haveAlarmsPermission &&
         perms.haveNotificationPermission;
@@ -165,8 +162,9 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                       alignment: WrapAlignment.end,
                       children: [
                         TextButton.icon(
-                          onPressed: () => Navigator.of(context)
-                              .pushNamed(AppRoutes.aiPolicyPath),
+                          onPressed: () =>
+                              Navigator.of(context)
+                                  .pushNamed(AppRoutes.aiPolicyPath),
                           icon: const Icon(Icons.auto_awesome_outlined),
                           label: const Text('AI 策略草案'),
                         ),
@@ -187,8 +185,9 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                         if (!isLastPage)
                           TextButton(
                             onPressed: _skipToLastPage,
-                            child:
-                                Text(context.locale.onboarding_skip_btn_label),
+                            child: Text(
+                              context.locale.onboarding_skip_btn_label,
+                            ),
                           ),
                       ],
                     ),
@@ -211,21 +210,24 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                               dotColor: Theme.of(context)
                                   .colorScheme
                                   .secondaryContainer,
-                              activeDotColor:
-                                  Theme.of(context).colorScheme.primary,
+                              activeDotColor: Theme.of(context)
+                                  .colorScheme
+                                  .primary,
                             ),
                           ),
                           const Spacer(),
 
                           /// Go to previous page
                           IconButton.filledTonal(
-                            onPressed: () => _controller.previousPage(
-                              curve: _animCurve,
-                              duration: _animDuration,
-                            ),
-                            padding: const EdgeInsets.all(10),
-                            icon: const Icon(FluentIcons.caret_left_20_filled),
-                          )
+                                onPressed: () => _controller.previousPage(
+                                  curve: _animCurve,
+                                  duration: _animDuration,
+                                ),
+                                padding: const EdgeInsets.all(10),
+                                icon: const Icon(
+                                  FluentIcons.caret_left_20_filled,
+                                ),
+                              )
                               .animate(
                                 target: _currentPage > 0 && !isLastPage ? 1 : 0,
                               )
@@ -233,33 +235,35 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                           4.hBox,
 
                           isLastPage
-
                               /// Finish setup
                               ? FilledButton(
-                                  onPressed: haveAllEssentialPermissions
-                                      ? () => _finishOnboarding()
-                                      : null,
-                                  child: Text(
-                                    context.locale
-                                        .onboarding_finish_setup_btn_label,
-                                  ),
-                                ).animate(target: isLastPage ? 1 : 0).scale(
-                                    duration: 250.ms,
-                                    alignment: Alignment.centerRight,
-                                  )
-
+                                      onPressed: haveAllEssentialPermissions
+                                          ? () => _finishOnboarding()
+                                          : null,
+                                      child: Text(
+                                        context
+                                            .locale
+                                            .onboarding_finish_setup_btn_label,
+                                      ),
+                                    )
+                                    .animate(target: isLastPage ? 1 : 0)
+                                    .scale(
+                                      duration: 250.ms,
+                                      alignment: Alignment.centerRight,
+                                    )
                               /// Go to next page
                               : IconButton.filled(
-                                  padding: const EdgeInsets.all(10),
-                                  onPressed: () => _controller.nextPage(
-                                    curve: _animCurve,
-                                    duration: _animDuration,
-                                  ),
-                                  icon: const Icon(
-                                      FluentIcons.caret_right_20_filled),
-                                )
-                                  .animate(target: isLastPage ? 0 : 1)
-                                  .scale(duration: 150.ms),
+                                      padding: const EdgeInsets.all(10),
+                                      onPressed: () => _controller.nextPage(
+                                        curve: _animCurve,
+                                        duration: _animDuration,
+                                      ),
+                                      icon: const Icon(
+                                        FluentIcons.caret_right_20_filled,
+                                      ),
+                                    )
+                                    .animate(target: isLastPage ? 0 : 1)
+                                    .scale(duration: 150.ms),
 
                           /// Finish setup
                         ],
@@ -268,7 +272,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                   ],
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),

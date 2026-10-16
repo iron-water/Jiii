@@ -12,15 +12,12 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/core/extensions/ext_widget.dart';
-import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
-import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
 import 'package:mindful/ui/common/sliver_app_version_info.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
@@ -48,7 +45,7 @@ class _ChangeLogsScreenState extends ConsumerState<ChangeLogsScreen> {
   @override
   Widget build(BuildContext context) {
     /// Includes version strings and changelogs
-    final logs = ChangeLogsData().getFormattedChangeLogs();
+    final logs = ChangeLogsData().getFormattedChangeLogs(context);
 
     return ScaffoldShell(
       items: [
@@ -63,20 +60,6 @@ class _ChangeLogsScreenState extends ConsumerState<ChangeLogsScreen> {
               const SliverAppVersionInfo(),
 
               24.vSliverBox,
-
-              /// Change log
-              DefaultListTile(
-                isPrimary: true,
-                leadingIcon: FluentIcons.slide_text_20_regular,
-                titleText: context.locale.full_changelog_tile_title,
-                subtitleText: context.locale.redirected_to_github_subtitle,
-                trailing: const Icon(FluentIcons.chevron_right_20_regular),
-                onPressed: () => MethodChannelService.instance.launchUrl(
-                  AppConstants.githubChangeLogUrl(
-                      MethodChannelService.instance.deviceInfo.mindfulVersion),
-                ),
-              ).sliver,
-              12.vSliverBox,
 
               /// Change logs
               SliverList.separated(
@@ -94,8 +77,8 @@ class _ChangeLogsScreenState extends ConsumerState<ChangeLogsScreen> {
                   final position = index == 0
                       ? ItemPosition.top
                       : index == (logs.length - 1)
-                          ? ItemPosition.bottom
-                          : _resolvePositionWithIndex(index, logs);
+                      ? ItemPosition.bottom
+                      : _resolvePositionWithIndex(index, logs);
 
                   return item is ChangeLog
                       ? ChangeLogCard(
@@ -115,7 +98,7 @@ class _ChangeLogsScreenState extends ConsumerState<ChangeLogsScreen> {
               const SliverTabsBottomPadding(),
             ],
           ),
-        )
+        ),
       ],
     );
   }
@@ -123,10 +106,9 @@ class _ChangeLogsScreenState extends ConsumerState<ChangeLogsScreen> {
   ItemPosition _resolvePositionWithIndex(
     int currentIndex,
     List<dynamic> logs,
-  ) =>
-      logs[currentIndex - 1] is String
-          ? ItemPosition.top
-          : logs[currentIndex + 1] is String
-              ? ItemPosition.bottom
-              : ItemPosition.mid;
+  ) => logs[currentIndex - 1] is String
+      ? ItemPosition.top
+      : logs[currentIndex + 1] is String
+      ? ItemPosition.bottom
+      : ItemPosition.mid;
 }
