@@ -1,5 +1,7 @@
 # 开发状态
 
+S9 blocked已收取329e97e：卡/回传/停写/idle/clean一致，原始一次install -r返回INSTALL_FAILED_ABORTED: User rejected permissions，未重试或回退。事后设备仍A85A26旧包，所查安装元数据未变。主控更正执行者过度结论：未见弹窗，具体拒绝原因未知；未读取业务数据/进程证据，不能声称零数据或进程变化。需机主查看手机安装提示并允许本次安装后再安排有界重试，不擅改安全设置；Shizuku真机验收依赖仍未满足。
+
 S8已收取e1eb40c：两包真实验签同证书、同applicationId/version/min/target，源码diff无既有存储迁移改动；不把签名一致冒称安装必成功，不采用无证据offload_preferences推断。已向原免费执行者派S9一次保留数据覆盖安装，先核指定设备/user0/UID10455及旧包哈希，不符即停；明确--user 0 -r、无-g/-d、禁止卸载/清数据/回退/启动/授权。成功后只核新包哈希及原安装元数据，不读业务数据或冒称数据完整备份。安装结果尚未回传。
 
 S7正式收取8426428：卡/回传/停写/idle/clean一致，指定手机单base APK设备端SHA256=A85A26…FB079B，等于保留的旧notification-replies包，不等于S5 E61643…C0C3E；不得称Shizuku候选已装。已派原免费执行者S8完成本地两包验签/元数据/存储变更升级前检查，不执行ADB或安装。安装与真实Shizuku授权仍未执行，旧数据保护边界不因install-r而视为已有备份。
