@@ -2,6 +2,8 @@
 
 只读扩展screenUsage遵循DEBUG-USAGE-CONTRACT.md；严格限制区间/显式包名，结果保留统计不完整及底层失败状态未知边界，不修改原协议其他命令。
 
+只读扩展shizukuSnapshot：arguments严格为空对象，返回SHIZUKU-CONTRACT定义的snapshot，不请求Shizuku授权、不绑定UserService、不修改Android权限或监督状态。仅debug及既有DUMP调用权限可访问，不进入release；忙/超时/读取异常/主线程调用分别返回shizuku_busy/shizuku_timeout/shizuku_unavailable/shizuku_wrong_thread，不回显内部异常。CLI用`-Command shizukuSnapshot`，设备尚未安装含该扩展的新包时不得宣称可用。
+
 目标：电脑通过ADB调用开发版，不使用鼠标/UIA/测试harness配置应用。不改release暴露面，不直接写prefs/数据库，不绕过规则校验、CAS或系统权限。
 
 仅src/debug声明ContentProvider，authority=${applicationId}.debugcontrol；exported=true但readPermission/writePermission均android.permission.DUMP，普通第三方应用不能调用。call入口必须显式context.enforceCallingPermission(android.permission.DUMP,...)（不只依赖manifest，call路径不能假设读写权限自动执行）；onCreate与call还须检查FLAG_DEBUGGABLE。不启监听端口，不携带API密钥。

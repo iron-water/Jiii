@@ -21,6 +21,7 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateSet(
         'snapshot',
+        'shizukuSnapshot',
         'apps',
         'screenUsage',
         'saveRules',

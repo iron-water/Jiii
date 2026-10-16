@@ -20,6 +20,7 @@ import android.os.ParcelFileDescriptor
 import android.util.Base64
 import androidx.core.app.NotificationManagerCompat
 import com.mindful.android.helpers.usages.ScreenUsageHelper
+import com.mindful.android.shizuku.DebugShizukuStatus
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -47,6 +48,8 @@ class DebugControlProvider : ContentProvider() {
             response(requestId, error = safeCode(e.code))
         } catch (e: SupervisionStore.DraftException) {
             response(requestId, error = safeCode(e.code))
+        } catch (e: DebugShizukuStatus.Failure) {
+            response(requestId, error = e.code)
         } catch (e: SupervisionStore.FeedbackException) {
             response(requestId, error = safeCode(e.code))
         } catch (_: SupervisionStore.StorageException) {
@@ -89,6 +92,10 @@ class DebugControlProvider : ContentProvider() {
         val args = request.arguments
         val store = SupervisionStore(app)
         return when (request.command) {
+            "shizukuSnapshot" -> {
+                DebugControlProtocol.exactKeys(args, emptySet())
+                DebugShizukuStatus.read(app)
+            }
             "snapshot" -> {
                 DebugControlProtocol.exactKeys(args, emptySet())
                 snapshot(app, store)
