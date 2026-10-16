@@ -1,5 +1,19 @@
 # 当前可安装增量
 
+## 最新 Jiii 品牌与 AI 复盘候选
+
+R21当前主控复核：专用模拟器普通install-r后pull实际APK，完整hash与下列新候选一致；监督/UniquePrefs字节hash相等，AI配置原文及snapshot.result规范JSON相等（2停用规则、19观察、监督off/serviceRunning=false）。MainActivity实际RESUMED，但截图被“System UI isn't responding”遮挡，focus为com.android.systemui ANR，因此新界面/品牌视觉未验，不能把活动状态当页面正常。SystemUI异常与本应用的因果未确定；未重启补证，自有5586已停、AVD数据保留。此项只收取安装身份/数据保留证据，不是完整运行验收。
+
+安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-product-debug.apk`。大小215183771字节，SHA256：`A93033BB7C1A98D822DE1DE5FDA0B6C757BA1F188E2C94FB408F42663377F8E9`。
+
+产品源码含dc363bd品牌/复盘接线、ceeefce项目内测试依赖固定及e8b9c57生成文件格式；构建输入HEAD a65d9c1。全app/test 120/120通过，分析仅2条既有Radio弃用info、无error/warning。正常Flutter构建先遇Maven metadata403，离线调用纠正参数后仍缺动态列表；项目内固定AndroidX测试依赖，再补齐正常Flutter CLI的NDK属性后offline assembleDebug 53秒成功。首失败日志完整保留，不冒称首次构建成功，不改全局网络/SDK。R21安装身份/数据保留已核，视觉受限见上。
+
+新增：在首页或监督页打开“AI近期复盘”，输入近期安排、选择允许应用，检查发送预览后显式请求兼容端点；保留记录聚合计数默认关闭。AI返回摘要、限制和下一步建议；机主选择建议后仅预填策略草案页面，仍需显式生成、预览、确认，新增规则默认停用。密钥不保存、不跨页传递。此增量不含后台自主AI调用，真实端点尚未联调。
+
+品牌：原创J启动/通知/引导图形，中文新安装默认值；47张原产品/宣传PNG和3个闲置推广SVG已删除，旧捐赠/社交/宣传入口移除，文档更新为Jiii。应用包内旧插画/推广SVG缺席及新XML资源主控已核；GPL/原作者法律来源独立保留，技术包名/数据库/既有存储标识不迁移。真实设备视觉、完整页面适配仍待验证。
+
+## 前一使用时长候选（保留历史证据）
+
 安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-screen-usage-debug.apk`。
 大小：215186094字节。SHA256：`B7A37699241AC9BA38C35A1E310D17E2E7292E719533926A88F460C80B96DA4B`。
 

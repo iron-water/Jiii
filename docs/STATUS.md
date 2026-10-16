@@ -1,5 +1,15 @@
 # 开发状态
 
+本轮收尾：B1/B2/U8实现与V22/V23交付已集成；R21卡最终3849d0f已核真实HEAD/停写/主动回传，安装身份与数据保留收取，视觉partial。执行者最初未提交卡、漏报截图ANR及因果表述不实，主控实际查看证据后打回原会话修齐，不能将本轮写成“执行者先主动发现”。最终卡明确不存在pkg-after、不拿空ANR文件当证据。新候选可供安装测试；总体目标仍待真实端点、视觉/真机/OEM及应用页版本验收，定时补漏继续。
+
+R21主控已独立核pull APK完整A93033…F8E9、两prefs字节hash、config原文、snapshot.result规范JSON全等（2停用规则/19观察/off）。MainActivity RESUMED证据有效，但实际截图是SystemUI ANR，focus也指向该弹窗；已立即打回视觉通过判断，要求partial卡并主动报告，不能声称新界面已验。设备最终清单为空，自有5586已停、AVD保留。原因未确定，不重新启动凑证据。V23-R1卡fe4ec52已修无证据“正常Flutter仍会下载CMake”断言，主控核实际aapt2标签“Jiii 监督助手（开发版）”；离线候选构建交付成立，正常联网构建未重跑。
+
+V23后续已解：项目内固定动态AndroidX测试依赖ceeefce；direct Gradle缺Flutter正常NDK注入触发合成CMake，补实际SDK/已安装NDK属性后offline assembleDebug 53秒成功。主控核新Jiii-product-debug.apk 215183771B / A93033BB7C1A98D822DE1DE5FDA0B6C757BA1F188E2C94FB408F42663377F8E9，ZIP新J/round/通知XML存在、旧插画PNG/推广SVG缺席。V23-R1最终交接待核，R21已实际派原免费设备会话一次专用5586启动/备份/install-r/pull hash/启动截图/数据对比/停自有AVD，无harness/权限规则修改/真实AI。设备结果未验证，不将旧包实测挪用。
+
+B2已收取e1ddf98/c7409b6，主控导入9393603/564ebbd，核原树clean与停写/回传/卡：额外16张旧推广图片及FEATURED删除，本地22链接有效，GPL/作者/贡献归属保留ORIGIN。V23主树整应用120/120通过，定向分析仅2条既有Radio弃用info；正常Flutter构建因Maven metadata 403失败，第一次offline调用因PowerShell参数拆分失败（Task '.dart'），已明确纠正为字符串数组后继续一次offline，不改全局网络。新包尚未产生，不覆盖旧交付结论。
+
+本轮已集成 B1 与 U8：AI 近期复盘→选择建议→预填 AI 策略草案，首页/监督页入口已接，预填不联网、不写规则；独立 U8 25/25 与定向分析通过（首次1项视口夹具失败已保留，修测试后通过）。品牌已换原创 J 矢量，删除31张旧品牌PNG及3个闲置推广SVG，28语言品牌值/12份非空Android翻译已替换，新安装默认中文/机主，技术存储键与法律来源保留。源码冻结 dc363bd；V23 免费devin正在主树跑整应用回归/定向分析/候选构建，结果未验证。B2 原隔离品牌会话继续清理 app/docs 旧宣传截图/图标/捐赠资料及README，不修改冻结产品源码。当前可安装包仍见 CURRENT-DELIVERY，不能把新源码当新包已交付。
+
 B1-JIII-BRAND/U8-AI-REVIEW已实际派两个原受管会话，均显式gpt-6.1-sol/high实现、后续免费devin测试lead。新tree分别jiii-product-brand与ai-behavior-review（起点1d6501b），路径完全隔离。主控源变更尚未提交：AiPolicyScreen支持建议目标/允许包预填，MaterialApp.title、pubspec品牌元信息/移除旧插画清单、Gradle名称、auth及原生用户提示、Manifest roundIcon。图标资源依赖B1交付后才构建，不抢共享入口。U8隐私歧义已主控冻结：review baseRules去ID且过滤未允许应用规则，与原策略CAS完整baseRules分开；只用现有聚合计数，不假装全天使用时长。真实AI仍需机主提供应用内配置，当前实现/品牌结果尚未验证。
 
 R20已收停写卡/主动回传/idle，真实0d35d7e一致。主控核实装APK B7A376…DA4B、screenUsage真实返回Settings37秒/仅请求键/四有限标记、线程原始BAD_EXIT=1与invalid_argument；两prefs字节/config原文/snapshot.result全等（2停用规则/19观察/off）。resumed.txt空，但主控实际读取另一成功dumpsys工具输出有SettingsHomepageActivity RESUMED/mFocusedApp；不捏造已落文件或秒表精度。卡pkg-after引用不存在已附注撤销，安装身份以pull hash；final文件已更正且主控adb devices空，5586停止AVD保留。仅一次启动，无重启补证。新入口链路交付，未真实AI/真机/OEM/精度验收。当前包Jiii-screen-usage-debug.apk，完整hash见CURRENT-DELIVERY。
