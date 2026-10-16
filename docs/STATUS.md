@@ -1,5 +1,7 @@
 # 开发状态
 
+F2 307520d已核卡/回传/停写/idle/clean，但未集成：主控读源码发现supported=false UI仍称“系统不支持此权限项”，且覆盖实际granted=true，注释不等于正确语义。已打回原树原免费模型修文案优先级与unsupported outcome，补支持路径false/实际权限true/false/null及系统设置可达反例；F1继续独立实现，不被局部返工阻塞。
+
 F1接线风险已处理：旧HomeScreen在正常route pop后仍调用SystemNavigator.pop，可能退出新产品首页。主控改为仅未pop且Navigator无可返回路由时退出，保留根页退出语义；共享源码修改未碰F1/F2允许路径。尚未实际测试，交产品整合免费验证补返回栈反例。
 
 F1 Flutter产品四tab实现已运行，主控新增legacyHomePath保留旧统计/通知/睡眠参数语义，现默认home尚未切新页，待实际Dart交付接线。S12 blocked卡74f588b已核收，release依赖离线缺失，未到Kotlin阶段，不称源码通过。空位已派F2给原免费devin会话，在product-shizuku-style独立树将真实Shizuku页面改用现有Flutter组件并做widget测试；只该页面与新测试，不与F1路径冲突。两执行者已占满，不新增HTML任务，不要求用户侧对话线程执行。
