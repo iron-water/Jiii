@@ -13,6 +13,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+    </queries>
+
     <!-- ____________________________________________________________________________________ -->
     <!-- ________________________________ PERMISSIONS _______________________________________ -->
     <!-- ____________________________________________________________________________________ -->
