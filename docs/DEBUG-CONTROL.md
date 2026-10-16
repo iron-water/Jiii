@@ -113,7 +113,7 @@ pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
 
 ### 指定区间的有限使用时长（screenUsage）
 
-新增命令需要包含该入口的新开发包；旧B702候选不支持。完整契约见`docs/DEBUG-USAGE-CONTRACT.md`。
+新增命令需要包含该入口的新开发包；最新Jiii-screen-usage-debug.apk的路径和哈希见CURRENT-DELIVERY.md，旧B702候选不支持。完整契约见`docs/DEBUG-USAGE-CONTRACT.md`。
 
 ```powershell
 pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
