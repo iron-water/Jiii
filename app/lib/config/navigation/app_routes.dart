@@ -9,6 +9,7 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindful/features/assistant_home/assistant_home_screen.dart';
 import 'package:mindful/features/ai_policy/ai_policy_screen.dart';
 import 'package:mindful/features/ai_review/ai_review_screen.dart';
 import 'package:mindful/features/notification_replies/notification_replies_screen.dart';
@@ -125,9 +126,12 @@ class AppRoutes {
     legacyHomePath: (context) => HomeScreen(
           initialTabIndex: context.resolveParam<int>("tab"),
         ),
-    homePath: (context) => HomeScreen(
-          initialTabIndex: context.resolveParam<int>("tab"),
-        ),
+    homePath: (context) {
+      final legacyTab = context.resolveParam<int>("tab");
+      return legacyTab == null
+          ? const AssistantHomeScreen()
+          : HomeScreen(initialTabIndex: legacyTab);
+    },
 
     /// Parental controls screen
     parentalControlsPath: (context) => const ParentalControlsScreen(),
