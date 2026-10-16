@@ -1,5 +1,7 @@
 # 开发状态
 
+V24原B1会话预执行失败：原生密封压缩历史绑定账户不能服务devin，未运行命令/测试。已保存tasks/V24-ROUTING-FAILURE.md并实际创建新上下文免费devin/swe-2/high验证会话01a143d6-c539-76f1-a1c6-281de1a7b0ef，不升级贵模型/登录/改全局，完整任务和授权已传入。当前worker仍2=N11+新V24，主树产品仍cc6e8d6，N9测试/merged清单尚未验证。
+
 N9已收取4012847真实停写/卡/回传并复核3新文件与Service差异，集成75e2503/d52cd55，主控cc6e8d6注册非导出Receiver。V24已派原B1会话显式免费devin，主树定向21源码用例编译执行及merged debug/release清单核查，不APK/设备。N11红日志2失败已保存，但主控发现其中包含错误分钟期望及链式Editor绕过计数夹具，已原免费会话要求修测试、分开归因并重新保留旧源码真实红，补state/feedback并发保留，不把假红当产品证据。两执行者仍V24+N11，主树产品冻结cc6e8d6，结果未验证。
 
 N9执行者主动报applyFeedback持久化不确定边界：commit(false)可能更新内存，当前账本同ID命中直接return会冒持久成功。主控读源码确认风险，已裁定N9失败通知移除变更动作、仅进监督页核对；另实际派N11免费devin/swe-2/high隔离树feedback-durability（起点ffcba8a）写红反例并修反馈pending重提交，禁止改N9/共享协议。当前两worker=N9实现+N11修复/定向验证，均未交付。未运行设备/真实AI，未接受该边界为通过。
