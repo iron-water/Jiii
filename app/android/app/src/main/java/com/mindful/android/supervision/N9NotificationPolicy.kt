@@ -83,6 +83,11 @@ internal object N9NotificationTransactions {
     private data class Published(val publicationId: String, val actionable: Boolean)
     private val latest = mutableMapOf<String, Published>()
 
+    /** Other notification interactions must not act on an obsolete NMS view. */
+    fun permitsCurrentPublication(ruleId: String, publicationId: String): Boolean = serialized {
+        latest[ruleId]?.let { it.actionable && it.publicationId == publicationId } ?: true
+    }
+
     fun published(ruleId: String, publicationId: String, retainedRuleIds: Set<String>) = serialized {
         latest.keys.retainAll(retainedRuleIds)
         latest[ruleId] = Published(publicationId, true)
