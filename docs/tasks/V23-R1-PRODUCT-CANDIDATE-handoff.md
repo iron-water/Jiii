@@ -33,7 +33,7 @@ JDK21 + `JAVA_TOOL_OPTIONS=-Xmx384m -XX:MaxMetaspaceSize=256m -XX:+UseSerialGC -
 
 ### APK 品牌资源核查（zip 只读）
 
-- `AndroidManifest.xml`（二进制）：`application android:icon=@mipmap/ic_launcher`、`roundIcon=@mipmap/ic_launcher_round`、`label=@string/app_name`；`resources.arsc` 含 `Jiii` 字符串（label 编译值），无 `Mindful`/`mindful` 产品品牌字符串（`mindful` 命中仅 `com.mindful.android` 技术包名/源码版权归属，非残留品牌）。
+- `AndroidManifest.xml`（二进制）：`application android:icon=@mipmap/ic_launcher`、`roundIcon=@mipmap/ic_launcher_round`、`label=@string/app_name`。**主控 aapt2 已核实际 label = `Jiii 监督助手（开发版）`**，icon 为新 XML。二进制字符串扫描仅见 `Jiii` 于 `resources.arsc`，未在扫描所见范围内发现旧 `Mindful` 产品品牌值（二进制扫描不能作绝对否定；`mindful` 命中均为 `com.mindful.android` 技术包名/源码版权归属，非残留品牌）。
 - 启动器图标：`res/mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml`（adaptive-icon，`adaptive`/`monochrome` 字段在），`ic_launcher_foreground.xml` 为 vector（`vector`/`path` 命中）——Jiii 原始矢量标，正确。
 - 无旧 onboarding PNG / 旧 launcher PNG 残留：`assets` 与 `res` 中无 `onboard`/`mindful`/`brand` 命名 PNG；flutter_assets 仅 instagram/snapchat/youtube/facebook/reddit 五个矢量 svg。
 - 技术包名 `com.mindful.android`、LICENSE/源码版权归属保留——按任务书不当残留产品品牌。
@@ -51,4 +51,4 @@ JDK21 + `JAVA_TOOL_OPTIONS=-Xmx384m -XX:MaxMetaspaceSize=256m -XX:+UseSerialGC -
 
 - 构建经 direct `gradlew assembleDebug --offline` + 显式 NDK provisioning 属性产出（等价 Flutter CLI）；未走 `flutter build` 联网路径。APK 未安装未运行。
 - 无设备/AVD/GUI/真实 AI/外网验证；产品验收归主控。
-- 遗留：正常 `flutter build`（联网）仍会触发 AGP 自动 provision CMake——这是 Flutter/AGP 默认行为，非缺陷；direct-Gradle 场景需手动传 `flutter.installedNdkVersions`。
+- 遗留：修复后正常 `flutter build` 联网路径**未重跑**；仅直接 Gradle 离线路径已验证。
