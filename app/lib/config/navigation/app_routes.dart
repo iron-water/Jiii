@@ -10,6 +10,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:mindful/features/ai_policy/ai_policy_screen.dart';
+import 'package:mindful/features/ai_review/ai_review_screen.dart';
 import 'package:mindful/features/supervision/supervision_screen.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
@@ -28,6 +29,7 @@ import 'package:mindful/ui/screens/websites_blocking/websites_blocking_screen.da
 import 'package:mindful/ui/splash_screen.dart';
 
 class AppRoutes {
+  static const String aiReviewPath = '/aiReview';
   static const String aiPolicyPath = '/aiPolicy';
   static const String supervisionPath = '/supervision';
   static const String rootSplashPath = '/';
@@ -48,8 +50,20 @@ class AppRoutes {
   static const String notificationsPath = '/notifications';
 
   static final Map<String, Widget Function(BuildContext)> routes = {
+    aiReviewPath: (context) => AiReviewScreen(
+          onUseSuggestion: (nextGoal, allowedPackages) async {
+            if (!context.mounted) return;
+            await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+              builder: (_) => AiPolicyScreen(
+                initialGoal: nextGoal,
+                initialAllowedPackages: Set.unmodifiable(allowedPackages),
+              ),
+            ));
+          },
+        ),
     aiPolicyPath: (context) => const AiPolicyScreen(),
     supervisionPath: (context) => const SupervisionScreen(),
+
     /// Root
     rootSplashPath: (context) => const SplashScreen(),
 
@@ -100,8 +114,8 @@ class AppRoutes {
     /// App dashboard screen
     appDashboardPath: (context) => AppDashboardScreen(
           packageName: context.resolveParam<String>("package") ?? "",
-          initialUsageType:
-              UsageType.values[(context.resolveParam<int>("usageType") ?? 0) % 2],
+          initialUsageType: UsageType
+              .values[(context.resolveParam<int>("usageType") ?? 0) % 2],
           selectedDay: context.resolveParam<DateTime>("day"),
         ),
   };

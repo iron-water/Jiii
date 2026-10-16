@@ -472,6 +472,33 @@ void main() {
             (e) => e.toString(), 'safe error', isNot(contains(secret)))));
   });
 
+  testWidgets('suggestion prefill stays local until explicit generation',
+      (tester) async {
+    final api = FakeCommit();
+    final transport = FakeTransport();
+    final allowed = <String>{'org.example.z', 'org.example.a'};
+    final controller = AiPolicyController(
+        supervisionApi: FakeSupervision(),
+        api: api,
+        transport: transport,
+        configStore: MemoryStore());
+    await tester.pumpWidget(MaterialApp(
+        home: AiPolicyScreen(
+            controller: controller,
+            initialGoal: '先完成阅读，再短暂休息',
+            initialAllowedPackages: allowed)));
+    await tester.pumpAndSettle();
+    allowed.add('org.example.later');
+    final preview = jsonDecode(controller.sendingPreview) as Map;
+    expect(preview['goal'], '先完成阅读，再短暂休息');
+    expect(preview['allowedPackageNames'], ['org.example.a', 'org.example.z']);
+    expect(controller.includeLocalContext, isFalse);
+    expect(controller.draft, isNull);
+    expect(transport.calls, 0);
+    expect(api.calls, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
       'screen exposes sending scope and preview; cancellation makes no write',
       (tester) async {

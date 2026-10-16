@@ -63,7 +63,7 @@ object NotificationHelper {
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description =
-                    "These notifications include crucial updates regarding the essential system operations to ensure Mindful runs smoothly."
+                    "这些通知用于显示 Jiii 必要的后台运行状态。"
             }
 
             val focusChannel = NotificationChannel(

@@ -54,6 +54,7 @@ class MindfulApp extends ConsumerWidget {
         );
 
         return MaterialApp(
+          title: 'Jiii',
           debugShowCheckedModeBanner: false,
 
           /// Themes

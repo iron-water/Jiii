@@ -148,7 +148,7 @@ object PermissionsHelper {
                 context.startActivity(intent)
                 Toast.makeText(
                     context,
-                    "Please allow Mindful to display overlay",
+                    "请允许 Jiii 显示悬浮窗",
                     Toast.LENGTH_LONG
                 ).show()
             } catch (e: Exception) {

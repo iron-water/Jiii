@@ -8,9 +8,17 @@ import 'ai_policy_controller.dart';
 import 'ai_policy_models.dart';
 
 class AiPolicyScreen extends StatefulWidget {
-  const AiPolicyScreen({super.key, this.controller, this.appLoader});
+  const AiPolicyScreen({
+    super.key,
+    this.controller,
+    this.appLoader,
+    this.initialGoal = '',
+    this.initialAllowedPackages = const {},
+  });
   final AiPolicyController? controller;
   final Future<List<AppInfo>> Function()? appLoader;
+  final String initialGoal;
+  final Set<String> initialAllowedPackages;
   @override
   State<AiPolicyScreen> createState() => _AiPolicyScreenState();
 }
@@ -32,6 +40,14 @@ class _AiPolicyScreenState extends State<AiPolicyScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.initialGoal.isNotEmpty ||
+        widget.initialAllowedPackages.isNotEmpty) {
+      _goal.text = widget.initialGoal;
+      _packages.text =
+          (widget.initialAllowedPackages.toList()..sort()).join(', ');
+      _controller.updateInput(
+          widget.initialGoal, Set.of(widget.initialAllowedPackages));
+    }
     _controller.addListener(_changed);
     _initialize();
     _poll = Timer.periodic(const Duration(seconds: 5), (_) {

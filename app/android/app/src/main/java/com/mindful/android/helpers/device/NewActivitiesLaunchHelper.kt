@@ -80,7 +80,7 @@ object NewActivitiesLaunchHelper {
         )
         val alarmManager = activity.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarmManager.set(AlarmManager.RTC, System.currentTimeMillis(), appPendingIntent)
-        Toast.makeText(activity, "Mindful is restarting", Toast.LENGTH_LONG).show()
+        Toast.makeText(activity, "Jiii 正在重启", Toast.LENGTH_LONG).show()
         activity.finishAfterTransition()
     }
 

@@ -1,6 +1,5 @@
 name: mindful
-description: Your Ultimate Companion for Focus and Well-being.
-homepage: https://github.com/akaMrNagar/Mindful
+description: Jiii 手机监督、提醒与人工智能助手。
 publish_to: "none"
 version: 1.2.0+120
 
@@ -68,12 +67,6 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    # Onboarding
-    - assets/illustrations/onboarding_1.png
-    - assets/illustrations/onboarding_2.png
-    - assets/illustrations/onboarding_3.png
-    - assets/illustrations/onboarding_4.png
-   
     # Vector icons
     - assets/vectors/github.svg
     - assets/vectors/bmc.svg
