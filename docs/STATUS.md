@@ -1,5 +1,7 @@
 # 开发状态
 
+方向纠正已核用户原话“前端要用mindful里面那一套去做…HTML仅供参考”。旧CSS-only边界不再满足交付目标，已更新AGENTS/PLAN并实际派F1给原受管实现会话gpt-6.1-sol/high，在product-home-flutter独立树落app/lib/features/assistant_home四tab真实前端。主控负责home共享入口；免费会话当前S12编译收尾后负责Flutter验证，最多两执行者。首增量复用真实ScaffoldShell/Sliver/主题/列表/动效和业务API，48页逐项映射，未实现不造假；不继续制作HTML。Momentum未跟踪文档不触碰，手机安装被拒未重试。
+
 16:19Z补漏：S11已收取不重复处理，无漏交接，主树tracked无变更、Momentum未跟踪文档保留。已实际派S12原免费执行者只跑release Kotlin/AIDL编译并核debug类排除，补既有release未验证缺口；不R8/签名/产APK，不动设备或重复debug回归。真机安装被拒状态未变化，不重试、不绕过。等待本次真实编译证据再更新边界。
 
 S11已正式收取783b4d6：卡/主动回传/停写/idle一致，tracked仅自己的CLI用例与卡，Momentum未跟踪文档保护。主控核真实日志及新测试XML，整合debug编译与完整原生179项0失败/错误/跳过、CLI离线26/26通过。shizukuSnapshot命令增量已实现并本地验证，可有界只读查询Shizuku/四项权限，不弹授权不写状态。尚未为此增量构建新APK/安装真机；设备仍旧包，系统安装确认被拒是运行验收外部阻塞。下一步机主允许安装后统一单份候选构建与保留数据验收，不循环制造包、不绕过拒绝；视觉动态接线与Momentum规则形式继续按各自授权边界推进。
