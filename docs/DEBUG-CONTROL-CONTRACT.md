@@ -1,5 +1,7 @@
 # 开发版直接控制 v1
 
+只读扩展screenUsage遵循DEBUG-USAGE-CONTRACT.md；严格限制区间/显式包名，结果保留统计不完整及底层失败状态未知边界，不修改原协议其他命令。
+
 目标：电脑通过ADB调用开发版，不使用鼠标/UIA/测试harness配置应用。不改release暴露面，不直接写prefs/数据库，不绕过规则校验、CAS或系统权限。
 
 仅src/debug声明ContentProvider，authority=${applicationId}.debugcontrol；exported=true但readPermission/writePermission均android.permission.DUMP，普通第三方应用不能调用。call入口必须显式context.enforceCallingPermission(android.permission.DUMP,...)（不只依赖manifest，call路径不能假设读写权限自动执行）；onCreate与call还须检查FLAG_DEBUGGABLE。不启监听端口，不携带API密钥。

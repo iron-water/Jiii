@@ -27,7 +27,7 @@ pwsh -NoLogo -NoProfile -NonInteractive -File scripts/jiii-control.ps1 `
 
 - `-Serial <serial>`：**必填**，无默认设备。
 - `-Command <name>`：`ValidateSet` 固定集合：  
-  `snapshot` / `apps` / `saveRules` / `feedback` / `commitDraft` / `setEnabled` / `aiConfig.get` / `aiConfig.set`
+  `snapshot` / `apps` / `screenUsage` / `saveRules` / `feedback` / `commitDraft` / `setEnabled` / `aiConfig.get` / `aiConfig.set`
 - `-ArgumentsPath <file.json>`：UTF-8 JSON **对象**；无参数可省略或传 `{}`。  
   顶层不是对象、含 `apiKey`/`secret`/`token`/`password` 等凭证字段一律拒绝。
 - `-AdbPath <path>`：默认 `adb`（PATH），必须是**可执行文件**。测试用 fake adb 需包一层可执行入口（如 `fake-adb.cmd` → `pwsh -File fake-adb.ps1`），不支持直接传 `.ps1`。
@@ -110,6 +110,19 @@ pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
 ```
 
 ## 边界
+
+### 指定区间的有限使用时长（screenUsage）
+
+新增命令需要包含该入口的新开发包；旧B702候选不支持。完整契约见`docs/DEBUG-USAGE-CONTRACT.md`。
+
+```powershell
+pwsh -NoProfile -File scripts/jiii-control.ps1 -Serial YOUR_DEVICE_SERIAL `
+    -Command screenUsage -ArgumentsPath docs/examples/debug-control/screenUsage.json
+```
+
+先将样例中的`startMs/endMs`替换为目标本地时段的epoch毫秒；样例是固定历史时段，不代表今天。跨度最多24小时、结束不晚于查询当前时间；必须显式列出1至20个不重复包名。只读取，不修改监督或授予权限；没有使用情况权限返回错误。
+
+返回秒数仅属于请求包，缺包不补零。`coverageLimited=true/isExact=false/absenceMeansUnused=false/rawQueryOutcomeAvailable=false`说明原Mindful统计器不报告内部读取失败，空结果可能是缺事件或读取问题，**不能据此判断未使用**。此命令没有接入AI、没有自动上传，也不返回原始事件和未请求包。`ok=true`仅表示控制命令完成，不能当作系统事件完整或所有时长精确的证明。
 
 - 不提供清数据/卸载/任意文件/任意反射命令。
 - 不自动安装 APK、不启动 AVD、不授予权限、不联网。

@@ -225,6 +225,25 @@ if ($ok) {
 }
 Write-Case 'snapshot 无参数成功' $ok $detail
 
+# 新命令应沿同一传输保留整数时间和单元素包数组，而非被CLI白名单拒绝。
+$argsPath = New-ArgsFile -Json '{"startMs":1735689600000,"endMs":1735693200000,"packageNames":["org.example.app"]}'
+$fake = New-FakeAdb -Scenario 'ok'
+$r = Invoke-Control -FakeAdb $fake.Adb -Command 'screenUsage' -ArgumentsPath $argsPath
+$ok = $r.ExitCode -eq 0
+$detail = "exit=$($r.ExitCode)"
+if ($ok) {
+    try {
+        $parsed = $r.StdOut | ConvertFrom-Json
+        $shape = $parsed.result.echoedArgsShape
+        $ok = ($parsed.command -ceq 'screenUsage' -and
+            $shape.startMs._kind -eq 'scalar' -and $shape.startMs.value -eq 1735689600000 -and
+            $shape.endMs._kind -eq 'scalar' -and $shape.endMs.value -eq 1735693200000 -and
+            $shape.packageNames._kind -eq 'array' -and $shape.packageNames.count -eq 1 -and
+            $shape.packageNames.items[0] -ceq 'org.example.app')
+    } catch { $ok = $false }
+}
+Write-Case 'screenUsage 整数时间与包数组保真' $ok $detail
+
 # ---------- 数组形状保真（R1: Convert-Node return $list 枚举缺陷） ----------
 
 # saveRules rules=[一条]：服务端应收到 array count=1，不是标量对象

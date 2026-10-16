@@ -22,6 +22,7 @@ param(
     [ValidateSet(
         'snapshot',
         'apps',
+        'screenUsage',
         'saveRules',
         'feedback',
         'commitDraft',
