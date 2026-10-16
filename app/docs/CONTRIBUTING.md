@@ -1,74 +1,21 @@
+# Jiii 本地开发与构建
 
-# 🙏 **Acknowledgements & Disclaimer**  
+应用源码位于仓库的 `app/` 目录。使用本项目已有工作副本，不需要另行克隆上游仓库。
 
-First off, thank you for even considering contributing to **Mindful**. This project exists because of passionate people like you who believe in something bigger than themselves.  
+工具路径与依赖要求见[本地构建说明](../../docs/BUILD.md)。从仓库根目录执行现有[验证脚本](../../scripts/verify.ps1)：
 
-### **Before you contribute**  
-I just want to be upfront about a few things:  
-- Any contributions you make - whether it’s code, ideas, or assets `become part of Mindful`. You won’t own the rights to them, but your impact will live on in every user who benefits from your work.  
-- `Mindful will always be free and open-source.` No hidden paywalls, no selling out. Just a tool to help people take control of their screen time.  
-- I don’t make much from this project, and as much as I’d love to share donations, they just don’t exist in any meaningful way. What I `can` do is give `credit` where it’s due. If there’s a way to acknowledge your work, I’ll make sure it happens.  
-- I might update these terms down the road, not to take anything away from you, but to protect the project and keep it `truly open and free`  
+```powershell
+pwsh -NoProfile -File scripts/verify.ps1 -Task Dependencies
+pwsh -NoProfile -File scripts/verify.ps1 -Task Analyze
+pwsh -NoProfile -File scripts/verify.ps1 -Task Test
+pwsh -NoProfile -File scripts/verify.ps1 -Task NativeTest
+pwsh -NoProfile -File scripts/verify.ps1 -Task Build
+```
 
-### **If this doesn’t sit right with You**  
-I get it. If you’re not comfortable with these terms, _**please don’t feel discouraged**_. You can still open an issue or request a feature, and I’ll do my best to bring your idea to life. Your voice still matters.  
+`Dependencies` 会解析依赖，可能访问软件源；`Build` 使用现有依赖构建 debug APK。上述命令是使用说明，本文没有执行构建。
 
-And just so you know `Mindful will never be abandoned.` As long as I’m around, I’ll keep improving it. That’s my promise.  
+`Analyze` 和 `Test` 在当前脚本中仅覆盖 supervision 的指定目录；`NativeTest` 执行 Android debug 单元测试。它们不代表全仓分析、真实设备行为或真实 AI 端点验收。产物和当前证据以[当前交付记录](../../docs/CURRENT-DELIVERY.md)为准。
 
-Thank you for being here. <br> You matter more than you know 💙
+修改 Dart 本地化源文件后，可在 `app/` 运行 `flutter gen-l10n`。只有确需更新数据库等生成代码时才运行相应生成器，并审查生成差异。不要为文档或品牌修改重建数据库、迁移包标识或覆盖用户数据。
 
----
-
-# 📝 How to contribute
-
-### 1. Open an Issue:
-
-- Before contributing, please open an issue to discuss your proposed changes or feature implementation. This step ensures that your contribution aligns with the project’s goals and that your efforts are necessary and valued.
-
-### 2. Branching Strategy:
-
-- Development occurs on the `dev` branch. Please fork the repository and create your branch from `dev`.
-
-### 3. Make Changes:
-
-- Implement your changes and commit them to your branch.
-
-### 4. Submit a Pull Request:
-
-- Once your changes are ready, submit a pull request to the `dev` branch of the repository. Be sure to reference any issues that your pull request addresses in the description.
-
-### 5. Review and Merge:
-
-- Your pull request will be reviewed, and feedback will be provided. Upon approval, your pull request will be merged into the `dev` branch and included in the next release of Mindful.
-
----
-
-# 🛠️ Building from source
-
-Learn how to build Mindful from source.
-
-1. Setup the Flutter environment for your [platform](https://docs.flutter.dev/get-started/install)
-
-2. Clone the repository
-
-   ```sh
-   git clone https://github.com/akaMrNagar/Mindful.git && cd mindful
-   ```
-
-3. Get dependencies
-
-   ```sh
-   flutter pub get
-   ```
-
-4. Generate temporary files
-
-   ```sh
-   dart run build_runner build -d
-   ```
-
-5. Build the APK
-
-   ```sh
-   flutter build apk
-   ```
+遵循仓库根目录 [AGENTS.md](../../AGENTS.md) 的所有权与交付约定。没有约定的公开贡献服务、强制上游分支或版权转让安排；原作者声明与 [GPL-2.0](../LICENSE) 保留，见[来源说明](ORIGIN.md)。

@@ -1,23 +1,17 @@
-# Mindful API
+# Jiii 接口说明
 
-Mindful supports **deep linking** for external apps, browsers, or command-line tools to interact with the app. Right now it only supports opening screen but in future we are planning to support integration with third party apps.
+Jiii 保留上游的页面深链接接口。品牌变更不修改技术 URI scheme `com.mindful.android`、Flutter package `mindful` 或持久化标识，它们不是对外产品名称。
 
-### Future plans -
+开发版只读查询与规则操作应优先使用[ADB 控制说明](../../docs/DEBUG-CONTROL.md)及[screenUsage 契约](../../docs/DEBUG-USAGE-CONTRACT.md)。这些入口受 debug/DUMP 权限保护；不授予系统权限、不绕过校验或直接写数据库。
 
-- [x] Navigate to any screen with specified parameters.
-- [ ] Execute actions like start session, block apps by invoking intent from third party apps like Tasker with parameters.
-- [ ] Broadcast event to third party apps when focus session starts/ends.
-- [ ] Broadcast event to third party apps when bedtime routine starts/ends.
-- [ ] Overall broadcast to third party apps when some special events occurs.
+以下页面路由来自当前源码，仅为静态接口说明，本文未进行设备调用。冷启动、授权与访问保护状态可能影响能否进入页面。具体实现见 [app_routes.dart](../lib/config/navigation/app_routes.dart) 与 [navigation_service.dart](../lib/config/navigation/navigation_service.dart)。
 
+## 已有页面路由
 
-
-### Endpoints or Hosts -
-
-## 1. OPEN
+### OPEN
 >  [!Tip]
 > ### _com.mindful.android://open_
-> Navigates user to a specific screen with the provided parameters.
+> 按现有路由与参数打开页面。
           
   * ### `/home`  
     - **Description:** Opens the home screen on the specified tab.  
@@ -95,27 +89,21 @@ Mindful supports **deep linking** for external apps, browsers, or command-line t
     - **Description:** Opens the latest changelogs screen.  
     - **Example:** `com.mindful.android://open/changeLogs`
 
+## 新增功能页面
 
----
-## 2. EXECUTE (Under development)
-> [!Tip]
-> ### _com.mindful.android://execute_
-> Navigate user to specific screen and perform some action automatically.
+- `/supervision`：本地监督与提醒。
+- `/aiPolicy`：AI 策略草案；打开页面不会自动请求模型。机主配置端点后须显式生成，确认才写入规则。
 
----
+不将旧规划中的 `execute` 深链接或第三方事件广播描述为已实现接口。程序化写操作以开发版控制协议支持的命令为准。
 
-## Testing 
+## 手工深链接示例
 
-Please ensure Mindful is installed before testing. To test deep links manually, you can use the following methods:  
+先确认显式指定的设备已安装开发包。以下命令会在该设备打开应用页面，本文未执行它：
 
-### **Using ADB Command:**  
-```sh
-adb shell am start -a android.intent.action.VIEW -d "com.mindful.android://open/home?tab=1"
+```powershell
+adb -s SERIAL shell am start -W -a android.intent.action.VIEW -d "com.mindful.android://open/home?tab=1" -p com.mindful.android.jiii.debug
 ```
 
-### **Using the Browser:**  
-Create an HTML file with following content. Open the created HTML file in a browser and click on `Launch`
-```HTML
-<a href="intent://open/home?tab=1#Intent;scheme=com.mindful.android;package=com.mindful.android;end">Launch</a>
+将 `SERIAL` 替换为目标设备序列号；不使用默认设备，不自动安装或授予权限。release 或其他 applicationId 应按真实安装包核对，不照抄开发包名。
 
-```
+深链接主要用于页面导航，不证明规则已保存、服务已运行或底层使用事件查询成功。原作许可与归属见[开源来源说明](ORIGIN.md)。

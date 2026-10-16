@@ -1,18 +1,21 @@
-# 🔏 Verification
+# Jiii 产物核对
 
-APK released on Google Play and GitHub are signed using Google Play Signing. They can
-be verified using
-[apksigner](https://developer.android.com/studio/command-line/apksigner.html#options-verify) :
+本项目候选包、源码版本、SHA-256 与已验证范围见[当前交付记录](../../docs/CURRENT-DELIVERY.md)。不要将上游商店签名或上游发布包的证书当作 Jiii 的发布证明。
 
-```sh
-apksigner verify --print-certs --verbose mindful.apk
+在 PowerShell 中计算待核对 APK 的摘要：
+
+```powershell
+Get-FileHash -LiteralPath 'C:/path/to/Jiii-candidate.apk' -Algorithm SHA256
 ```
 
-The certificate fingerprints should correspond to the ones listed below:
+将摘要与对应交付记录中的具体产物比对。文件名本身不能证明包身份，也不能将旧候选的运行结果用于新候选。
 
-```sh
-dn: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US
-SHA-256 digest: BE:67:D0:87:0C:16:B4:E8:35:43:2E:03:FD:DC:D1:76:C2:86:6E:99:71:54:1F:97:97:6C:1A:01:8C:C4:0F:C8
-SHA-1 digest: 46:6E:49:25:55:62:50:44:19:ED:9B:9E:C6:D8:A5:1F:D7:48:11:D1
-MD5 digest: D2:D2:8F:6F:40:73:56:33:EC:D7:BD:EB:E2:0E:EC:AB
+如需查看 APK 的签名，可使用本机 Android SDK build-tools 中的 `apksigner`：
+
+```text
+apksigner verify --print-certs --verbose C:/path/to/Jiii-candidate.apk
 ```
+
+当前开发候选使用本地 debug 签名；本文不提供未经核对的固定证书指纹，不声称经过 Google Play 签名或商店发布。哈希核对确认具体字节，签名核对确认签名身份；二者均不证明功能、安全性或产品验收通过。
+
+构建步骤见[构建说明](CONTRIBUTING.md)。真实端点、目标真机和 OEM 验收仍有缺口，以交付记录为准。
