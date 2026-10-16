@@ -1,0 +1,126 @@
+{
+  "kept": "Jiii-notification-replies-debug.apk",
+  "keptSha256": "A85A26A3AFFF2DFFE5E520743BFFF97629F1B3266D5BCB5206B68DDDB0FB079B",
+  "retired": [
+    {
+      "name": "Jiii-ai-context-debug.apk",
+      "bytes": 215186094,
+      "sha256": "A96604F94B38DFE7E4477C6E37A036E3C6F1F467BEDF1C03EDC6AACD9D26E613"
+    },
+    {
+      "name": "Jiii-AI-entry-debug.apk",
+      "bytes": 202310851,
+      "sha256": "E1EE52FE7BF803BE705512ED15FE0AD413AC55D876B37ABDE358F549A4AA0696"
+    },
+    {
+      "name": "Jiii-app-picker-debug.apk",
+      "bytes": 215186094,
+      "sha256": "0BBA54262D71512E9C2BED36143C329980FEF9408888E8E1A4A8F82799D4C80C"
+    },
+    {
+      "name": "Jiii-direct-control-debug.apk",
+      "bytes": 215186094,
+      "sha256": "E2D529BFC2F3E62B032BD4246CD3D2579D25E5670CBA45F7F92C067F340F1EEE"
+    },
+    {
+      "name": "Jiii-local-context-debug.apk",
+      "bytes": 215186094,
+      "sha256": "8C23A814D2028E3EC253DD7A6B4978F3F2DAF9EB435BDB3EBAB4E3505B783067"
+    },
+    {
+      "name": "Jiii-M1-debug.apk",
+      "bytes": 175094257,
+      "sha256": "B9E9EAC8FCBA6AC27A55A3FA0452C17E4ACF80A0DB644359E8B8952E889E3167"
+    },
+    {
+      "name": "Jiii-M2a-debug.apk",
+      "bytes": 202269750,
+      "sha256": "E79A09C65D2022F84E1664F5BA2BF26BEC07D9A7A01E3C6146CBF64346122AF3"
+    },
+    {
+      "name": "Jiii-M2b-debug.apk",
+      "bytes": 202273857,
+      "sha256": "C48EB7E4549F6C2CE649B465C9E386DEC57BFDB799BF5B14DB7A70F005D0C909"
+    },
+    {
+      "name": "Jiii-M3a-debug.apk",
+      "bytes": 202310933,
+      "sha256": "16A3362635162764C7B339A52B95F52B987CE38748FBD071F783B64F033AC813"
+    },
+    {
+      "name": "Jiii-M4a-debug.apk",
+      "bytes": 202318245,
+      "sha256": "07CE91BFE57065B37541AAE9AAE919DC4E4FDFE15538E88AE3C99FACFE8CE98E"
+    },
+    {
+      "name": "Jiii-M4b-debug.apk",
+      "bytes": 202318245,
+      "sha256": "1C5313B8611A855A1C27A3F997FEF36A4CE3A83952BA549789DA3989FFF217E3"
+    },
+    {
+      "name": "Jiii-M4b-R1-debug.apk",
+      "bytes": 202318245,
+      "sha256": "ABD2C7EB689C24E91456C87E1D3A159A51D05FA1EFF715BEA23B02E5DDF92A79"
+    },
+    {
+      "name": "Jiii-notification-actions-debug.apk",
+      "bytes": 215183771,
+      "sha256": "3C07167D4F8CC22DB1B7A49621D005DC3E40EDBB43A837DF0E89389CDEBC912D"
+    },
+    {
+      "name": "Jiii-P1-debug.apk",
+      "bytes": 175094257,
+      "sha256": "FCFFF3F45DD65CD50DD82AAC0BC043B885E1D4753EA50B2306499DE8D19C646B"
+    },
+    {
+      "name": "Jiii-P2-debug.apk",
+      "bytes": 175094257,
+      "sha256": "DD44440823CC9A872D0F2ECF6F986802014FF3C9A0867C39F2E296C3481A6DF0"
+    },
+    {
+      "name": "Jiii-package-input-debug.apk",
+      "bytes": 215186094,
+      "sha256": "8F64A062189574347E5E8EB24F72E246DE0C0F069AC6898718B8AFF052E0328C"
+    },
+    {
+      "name": "Jiii-product-debug.apk",
+      "bytes": 215183771,
+      "sha256": "A93033BB7C1A98D822DE1DE5FDA0B6C757BA1F188E2C94FB408F42663377F8E9"
+    },
+    {
+      "name": "Jiii-screen-usage-debug.apk",
+      "bytes": 215186094,
+      "sha256": "B7A37699241AC9BA38C35A1E310D17E2E7292E719533926A88F460C80B96DA4B"
+    },
+    {
+      "name": "Jiii-service-start-debug.apk",
+      "bytes": 215186094,
+      "sha256": "4924C8D9AA746975898CF93AB2CD46499C6948356BCE5AE2DF24B45E6FEFA19C"
+    },
+    {
+      "name": "Jiii-usage-clip-debug.apk",
+      "bytes": 215186094,
+      "sha256": "B702E317BA4A5A05F8BE84CD4338BCF03E8B53E1061EAFF4E2F9F2816E353C44"
+    },
+    {
+      "name": "SHA256-AI-entry.txt",
+      "bytes": 191,
+      "sha256": "2DDA0E536A81BB9DCEFD23CB4000D26482122276B7BC37CAE848FD72F20F983A"
+    },
+    {
+      "name": "SHA256-M4a.txt",
+      "bytes": 148,
+      "sha256": "C9C539DCF0727D95C08FAD45844BD6F6DFB739CDF3180B816A9776C41496733A"
+    },
+    {
+      "name": "SHA256-M4b-R1.txt",
+      "bytes": 174,
+      "sha256": "F8042D7AA510C1ADEE9A21FEAD7782044428FE936D5EDC7F27BF79E2DAF837C4"
+    },
+    {
+      "name": "SHA256-M4b.txt",
+      "bytes": 171,
+      "sha256": "7B91D5AD310004F7CEE4A95C928F39B6D712850E8F2C70228708DEE0371E2C28"
+    }
+  ]
+}

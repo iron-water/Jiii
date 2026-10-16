@@ -11,3 +11,5 @@
 验收日志、截图和原始失败证据继续本地保留；不批量删除工作树、设备数据或工具链。`artifacts/`、`.tools/` 和 `.reference/` 不上传源码仓库。本机 `adbkey`/`adbkey.pub` 已明确忽略，保留原文件，不提交或显示内容。
 
 后续增量复用当前候选文件，不再每次新增一份命名 APK；只有明确发布时才建立 GitHub Release。
+
+2026-10-16 清理结果：删除20个旧APK及4个旧校验文件，共4093259875字节（约3.81GiB）。`artifacts/releases`仅余当前APK和`SHA256.txt`，当前APK哈希再次核实一致。源码已推送私有仓库 https://github.com/iron-water/Jiii ，本次没有创建GitHub Release。工作树、验收证据、工具链及本机凭据保留。

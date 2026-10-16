@@ -1,5 +1,7 @@
 # 开发状态
 
+按用户本次明确授权已创建并推送私有GitHub仓库iron-water/Jiii（origin/main），不创建GitHub Release。根adbkey/adbkey.pub明确忽略且原文件保留；源码、许可/法律来源和开发记录已提交，工具/参考/原始产物不上传Git。本地旧20个开发APK与4校验文件已按哈希清单删除，共4093259875字节，保留A85A26最新候选及SHA256.txt，清单见RETIRED-ARTIFACTS-2026-10-16.json。既有工作树/验收证据/设备数据未清理；后续仍不自动推送，只有用户这次发布操作获授权。
+
 D4已收取并集成：原树32198c9/clean/idle、卡/主动回传/停写齐全，主控复核允许路径与原始旧空输出绑定错误、基线23/23和修复25/25日志。主机CLI允许空串进入函数后对空/空白输出固定报“未收到有效控制响应”、exit1且无假成功JSON，不重试、不修ADB根因、不改手机APK。R33保持blocked，不再同环境重复启动；后续通知回执完成/锁屏需稳定可用设备，真实AI联调仍待机主在应用配置端点。旧通过证据与失败记录分别保留。
 
 R33 blocked卡6a1279e已核idle/主动回传/停写/HEAD，主控亲看ANR截图及am_anr原始日志；本次通知/回复/回执完成关键步骤全部notRun。实际final-snapshot ok=true，enabled=false/serviceRunning=false/feedback空，回复before/final字节hash均3AE056…DDD2，数据保留。执行者已精确停止自有emulator/logcat/qemu并核devices空；不再同条件重启等待弹窗消失。主控修卡启动耗时和因果措辞仅按证据。既有R29回复接收与R32收件/已查看/预填通过不撤销；尚不能完整验收N9回执按钮。D4独立CLI空输出错误处理仍在免费模型离线修复验证，手机端未改。
