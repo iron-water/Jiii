@@ -46,3 +46,7 @@ C:\Projects\Jiii\app\android\gradlew.bat -p <worktree>\app\android :app:testDebu
 - 接线需求：主控在 provider `execute` 增 `screenUsage` 分支即可，接口三 val 与派单约定一致。
 
 stoppedWriting=true
+
+## 主控收取复核
+
+已核final4398a301、工作树clean、卡/主动回传/idle齐；真实counterexample XML7 tests/1 failure、green7/0/0，已审严格范围、包过滤、三层不可变及具体异常断言，集成59a721b/1de56ae，主控58c27f5接线。过程除新树配置缺失，还曾出现测试星号集合add的Kotlin编译失败，后修具体类型；上文不能理解成整个过程仅一次失败。该编译错误不当反例红，7/1断言反例与最终7/0才是收取证据。未改变设备/真实AI边界。

@@ -1,5 +1,7 @@
 # 开发状态
 
+D3/V18已收取：D3final4398a301 clean/idle/卡+主动回传齐，主控核反例7/1断言失败、最终7/0/0，复核严格参数/包过滤/三层不可变，集成59a721b/1de56ae；主控58c27f5接provider实际helper读取与前后usage权限检查，无prefs写。CLI23日志已核，ac99828提交。V19原免费会话主树原生完整回归+新包构建已派，结果未验证；新命令还不在B702现有候选中。R20任务已准备但依赖V19新hash，尚未派，不提前启动设备。
+
 D3-SCREEN-USAGE已派原D1免费devin/swe-2/high独立tree C:/Users/mio/.codex/worktrees/debug-screen-usage/Jiii（起点74a054e）。主控正在接线debug provider与宿主screenUsage命令，未提交源修改为预期；原B702交付不含新命令。V18-CLI-ONLY并行原U1免费会话，仅跑现有fake-adb回归+新命令形状用例（预期23）；不设备/build。严格1..20包、最多一天、不回传全量事件或未请求包，原helper吞异常故rawQueryOutcomeAvailable=false，不能将空结果称未使用。
 
 R18已收卡/回传/idle，真实47d0d159一致。主控独立核installed.apk B702完整hash、监督/UniquePrefs字节一致、config原文一致、snapshot.result规范JSON一致（2停用规则/19观察/enabled=false/serviceRunning=false）。安装数据保留成立；额外启动一次违反任务边界，已记录且adb devices仅5554，5586停止AVD保留。卡引用不存在aiconfig-cli-post文件已主控附注撤销双证据说法，原始config后态实读仍成立；apps尝试失败非完全未执行，dumpsys空仅有限支持。无卸载清数据/规则权限修改/重构建/真实AI；系统时长查询流未验。当前产物仍B702，不再标未安装。
