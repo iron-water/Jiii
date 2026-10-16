@@ -2,7 +2,7 @@
 
 - status=completed（只读取证分析）
 - worktree=`C:/Projects/Jiii`（主树，只读）
-- 分析 HEAD=`18b5df4238019545101b556f8fa9705cd49f8c0b`（与 R29 收尾时一致；本卡提交后真实 finalHEAD 在主动回传给出）
+- 分析时基线 HEAD=`673bec3`（R29 卡落库后、本卡提交前的真实主树 HEAD；R29 收尾时主树为 `18b5df4`，期间主树已推进）。本卡提交后真实 finalHEAD 在主动回传给出
 - 主控 threadId=`01a13916-2d49-7073-9078-6fd144498681`
 - stoppedWriting=true
 
