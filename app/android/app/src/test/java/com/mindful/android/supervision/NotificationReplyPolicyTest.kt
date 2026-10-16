@@ -99,4 +99,14 @@ class NotificationReplyPolicyTest {
         val escaped = replyRaw(listOf(simple)).replace("😀", "\\uD83D\\uDE00")
         assertEquals(simple, NotificationReplyPolicy.decode(escaped).single())
     }
+
+    @Test fun unicodeEscapeRejectsSignsNonHexAndShortTokensBeforeIntegerConversion() {
+        val value = entry().copy(text = "ESCAPE_MARKER")
+        val raw = replyRaw(listOf(value))
+        for (escape in listOf("\\u+041", "\\u-001", "\\u12x4", "\\uZZZZ", "\\u12", "\\uD800", "\\uDC00")) {
+            replyError("storage_error") { NotificationReplyPolicy.decode(raw.replace("ESCAPE_MARKER", escape)) }
+        }
+        assertEquals(value.copy(text = "A"), NotificationReplyPolicy.decode(raw.replace("ESCAPE_MARKER", "\\u0041")).single())
+        assertEquals(value.copy(text = "😀"), NotificationReplyPolicy.decode(raw.replace("ESCAPE_MARKER", "\\uD83D\\uDE00")).single())
+    }
 }

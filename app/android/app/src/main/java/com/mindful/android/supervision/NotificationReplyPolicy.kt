@@ -119,6 +119,7 @@ internal object NotificationReplyPolicy {
                         'u' -> {
                             require(offset + 4 <= raw.length)
                             val hex = raw.substring(offset, offset + 4)
+                            // toInt(radix) alone also accepts signs; JSON permits ASCII hex only.
                             require(hex.all { it in "0123456789abcdefABCDEF" })
                             value.append(hex.toInt(16).toChar())
                             offset += 4
