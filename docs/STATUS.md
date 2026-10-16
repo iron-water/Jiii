@@ -1,5 +1,7 @@
 # 开发状态
 
+角色纠正：01a144bf辅助线程不是受管执行者。此前“交前端所有者协调设备验收”的归属错误，现撤回该安排；不等待其验收、回执或交付，不再向其派执行任务。其仅负责用户直接讨论的前端原型及需求传递，主控保持前端停写。Shizuku候选仍为已构建/未设备验收，设备验收与集成继续由主控负责安排，不因辅助线程等待评审而停止其他独立工作。
+
 S5已收取：b4aaf63仅交接卡，主动回传/停写/idle/clean一致；主控核原始assembleDebug成功日志、DEX/manifest证据与实际APK SHA256。单worker构建通过，候选artifacts/S5-SHIZUKU-APK/Jiii-shizuku-debug.apk，215183771字节，SHA256 E616434B16AC336F2DE1711F85F5E45A2727A898BF2D055437A900D482FC0C3E。本包包含原生Shizuku服务/AIDL/官方provider；尚未安装、真实授权或验证权限副作用，也未跑release/R8。保留旧已核交付包，不把候选冒称完整交付；前端停止约定继续生效，候选已通知前端所有者供协调后续验收，无推送。
 
 S4已收取：71eafd9卡/主动回传/idle/clean/停写一致，主控读原始成功日志与新增三套XML。debug原生AIDL/BuildConfig/Kotlin编译通过，JUnit实际169项、0失败/错误/跳过；debug与重新生成的release manifest通过核对。release Kotlin/R8、Flutter全量、设备和真实授权未验证。S4实际沿用既有2worker配置，不能写成单worker。已向原免费devin/swe-2/high会话派S5，以71eafd9冻结源码构建单份debug候选，明确--max-workers=1；先存S5证据目录，不覆盖现有交付APK、不操作手机。前端仍由副Agent负责。
