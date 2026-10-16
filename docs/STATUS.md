@@ -1,5 +1,7 @@
 # 开发状态
 
+补漏已核既有V23/R21卡及回传，无新增漏报。通知P0已从调研进入N9实现：冻结NOTIFICATION-ACTIONS-CONTRACT及任务书（f8d1ccb/cd4214a），独立受管树C:/Users/mio/.codex/worktrees/notification-actions/Jiii起点cd4214a，已实际派原U8会话01a13ffb-b178-7fd0-93cf-a4279f5e5e7c，显式gpt-6.1-sol/high实现、后续devin免费验证。范围仅通知正文直达/本地反馈，API31认证与旧版本/重复/过期通知隔离，低版本回应用确认；不做后台AI/RemoteInput。主控Manifest依交付接线。当前执行者1/2，实现/测试/新包均未验证，不重复启动R21设备凑视觉证据。
+
 通知交互调研已保存 ANDROID-NOTIFICATION-INTERACTION.md：核官方Actions/RemoteInput/对话/气泡/Live Updates/锁屏渠道及本地源码，确认监督通知未接contentIntent/addAction、既有applyFeedback可复用；优先N9本地动作，后N10文字收件，不冒称后台AI可用或Live Updates适配通过。本轮仅调研/记录，未改产品源码/设备/密钥，通知交互未验证。
 
 本轮收尾：B1/B2/U8实现与V22/V23交付已集成；R21卡最终3849d0f已核真实HEAD/停写/主动回传，安装身份与数据保留收取，视觉partial。执行者最初未提交卡、漏报截图ANR及因果表述不实，主控实际查看证据后打回原会话修齐，不能将本轮写成“执行者先主动发现”。最终卡明确不存在pkg-after、不拿空ANR文件当证据。新候选可供安装测试；总体目标仍待真实端点、视觉/真机/OEM及应用页版本验收，定时补漏继续。
