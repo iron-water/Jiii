@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import 'notification_replies_api.dart';
 
+enum _FailureKind { read, mark, navigation }
+
 class NotificationRepliesScreen extends StatefulWidget {
   const NotificationRepliesScreen({
     super.key,
@@ -27,6 +29,9 @@ class _NotificationRepliesScreenState extends State<NotificationRepliesScreen>
   late NotificationRepliesApi _api;
   ReplyInboxSnapshot? _snapshot;
   String? _error;
+  _FailureKind? _failureKind;
+  String? _failedMarkId;
+  String? _notice;
   bool _loading = false;
   String? _action;
   int _generation = 0;
@@ -50,6 +55,10 @@ class _NotificationRepliesScreenState extends State<NotificationRepliesScreen>
       _generation++;
       _api = widget.api ?? NotificationRepliesApi();
       _snapshot = null;
+      _error = null;
+      _failureKind = null;
+      _failedMarkId = null;
+      _notice = null;
       _action = null;
       _refreshAfterAction = false;
       _refresh();
@@ -75,17 +84,58 @@ class _NotificationRepliesScreenState extends State<NotificationRepliesScreen>
     final generation = ++_generation;
     setState(() {
       _loading = true;
-      if (clearError) _error = null;
+      if (clearError) {
+        _error = null;
+        _failureKind = null;
+        _notice = null;
+      }
     });
     try {
       final snapshot = await _api.getSnapshot();
       if (!_current(generation)) return;
-      setState(() => _snapshot = snapshot);
+      setState(() => _adoptSnapshot(snapshot));
     } catch (error) {
       if (!_current(generation)) return;
-      setState(() => _error = _safeError(error, writing: false));
+      setState(() {
+        _failureKind = _FailureKind.read;
+        _error = _failedMarkId == null
+            ? _safeError(error, writing: false)
+            : '读取通知回复失败，尚无法核对上次标记结果；已有列表已保留。';
+      });
     } finally {
       if (_current(generation)) setState(() => _loading = false);
+    }
+  }
+
+  // Called only after a successful, validated native snapshot. A later read may complete a
+  // previously uncertain disk write, so reconcile its actual target rather than preserving a
+  // now-contradictory "unchanged list / unconfirmed save" message.
+  void _adoptSnapshot(ReplyInboxSnapshot snapshot) {
+    _snapshot = snapshot;
+    final failedId = _failedMarkId;
+    if (failedId != null) {
+      NotificationReplyEntry? target;
+      for (final entry in snapshot.entries) {
+        if (entry.id == failedId) {
+          target = entry;
+          break;
+        }
+      }
+      if (target?.reviewed == true) {
+        _failedMarkId = null;
+        _failureKind = null;
+        _error = null;
+        _notice = '上次标记未能确认保存；已重新核对，该回复为已查看。';
+      } else {
+        _failureKind = _FailureKind.mark;
+        _notice = null;
+        _error = target == null
+            ? '本次已读取最新列表，但未找到该回复，无法核对上次标记结果。'
+            : '上次标记未能确认保存；最新状态仍为待查看，可重试。';
+      }
+    } else if (_failureKind == _FailureKind.read) {
+      _failureKind = null;
+      _error = null;
     }
   }
 
@@ -95,6 +145,8 @@ class _NotificationRepliesScreenState extends State<NotificationRepliesScreen>
     setState(() {
       _action = entry.id;
       _error = null;
+      _failureKind = null;
+      _notice = null;
     });
     try {
       final snapshot = await _api.markReviewed(entry.id);
@@ -105,10 +157,14 @@ class _NotificationRepliesScreenState extends State<NotificationRepliesScreen>
       )) {
         throw const FormatException('未确认已查看。');
       }
-      setState(() => _snapshot = snapshot);
+      setState(() => _adoptSnapshot(snapshot));
     } catch (error) {
       if (!_current(generation)) return;
-      setState(() => _error = _safeError(error, writing: true));
+      setState(() {
+        _failedMarkId = entry.id;
+        _failureKind = _FailureKind.mark;
+        _error = _safeError(error, writing: true);
+      });
     } finally {
       _finishAction(generation);
     }
@@ -123,6 +179,8 @@ class _NotificationRepliesScreenState extends State<NotificationRepliesScreen>
     setState(() {
       _action = action;
       _error = null;
+      _failureKind = null;
+      _notice = null;
     });
     try {
       // Future.sync catches both synchronous throws and failed asynchronous callbacks.
@@ -130,6 +188,7 @@ class _NotificationRepliesScreenState extends State<NotificationRepliesScreen>
     } catch (_) {
       if (!_current(generation)) return;
       setState(() {
+        _failureKind = _FailureKind.navigation;
         _error = action == 'goal'
             ? '未能打开策略草案，回复已保留，请重试。'
             : '未能打开监督页，回复已保留，请重试。';
@@ -217,6 +276,17 @@ class _NotificationRepliesScreenState extends State<NotificationRepliesScreen>
                 child: Text(
                   _error!,
                   key: const Key('notification-replies-error'),
+                ),
+              ),
+            ),
+          if (_notice != null)
+            Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  _notice!,
+                  key: const Key('notification-replies-notice'),
                 ),
               ),
             ),

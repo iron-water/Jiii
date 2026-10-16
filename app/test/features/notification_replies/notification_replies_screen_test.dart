@@ -228,7 +228,82 @@ void main() {
       expect(api.reads, 2);
       expect(find.text('待查看'), findsOneWidget);
       expect(_error, findsOneWidget);
+      expect(find.textContaining('最新状态仍为待查看'), findsOneWidget);
       expect(find.textContaining('PRIVATE'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'resume success clears a previous read error without requiring manual refresh',
+    (tester) async {
+      final api = FakeRepliesApi()
+        ..read = () async => throw StateError('private read error');
+      await showInbox(tester, api);
+      await tester.pumpAndSettle();
+      expect(_error, findsOneWidget);
+      api.read = () async => inbox();
+      resume(tester);
+      await tester.pumpAndSettle();
+      expect(_error, findsNothing);
+      expect(find.text(replyText), findsOneWidget);
+      expect(find.text('待查看'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'failed mark followed by queued durable reviewed snapshot reconciles the failure visibly',
+    (tester) async {
+      final gate = Completer<ReplyInboxSnapshot>();
+      final api = FakeRepliesApi()..mark = (_) => gate.future;
+      await showInbox(tester, api);
+      await tester.tap(_review);
+      await tester.pump();
+      api.read = () async => inbox(reviewed: true);
+      resume(tester); // native getSnapshot can retry its pending commit and now confirm reviewed
+      await tester.pump();
+      expect(api.reads, 1);
+      gate.completeError(
+        PlatformException(code: 'storage_error', message: 'PRIVATE-SAVE'),
+      );
+      await tester.pumpAndSettle();
+      expect(api.reads, 2);
+      expect(find.text('待查看'), findsNothing);
+      expect(_error, findsNothing);
+      expect(
+        find.byKey(const Key('notification-replies-notice')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('上次标记未能确认保存；已重新核对'), findsOneWidget);
+      expect(find.textContaining('已有列表已保留'), findsNothing);
+      expect(find.textContaining('PRIVATE-SAVE'), findsNothing);
+      expect(api.markedIds, [replyId]);
+    },
+  );
+
+  testWidgets(
+    'queued read missing a failed target adopts the current list but does not claim the mark succeeded',
+    (tester) async {
+      final gate = Completer<ReplyInboxSnapshot>();
+      final api = FakeRepliesApi()..mark = (_) => gate.future;
+      await showInbox(tester, api);
+      await tester.tap(_review);
+      await tester.pump();
+      api.read = () async => ReplyInboxSnapshot.fromMap(inboxMap([]));
+      resume(tester);
+      gate.completeError(PlatformException(code: 'storage_error'));
+      await tester.pumpAndSettle();
+      expect(api.reads, 2);
+      expect(
+        find.byKey(const Key('notification-replies-empty')),
+        findsOneWidget,
+      );
+      expect(_error, findsOneWidget);
+      expect(find.textContaining('无法核对上次标记结果'), findsOneWidget);
+      expect(
+        find.byKey(const Key('notification-replies-notice')),
+        findsNothing,
+      );
+      expect(find.textContaining('已有列表已保留'), findsNothing);
     },
   );
 
