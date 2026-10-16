@@ -1,5 +1,7 @@
 # 开发状态
 
+S5已收取：b4aaf63仅交接卡，主动回传/停写/idle/clean一致；主控核原始assembleDebug成功日志、DEX/manifest证据与实际APK SHA256。单worker构建通过，候选artifacts/S5-SHIZUKU-APK/Jiii-shizuku-debug.apk，215183771字节，SHA256 E616434B16AC336F2DE1711F85F5E45A2727A898BF2D055437A900D482FC0C3E。本包包含原生Shizuku服务/AIDL/官方provider；尚未安装、真实授权或验证权限副作用，也未跑release/R8。保留旧已核交付包，不把候选冒称完整交付；前端停止约定继续生效，候选已通知前端所有者供协调后续验收，无推送。
+
 S4已收取：71eafd9卡/主动回传/idle/clean/停写一致，主控读原始成功日志与新增三套XML。debug原生AIDL/BuildConfig/Kotlin编译通过，JUnit实际169项、0失败/错误/跳过；debug与重新生成的release manifest通过核对。release Kotlin/R8、Flutter全量、设备和真实授权未验证。S4实际沿用既有2worker配置，不能写成单worker。已向原免费devin/swe-2/high会话派S5，以71eafd9冻结源码构建单份debug候选，明确--max-workers=1；先存S5证据目录，不覆盖现有交付APK、不操作手机。前端仍由副Agent负责。
 
 S1正式收取并集成至50b6e26：原树ea7224bd、卡/主动回传/停写齐全且idle/clean，主控审核新增14文件与原生边界。实现已有25项测试源码，执行0，不称编译通过。S2许可措辞修正feb6913已审核收取，研究不等于沙箱集成。已向原免费devin/swe-2/high会话01a1440b-a1bf-78e2-bdb6-4182f7950160实际派发S4，以50b6e26冻结源码做原生JUnit/AIDL/BuildConfig/mergedManifest验证；不写前端、不操作设备、不产APK。前端继续由副Agent单线负责。下一步处理S4真实结果，再决定单份候选构建；本次尚无新APK、真机授权或推送。
