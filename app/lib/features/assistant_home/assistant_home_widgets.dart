@@ -143,13 +143,16 @@ String _ruleStatus(BuildContext context, LocalContextRuleSummary item,
   if (item.phase == LocalContextRulePhase.ended) return '时段已结束';
   if (item.phase == LocalContextRulePhase.notStarted) return '尚未开始';
   if (item.completed) return '任务已完成';
-  if (item.suppressionActive && item.suppressedUntilMs != null)
+  if (item.suppressionActive && item.suppressedUntilMs != null) {
     return '暂停至 ${_homeTime(context, item.suppressedUntilMs!)}';
+  }
   if (!snapshot.enabled) return '监督未启用';
   if (!snapshot.serviceRunning) return '服务未运行';
   if (!snapshot.usageAccess ||
       !snapshot.notificationsAllowed ||
-      snapshot.error != null) return '运行状态待检查';
+      snapshot.error != null) {
+    return '运行状态待检查';
+  }
   if (item.currentState == null) return '时段内，等待原生状态';
   return '当前生效';
 }

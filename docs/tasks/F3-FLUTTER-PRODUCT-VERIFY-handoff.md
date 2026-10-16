@@ -1,7 +1,7 @@
 # F3-FLUTTER-PRODUCT-VERIFY 交接卡
 
 - taskId: F3-FLUTTER-PRODUCT-VERIFY
-- status: **completed（product verify 执行完；未做主树集成决策/产品验收）**
+- status: **completed（product verify 执行完；F4 边界修订：legacy 测试仅验证新首页路由参数/返回栈，不冒称真实 HomeScreen PopScope 已验）**
 - 执行会话: 本线程（受管执行者，免费 devin/swe-2 档）
 - 主控 threadId: `01a13916-2d49-7073-9078-6fd144498681`
 - 工作目录: `C:\Projects\Jiii`（主树）
@@ -47,7 +47,7 @@
 4. `stale in-flight snapshot cannot overwrite a newer read`：旧代次迟到回包被 `_generation` 丢弃。
 5. `background suppresses reads; resume re-reads current generation`：`paused` 20s 内零调用，`resumed` 恢复读取。
 6. `switching to conversation tab stops snapshot polling`：对话 tab 无 snapshot 轮询。
-7. `legacy route still maps Map tab argument to legacy HomeScreen`：`legacyHomePath`+`{tab:1}` 路由参数解析正确，返回不触发产品退出。
+7. `legacy route still maps Map tab argument to legacy HomeScreen`：路由参数解析正确（`{tab:1}` → LEGACY-TAB-1 替身）；返回栈 pop 回 AssistantHomeScreen 正常，但**该测试用替身 Scaffold 验证路由参数与返回栈，不验证真实 HomeScreen 的 PopScope/SystemNavigator 行为**（F4 补真实 PopScope 反例）。
 
 ## 未完成 / 如实未验证
 
@@ -62,3 +62,5 @@
 - 无设备、权限、AI 配置、用户数据或临时服务变更；无恢复需求。
 - 仅允许路径文件 + ignored artifacts；`docs/MOMENTUM-INTEGRATION-ANALYSIS.md` 保持 untracked 未动。
 - 无推送、历史改写、删树或额外执行者派发。
+
+

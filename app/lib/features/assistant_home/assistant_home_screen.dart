@@ -163,8 +163,9 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
       throw StateError('usage_superseded');
     }
     final fresh = ref.read(todaysAppsUsageProvider);
-    if (fresh.hasError || fresh.isLoading || fresh.value == null)
+    if (fresh.hasError || fresh.isLoading || fresh.value == null) {
       throw StateError('usage_unavailable');
+    }
     return Map<String, UsageModel>.unmodifiable(fresh.value!);
   }
 
@@ -199,8 +200,9 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
   Widget build(BuildContext context) {
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !Navigator.of(context).canPop())
+        if (!didPop && !Navigator.of(context).canPop()) {
           unawaited(SystemNavigator.pop());
+        }
       },
       child: ScaffoldShell(
         key: ValueKey(_initialTab),
@@ -308,8 +310,9 @@ class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
   void _report() {
     final active = _active;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && active == _selected)
+      if (mounted && active == _selected) {
         widget.onActivityChanged(widget.index, active);
+      }
     });
   }
 

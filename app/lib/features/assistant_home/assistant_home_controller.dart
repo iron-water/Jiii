@@ -190,8 +190,9 @@ class AssistantHomeController extends ChangeNotifier {
       if (!_current(generation) || !_needsUsage) return;
       // The legacy reader swallows errors into {}. Empty therefore cannot prove zero usage.
       if (data.isEmpty) throw const FormatException('empty_or_unavailable');
-      if (!sameDay(started, DateTime.now()))
+      if (!sameDay(started, DateTime.now())) {
         throw const FormatException('day_changed');
+      }
       var seconds = 0;
       for (final value in data.values) {
         if (value.screenTime < 0) throw const FormatException('usage');
@@ -225,7 +226,9 @@ class AssistantHomeController extends ChangeNotifier {
     if (!_needsSnapshot ||
         !const {0, 2}.contains(_tab) ||
         snapshot?.enabled != true ||
-        snapshot?.serviceRunning != true) return;
+        snapshot?.serviceRunning != true) {
+      return;
+    }
     // Only the selected Today/Alerts tab needs live supervision updates; usage is not polled here.
     _poll = Timer(const Duration(seconds: 15), () {
       if (_needsSnapshot) unawaited(refreshSnapshot());
