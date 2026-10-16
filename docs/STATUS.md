@@ -1,5 +1,7 @@
 # 开发状态
 
+已read_thread核用户最新原话“前端不用他管，立即停”：主控已停原型/视觉/导航扩展，原型9147服务仅自有PID31704已关闭；docs/prototypes现有文件不删除/不续写，交副Agent01a144bf-607d-77e3-afba-af93a265bf02。S3只任务书未派出，UI范围已撤回，无运行中的前端执行者。现有Shizuku标准Material功能页与最小路由/按钮保持现状，改版由该线程单线处理；已主动回传具体提交/路径。S1原生及S2沙箱研究不受影响，后续只推进Android/协议/API与免费原生验证，不擅改前端。S2已回传271c840，待核许可措辞后收取，不把“GPL2文本”直接断为GPL2-only。
+
 用户通过副Agent新需求已主控read_thread核原始userMessage：直接接Shizuku、不另做可行性实验；维持Mindful骨架，改版先HTML讨论；OpenMinis沙箱权限先研究。已冻结SHIZUKU-CONTRACT与S1/S2，S1在shizuku-native独立树/gpt-6.1-sol high实现官方API13.1.5+UserService/AIDL；S2免费devin研究固定OpenMinis源码/许可，不复制GPL3实现。主控已提交c2d4e1a/e466d46接Gradle/provider/channel与可选权限页/监督入口，原生依赖尚未集成编译，不能称已完成。HTML原型docs/prototypes/terminal-agent.html已生成并通过本地9147静态服务供讨论，模拟状态不接手机/AI；实际UI不重排。真机新信息已确认用户授权上下文，但本轮未操作用户手机/真实权限或规则，不推送、不新增多份release。
 
 按用户本次明确授权已创建并推送私有GitHub仓库iron-water/Jiii（origin/main），不创建GitHub Release。根adbkey/adbkey.pub明确忽略且原文件保留；源码、许可/法律来源和开发记录已提交，工具/参考/原始产物不上传Git。本地旧20个开发APK与4校验文件已按哈希清单删除，共4093259875字节，保留A85A26最新候选及SHA256.txt，清单见RETIRED-ARTIFACTS-2026-10-16.json。既有工作树/验收证据/设备数据未清理；后续仍不自动推送，只有用户这次发布操作获授权。

@@ -1,5 +1,7 @@
 # S3 Shizuku Flutter 接入验证
 
+状态：未派出，因用户最新“前端不用管理线程管，立即停”撤回本任务的UI/导航测试与前端范围。已有前端文件交副Agent线程01a144bf-607d-77e3-afba-af93a265bf02接管。下面原任务书仅保留历史，不得按它启动前端工作；后端能力协议/原生验证另立任务。
+
 难度medium，显式免费devin/swe-2/high。原生S1在独立树实现，本任务不等Android交付，仅验证主控新Flutter模块与导航功能入口，不能把Flutter替身当Shizuku真机验收。起点main e466d46及随后仅文档。
 
 主控产品路径`app/lib/features/shizuku/**`，默认channel jiii.shizuku.v1；严格schema见SHIZUKU-CONTRACT。允许仅新增`app/test/features/shizuku/**`与自己`docs/tasks/S3-SHIZUKU-FLUTTER-VERIFY-handoff.md`/ignored artifacts/S3-SHIZUKU-FLUTTER-VERIFY；禁止改产品/现有测试/Gradle/依赖/锁文件。失败立即保留首份原始日志、报告具体反例，不擅修/削弱断言。
