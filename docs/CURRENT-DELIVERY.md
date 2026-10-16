@@ -1,5 +1,15 @@
 # 当前可安装增量
 
+## 最新通知文字回复开发候选
+
+安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-notification-replies-debug.apk`，215183771字节，SHA256 `A85A26A3AFFF2DFFE5E520743BFFF97629F1B3266D5BCB5206B68DDDB0FB079B`。构建输入08c9ff7，产品接线4a1c749；后续仅文档提交。主控独立核hash、Manifest中两个交互Receiver均非导出/无filter/默认进程、classes13.dex实际ReplyReceiver/Actions/Store/Bridge及classes11.dex中的`jiii.notificationReplies.v1`。
+
+新增：提醒通知“回复说明”，本地收件页显示原文/收到时间/待查看状态，最多50条且不静默丢弃未读；标记已查看不等于完成任务。监督页顶部收件入口可打开列表；机主选择“用作策略草案”只预填原文，仍须自行生成、预览和确认，不自动调用AI、上传回复或更改规则。通知附加回复失败不阻断原提醒。
+
+免费验证：V27主树Flutter全量148/148和四范围定向分析无问题；V26独立原生、V28接线后主树原生均17套件144/144，失败/错误/跳过全0。V28主树原生构建2分22秒、APK offline构建1分31秒通过，主控核原始日志/XML与交接卡，执行者已停写。
+
+本包尚未安装。真实RemoteInput/系统ClipData兼容、锁屏认证、回执保留动作、进程/磁盘和目标手机/OEM仍未验证。前次SystemUI ANR截图不作本包运行证明。真实AI端点仍待机主在应用配置；这不是完整成品验收。旧候选保留。
+
 ## 最新通知交互开发候选
 
 安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-notification-actions-debug.apk`。大小215183771字节，SHA256：`3C07167D4F8CC22DB1B7A49621D005DC3E40EDBB43A837DF0E89389CDEBC912D`。构建源码HEAD ea8aec7（N9与主控Manifest接线cc6e8d6、N11反馈持久化修复2175e97）。主控已核具体字节/包名`com.mindful.android.jiii.debug`、标签“Jiii 监督助手（开发版）”及classes13.dex中的ReminderActionReceiver/N9NotificationPolicy/pendingFeedbackWrites，不能只凭文件名或大小判断新旧包。

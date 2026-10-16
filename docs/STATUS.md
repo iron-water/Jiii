@@ -1,5 +1,7 @@
 # 开发状态
 
+N10/U10本轮候选交付完成：V28停写idle、实际e6b6f4c、交接卡/主动回传一致；主控核主树17XML=144/0/0/0、构建成功及新APK A85A26A3AFFF2DFFE5E520743BFFF97629F1B3266D5BCB5206B68DDDB0FB079B/215183771B，实际新类classes13/channel classes11、两个Receiver非导出无filter默认进程。Flutter148与定向分析已核。新包notification-replies-debug，旧包保留；未安装/真实通知系统/锁屏/OEM/真实AI端点仍未验，总体定时推进不关闭。V27旧密封路由故障已独立blocked卡对账，新免费会话成功验证，无重复测试；V26误建根marker已归属并精确清理，根adbkey未动。下一步单独安排安全设备验收及用户端点配置，不能以替身通过冒充完整成品。
+
 U10最终a468a04/clean、卡/回传/停写已核，主控复核Unicode/不可变解析及异步失败后核对，导入7db0200/c3734a8/240f768/acdb1ee；共享channel/receiver/通知附加/导航/监督入口已提交4a1c749。V26原生独立树与V27主树Flutter全test/定向分析正并行，均显式devin/swe-2/high。新回复尚无运行通过或APK结论；不把29+28测试源码当执行计数。没有新增设备操作。
 
 N10已核实际HEAD1d0dfa0/clean/idle、交接卡及主动回传/停写齐全，复核严格JSON四位ASCII hex、Unicode集合、200条交互缓存与独立prefs后导入507ad93/4ab4eb0/a73b7b7。29项仅测试源码，尚未执行；已向原免费验证会话01a143d6-c539-76f1-a1c6-281de1a7b0ef显式devin/swe-2/high派V26-NATIVE，在已停写原生树编译并回归，不设备/不APK。U10仍实现中，正在修读取恢复后旧错误残留、失败标记后重读核对，未提前收取。共享五文件接线未提交，旧3C07167包仍为最新候选。
