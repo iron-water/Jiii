@@ -1,6 +1,6 @@
 # R32-RETAINED-INBOX-DEVICE 交接
 
-- status=completed（保留数据收件页三项均实测通过；无 ANR/弹窗/断连）
+- status=completed（保留数据收件页三项实测通过；UI验收窗口未见ANR/弹窗/断连，启动阶段存在其他系统进程ANR，见下文）
 - worktree=`C:/Projects/Jiii`（主树；仅设备验收+本卡，未改源码）
 - 执行时基线 HEAD=`1514789597c1ae70a98f16c28ae1cfd4f82a47fd`（派单起点写 596a1ff，主树已推进；本卡提交后真实 finalHEAD 在主动回传给出）
 - 主控 threadId=`01a13916-2d49-7073-9078-6fd144498681`
@@ -18,7 +18,7 @@
 
 - ADB 上线后**立即**启动专属 `adb -s emulator-5588 logcat -b all -v threadtime`，宿主采集进程 PID=27428（`logcat-pid.txt`），原始文件 `logcat-full.txt`（68255 行）。设备时 UTC，host mtime UTC-7。
 - 时间线（设备 UTC）：
-  - 10:27:26 模拟器启动（emulator PID=41112，qemu 48168），`prelaunch` 记录
+  - 启动前记录10:26:20 UTC；qemu进程StartTime为03:26:27 America/Tijuana（10:26:27 UTC）。10:27:26为日志采集启动后读取的设备时间，不是模拟器启动时刻；emulator PID=41112，qemu=48168。
   - **10:28:04 `sys.boot_completed=1`**
   - **10:28:17–10:28:44 开机风暴期 ANR**（`am_anr`/`ANR in`）：com.google.android.inputmethod.latin、providers.media.module、googlequicksearchbox:interactor、messaging:rcs、gms.persistent——全部 `ProcessRecord failed to complete startup`/`Broadcast SIM_STATE_CHANGED`，**无 com.android.systemui、无 com.mindful**。
   - **10:29:22 `am_start …MainActivity`**（Jiii 首次拉起，`am_proc_start` uid 10216）。

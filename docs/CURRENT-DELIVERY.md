@@ -12,6 +12,8 @@ R29已在新隔离Android36 AVD首次安装本包，设备base.apk完整hash一�
 
 R29执行偏差另记：启动新空AVD时错误使用了任务禁止的-wipe-data，且未及时主动报告ANR，主控发现后打回修正卡。旧AVD未启动，收尾实际enabled=false/serviceRunning=false、自有模拟器已关闭并保留新AVD测试数据。R31日志诊断只确认早期多进程ANR与后续弹窗，根因未知；不同PID打印AconfigPackage命名空间不证明SystemUI重启。详见R29/R31交接卡，不将功能证据与执行合规混为一谈。
 
+R32后续已补齐此前UI缺项：同一已安装候选保留数据冷启动，经现有“监督与提醒”入口打开收件，R29原文/待查看可见，点击已查看后UI与实际prefs均为true；“用作策略草案”在实际草案页预填R29，端点/模型/密钥为空，未点生成/确认。主控已亲看三张截图并核会话实际prefs/hash输出、停写卡afa83ab与设备退出结果。未重装/wipe/新增权限，监督全程off，测试数据保留。该次UI窗口没有弹窗，启动阶段仍有其他系统ANR；不代表R31根因已解，锁屏/OEM/真实AI仍未验。
+
 ## 最新通知交互开发候选
 
 安装包：`C:/Projects/Jiii/artifacts/releases/Jiii-notification-actions-debug.apk`。大小215183771字节，SHA256：`3C07167D4F8CC22DB1B7A49621D005DC3E40EDBB43A837DF0E89389CDEBC912D`。构建源码HEAD ea8aec7（N9与主控Manifest接线cc6e8d6、N11反馈持久化修复2175e97）。主控已核具体字节/包名`com.mindful.android.jiii.debug`、标签“Jiii 监督助手（开发版）”及classes13.dex中的ReminderActionReceiver/N9NotificationPolicy/pendingFeedbackWrites，不能只凭文件名或大小判断新旧包。
