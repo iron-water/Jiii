@@ -36,7 +36,7 @@ N10需在`N9NotificationTransactions.serialized`中校验N9 `permitsCurrentPubli
 
 回调：`FutureOr<void> Function(String text)? onUseAsGoal`；`FutureOr<void> Function()? onOpenSupervision`。机主点击“用作策略草案”只传该条原文，主控以AiPolicyScreen(initialGoal:text)预填、默认允许包空/本地统计off/不传密钥，仍需显式生成、预览、确认；无回调则禁用且说明尚未接线。打开监督页是通用列表，不谎称已定位原规则。此包不通过文本自动识别complete/snooze/allow，不调用SupervisionApi写操作。
 
-中文列表区分待查看/已查看，显示本机收到时间、说明原文及来源规则ID（不将其当当前规则名称），隐私说明“仅本机；未调整规则、未发送AI”。“标记已查看”必须待原生成功返回才改变，失败保留原列表与错误；不可仅optimistic移除。加载/写入/回调期间防重复；首次、手动刷新、前台恢复有代次和mounted保护，旧读不能覆盖新写、离页无迟到setState。不设轮询/网络/推送/全局provider。只渲染文本，不将回复视为指令或HTML。Dart严格校验snapshot schema/类型/上限/UUID/唯一ID/时间，失败不能显示空成功。
+中文列表区分待查看/已查看，显示本机收到时间、说明原文及通用来源“来自监督提醒”，不要把ruleId/UUID直接摆在主界面或假装当前规则名；关联ID仍保留在模型中供内部定位。隐私说明“仅本机；未调整规则、未发送AI”。“标记已查看”必须待原生成功返回才改变，失败保留原列表与错误；不可仅optimistic移除。加载/写入/回调期间防重复；首次、手动刷新、前台恢复有代次和mounted保护，旧读不能覆盖新写、离页无迟到setState。不设轮询/网络/推送/全局provider。只渲染文本，不将回复视为指令或HTML。Dart严格校验snapshot schema/类型/上限/UUID/唯一ID/时间，失败不能显示空成功。
 
 ## 所有权及验收
 
