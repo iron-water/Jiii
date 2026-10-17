@@ -55,6 +55,10 @@ class AssistantHomeController extends ChangeNotifier {
   /// Without this the queued read is dropped, because the drain condition
   /// below only recognises poll-owning tabs.
   bool _queuedForce = false;
+  /// Same idea for usage: the conversation tab's forced read must survive an
+  /// in-flight dashboard read, which would otherwise drop it because the
+  /// replay condition only knows poll-owning tabs.
+  bool _usageQueuedForce = false;
 
   bool get _live => !_disposed && _visible && _canRead();
   bool get _needsSnapshot => _live && _tab != 1;
@@ -80,6 +84,7 @@ class AssistantHomeController extends ChangeNotifier {
     _queuedUsage = false;
     _usageQueued = false;
     _queuedForce = false;
+    _usageQueuedForce = false;
     snapshotStale = true;
     usageStale = true;
     snapshotLoading = false;
@@ -191,7 +196,10 @@ class AssistantHomeController extends ChangeNotifier {
   Future<void> refreshUsage({bool force = false}) {
     if (!force && !_needsUsage) return Future<void>.value();
     if (_usagePending != null) {
-      if (_usageGeneration != _generation) _usageQueued = true;
+      if (_usageGeneration != _generation) {
+        _usageQueued = true;
+        _usageQueuedForce = _usageQueuedForce || force;
+      }
       return _usagePending!;
     }
     final generation = _generation;
@@ -236,8 +244,12 @@ class AssistantHomeController extends ChangeNotifier {
       }
       _usagePending = null;
       if (!_disposed && _usageQueued) {
+        final forced = _usageQueuedForce;
         _usageQueued = false;
-        if (_needsUsage) scheduleMicrotask(() => unawaited(refreshUsage()));
+        _usageQueuedForce = false;
+        if (_needsUsage || forced) {
+          scheduleMicrotask(() => unawaited(refreshUsage(force: forced)));
+        }
       }
     }
   }

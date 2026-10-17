@@ -100,7 +100,11 @@ class _AssistantAppPickerScreenState extends State<AssistantAppPickerScreen> {
   void _addManual() {
     final value = _manual.text.trim();
     if (value.isEmpty) return;
-    final valid = RegExp(r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$');
+    // Must match the native validator exactly
+    // (`SupervisionRules.packageNamePattern`), otherwise a name that passes
+    // here is rejected on whole-batch save at draft confirmation time.
+    final valid =
+        RegExp(r'^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$');
     if (!valid.hasMatch(value)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('包名格式不正确，例如 com.example.app')),
