@@ -106,8 +106,10 @@ class _AssistantDndHelpScreenState extends ConsumerState<AssistantDndHelpScreen>
                 ),
                 10.vBox,
                 const StyledText(
-                  '这个权限用来让提醒在勿扰模式下仍然可以到达。'
-                  '不开也能用，只是到点提醒可能被系统静音。',
+                  '这个权限让 Jiii 能读取和修改系统勿扰状态，'
+                  '专注与就寝流程用它来切换勿扰。\n\n'
+                  '它不会让监督提醒自动穿透勿扰：提醒频道没有开启「绕过勿扰」，'
+                  '所以勿扰生效期间，到点提醒仍可能被系统静音。',
                   height: 1.6,
                 ),
               ],
@@ -120,6 +122,13 @@ class _AssistantDndHelpScreenState extends ConsumerState<AssistantDndHelpScreen>
                 '写入会被拒绝或返回空。这不是权限配置错误。',
             leadingIcon: Icons.info_outline,
             position: ItemPosition.fit,
+          ),
+          DefaultListTile(
+            titleText: '它不改变提醒的勿扰行为',
+            subtitleText: '授予后提醒仍遵守当前勿扰策略；要让某类提醒穿透，'
+                '需要系统通知设置里对该频道单独允许，或关闭勿扰。',
+            leadingIcon: Icons.notifications_off_outlined,
+            position: ItemPosition.mid,
           ),
           const ContentSectionHeader(title: '手动开启路径'),
           RoundedContainer(

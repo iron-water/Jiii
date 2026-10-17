@@ -153,7 +153,9 @@ class _AssistantPermissionsScreenState
                 ),
                 _Perm(
                   title: '勿扰访问',
-                  subtitle: '让提醒在勿扰模式下仍可到达',
+                  // 只描述真实能力：该权限用于切换系统勿扰状态，
+                  // 提醒频道未开启 bypassDnd，所以不会自动穿透。
+                  subtitle: '供专注与就寝切换系统勿扰；不会让提醒自动穿透',
                   granted: perms?.haveDndPermission,
                   ask: () =>
                       ref.read(permissionProvider.notifier).askDndPermission(),

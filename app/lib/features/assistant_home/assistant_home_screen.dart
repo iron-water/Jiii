@@ -130,7 +130,11 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
 
   /// Reuse the existing usage provider; do not create an alternate native usage API.
   Future<Map<String, UsageModel>> _readUsage() async {
-    if (!_canRead || _selected != 0) throw StateError('hidden');
+    // Tab gating lives in the controller (`_needsUsage`), which already keeps
+    // the dashboard-only polling honest. Blocking on `_selected != 0` here would
+    // also kill the conversation tab's explicit forced read, leaving
+    // "今天用了多久" unanswerable.
+    if (!_canRead) throw StateError('hidden');
     final value = ref.read(todaysAppsUsageProvider);
     final notifier = ref.read(todaysAppsUsageProvider.notifier);
     if (value.isLoading) {
