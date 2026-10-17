@@ -9,6 +9,12 @@ import 'package:mindful/ui/common/styled_text.dart';
 import 'assistant_chat_controller.dart';
 import 'assistant_home_controller.dart' show AssistantUsageSample;
 
+/// Local facts attached to a chat request.
+typedef AssistantFacts = ({
+  SupervisionSnapshot? snapshot,
+  AssistantUsageSample? usage,
+});
+
 /// Multi-turn conversation surface.
 ///
 /// Rendered inside the assistant home tab as a sliver-less column so the
@@ -24,6 +30,7 @@ class AssistantChatView extends StatefulWidget {
     this.transport,
     this.snapshot,
     this.usage,
+    this.onRefreshFacts,
     this.onOpenConfig,
     this.onOpenInbox,
     this.onOpenDraft,
@@ -37,6 +44,11 @@ class AssistantChatView extends StatefulWidget {
   /// Today's screen-time sample, when the home controller has a current one.
   /// Passing it lets the built-in prompts answer with real numbers.
   final AssistantUsageSample? usage;
+  /// Pulls fresh local facts immediately before a send.
+  ///
+  /// The conversation tab reads once on entry and owns no poll, so without
+  /// this a long-lived chat would keep answering with the entry-time snapshot.
+  final Future<AssistantFacts> Function()? onRefreshFacts;
 
   /// Opens the endpoint setup flow. Awaited so the view can reload the saved
   /// endpoint/model when the user comes back; without that the first visit
@@ -108,12 +120,20 @@ class _AssistantChatViewState extends State<AssistantChatView> {
   }
 
   Future<void> _send() async {
+    var snapshot = widget.snapshot;
+    var usage = widget.usage;
+    final refresh = widget.onRefreshFacts;
+    if (refresh != null) {
+      final facts = await refresh();
+      snapshot = facts.snapshot;
+      usage = facts.usage;
+    }
     final text = _input.text;
     final result = await _chat.send(
       text: text,
       apiKey: _apiKey.text,
-      snapshot: widget.snapshot,
-      usage: widget.usage,
+      snapshot: snapshot,
+      usage: usage,
     );
     if (!mounted) return;
     if (result.ok) {

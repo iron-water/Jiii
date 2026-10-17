@@ -168,6 +168,15 @@ extension _AssistantHomeTabs on _AssistantHomeScreenState {
         AssistantChatView(
           snapshot: _model.snapshotStale ? null : _model.snapshot,
           usage: _model.usageIsCurrent ? _model.usage : null,
+          // 对话页不轮询，因此发送前主动刷新一次事实与使用量。
+          onRefreshFacts: () async {
+            await _model.refreshSnapshot(force: true);
+            await _model.refreshUsage(force: true);
+            return (
+              snapshot: _model.snapshotStale ? null : _model.snapshot,
+              usage: _model.usageIsCurrent ? _model.usage : null,
+            );
+          },
           // Must be awaited so the chat view can re-read the saved endpoint
           // when the user returns from setup.
           onOpenConfig:

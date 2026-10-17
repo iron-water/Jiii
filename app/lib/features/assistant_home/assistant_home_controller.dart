@@ -186,29 +186,31 @@ class AssistantHomeController extends ChangeNotifier {
     }
   }
 
-  Future<void> refreshUsage() {
-    if (!_needsUsage) return Future<void>.value();
+  /// [force] lets the conversation tab pull a fresh usage sample before a
+  /// chat request even though that tab deliberately owns no polling loop.
+  Future<void> refreshUsage({bool force = false}) {
+    if (!force && !_needsUsage) return Future<void>.value();
     if (_usagePending != null) {
       if (_usageGeneration != _generation) _usageQueued = true;
       return _usagePending!;
     }
     final generation = _generation;
     _usageGeneration = generation;
-    final future = Future<void>.microtask(() => _loadUsage(generation));
+    final future = Future<void>.microtask(() => _loadUsage(generation, force));
     _usagePending = future;
     return future;
   }
 
-  Future<void> _loadUsage(int generation) async {
+  Future<void> _loadUsage(int generation, [bool force = false]) async {
     final started = DateTime.now();
     try {
-      if (!_current(generation) || !_needsUsage) return;
+      if (!_current(generation) || (!force && !_needsUsage)) return;
       usageLoading = true;
       usageStale = true;
       usageError = null;
       _notify();
       final data = await _readUsage().timeout(const Duration(seconds: 10));
-      if (!_current(generation) || !_needsUsage) return;
+      if (!_current(generation) || (!force && !_needsUsage)) return;
       // The legacy reader swallows errors into {}. Empty therefore cannot prove zero usage.
       if (data.isEmpty) throw const FormatException('empty_or_unavailable');
       if (!sameDay(started, DateTime.now())) {
