@@ -79,14 +79,24 @@ class AssistantHomeController extends ChangeNotifier {
     snapshotLoading = false;
     usageLoading = false;
     _notify();
-    if (_needsSnapshot) unawaited(refresh());
+    if (_needsSnapshot) {
+      unawaited(refresh());
+    } else if (_tab == 1 && _visible) {
+      // The conversation tab needs current facts for chat requests but must not
+      // own a polling loop. Read once on entry, so a chat started here still
+      // carries the real supervision status and rules instead of `null`.
+      unawaited(refreshSnapshot(force: true));
+    }
     _armMidnight();
   }
 
   Future<void> refresh() => refreshSnapshot(includeUsage: _tab == 0);
 
-  Future<void> refreshSnapshot({bool includeUsage = false}) {
-    if (!_needsSnapshot) return Future<void>.value();
+  /// [force] bypasses the "this tab owns a poll" guard so one-shot reads can
+  /// run on tabs that deliberately do not poll (the conversation tab).
+  Future<void> refreshSnapshot(
+      {bool includeUsage = false, bool force = false}) {
+    if (!force && !_needsSnapshot) return Future<void>.value();
     if (_snapshotPending != null) {
       if (_snapshotGeneration != _generation) {
         _snapshotQueued = true;
@@ -105,7 +115,9 @@ class AssistantHomeController extends ChangeNotifier {
 
   Future<void> _loadSnapshot(int generation, bool includeUsage) async {
     try {
-      if (!_current(generation) || !_needsSnapshot) return;
+      // `activate()` bumps generation on every tab/lifecycle change, so this
+      // check alone prevents a stale read from publishing into another tab.
+      if (!_current(generation)) return;
       snapshotLoading = true;
       _notify();
       final fresh =

@@ -235,6 +235,21 @@ void main() {
     expect(api.calls, readsAtChat);
   });
 
+  testWidgets('conversation tab reads supervision facts once on entry',
+      (tester) async {
+    // 回归：Codex 审核 P2 —— 对话页拿不到快照时，聊天请求会缺失监督事实。
+    bigView(tester);
+    final api = FakeSupervisionApi()
+      ..snapshot = _snapshot(enabled: true, serviceRunning: true);
+    await tester.pumpWidget(_app(api: api, overrides: _overrides()));
+    await _settle(tester);
+    final beforeChat = api.calls;
+    await tester.tap(find.text('对话'));
+    await _settle(tester);
+    expect(api.calls, greaterThan(beforeChat),
+        reason: '进入对话 tab 必须读取一次快照，否则聊天没有监督事实');
+  });
+
   testWidgets('legacy route still maps Map tab argument to legacy HomeScreen',
       (tester) async {
     bigView(tester);

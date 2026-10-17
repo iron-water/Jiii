@@ -47,6 +47,18 @@ class _AssistantPermissionsScreenState
     if (state == AppLifecycleState.resumed) _refresh();
   }
 
+  /// Opens the Shizuku capability page and re-reads permissions on return.
+  ///
+  /// Granting inside that route never backgrounds the app, so
+  /// [didChangeAppLifecycleState] does not fire; without this the list would
+  /// keep showing the pre-grant state until a manual refresh.
+  Future<void> _openShizuku() async {
+    if (!mounted) return;
+    await Navigator.of(context).pushNamed<void>(AppRoutes.shizukuPath);
+    if (!mounted) return;
+    await _refresh();
+  }
+
   Future<void> _refresh() async {
     if (!mounted) return;
     setState(() => _loading = true);
@@ -209,8 +221,10 @@ class _AssistantPermissionsScreenState
               leadingIcon: Icons.security_outlined,
               trailing: const Icon(Icons.chevron_right),
               position: ItemPosition.fit,
-              onPressed: () =>
-                  Navigator.of(context).pushNamed(AppRoutes.shizukuPath),
+              // Await the route: granting inside Shizuku does not leave the
+              // foreground, so lifecycle resume never fires and the list would
+              // keep showing pre-grant values.
+              onPressed: () => _openShizuku(),
             ),
             10.vBox,
             StyledText(

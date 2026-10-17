@@ -151,6 +151,13 @@ class _SupervisionRuleDetailScreenState
           existing: existing,
           loadSnapshot: widget.loadSnapshot,
           saveRules: widget.saveRules,
+          onFailure: (message) {
+            if (!mounted) return;
+            setState(() => _error = message);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(message)),
+            );
+          },
           onSaved: () async {
             final after = await widget.loadSnapshot();
             if (!mounted) return;
@@ -432,6 +439,7 @@ class _EditorHost extends StatelessWidget {
     required this.loadSnapshot,
     required this.saveRules,
     required this.onSaved,
+    required this.onFailure,
   });
 
   final SupervisionRule existing;
@@ -439,6 +447,9 @@ class _EditorHost extends StatelessWidget {
   final Future<SupervisionSnapshot> Function(List<SupervisionRule> rules)
       saveRules;
   final Future<void> Function() onSaved;
+
+  /// Receives a user-facing message when the save path fails.
+  final void Function(String message) onFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -467,7 +478,11 @@ class _EditorHost extends StatelessWidget {
             Navigator.of(context).pop(true);
           }
           return true;
-        } catch (_) {
+        } catch (e) {
+          // A blank `false` leaves the dialog open with no explanation and
+          // hides the case where the write succeeded but the follow-up read
+          // failed. Surface it and keep the editor open for a retry.
+          onFailure('保存失败：$e');
           return false;
         }
       },
