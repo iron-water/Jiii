@@ -166,7 +166,9 @@ void main() {
     expect(find.byTooltip('设置'), findsOneWidget);
     expect(find.text('Shizuku'), findsOneWidget);
     expect(find.text('更新日志'), findsOneWidget);
-    expect(find.text('执行沙箱与完整会话'), findsOneWidget);
+    // 多轮会话已接入，这里只应剩下真正缺失的能力。
+    expect(find.text('后台主动 AI 与 Momentum'), findsOneWidget);
+    expect(find.text('权限总览'), findsOneWidget);
   });
 
   testWidgets('usage read failure shows unknown — never a fabricated zero',

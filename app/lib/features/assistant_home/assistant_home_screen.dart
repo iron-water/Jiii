@@ -21,6 +21,7 @@ import 'package:mindful/ui/controllers/tab_controller_provider.dart';
 import 'package:mindful/ui/transitions/default_effects.dart';
 
 import 'assistant_home_controller.dart';
+import 'assistant_chat_view.dart';
 
 part 'assistant_home_tabs.dart';
 part 'assistant_home_widgets.dart';

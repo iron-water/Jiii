@@ -162,26 +162,25 @@ extension _AssistantHomeTabs on _AssistantHomeScreenState {
     ];
   }
 
+  /// Multi-turn chat plus the three flows that turn a conversation into a
+  /// confirmed change. Chat itself never writes rules or uploads replies.
   List<Widget> _conversation(BuildContext context) => [
-        const _HomeMessage(
-            '从一件想做的事开始', '把目标写成可确认的安排，或回顾最近的本地记录。只有你明确点击生成或复盘时才会请求 AI。'),
-        const ContentSectionHeader(title: '现在可以做'),
+        AssistantChatView(
+          snapshot: _model.snapshotStale ? null : _model.snapshot,
+          onOpenConfig: _navigating
+              ? null
+              : () => unawaited(_open(AppRoutes.aiPolicyPath)),
+        ),
+        const ContentSectionHeader(title: '把对话变成确定的事'),
         _destination('写一份策略草案', '用自然语言说明目标，预览后再确认规则',
             Icons.auto_awesome_outlined, AppRoutes.aiPolicyPath,
-            position: ItemPosition.top, primary: true),
+            position: ItemPosition.top),
         _destination('回顾近期安排', '选择允许的应用与摘要，生成复盘和下一步建议', Icons.insights_outlined,
             AppRoutes.aiReviewPath,
-            position: ItemPosition.bottom),
-        const ContentSectionHeader(title: '从本地回复继续'),
+            position: ItemPosition.mid),
         _destination('通知文字回复', '查看本机收件，选择一条回复预填策略目标',
             Icons.mark_chat_unread_outlined, AppRoutes.notificationRepliesPath,
-            position: ItemPosition.fit),
-        const ContentSectionHeader(title: '关于 AI'),
-        _destination('端点与模型配置', '在策略草案页填写兼容端点；密钥由你在页面输入',
-            Icons.settings_ethernet, AppRoutes.aiPolicyPath,
-            position: ItemPosition.fit),
-        const _HomeMessage('完整会话尚未接入',
-            '目前可用的是策略草案和近期复盘。普通多轮会话、后台主动对话与执行沙箱尚未接入，Momentum 接入方式待确定。'),
+            position: ItemPosition.bottom),
       ];
 
   List<Widget> _alerts(BuildContext context) {
@@ -193,9 +192,15 @@ extension _AssistantHomeTabs on _AssistantHomeScreenState {
       _destination('规则与反馈管理', '查看任务，完成、延期、临时放行或恢复',
           Icons.notifications_active_outlined, AppRoutes.supervisionPath,
           position: ItemPosition.mid),
+      _destination('通知历史', '查看规则实际发出的提醒；不代表已处理', Icons.notifications_none,
+          AppRoutes.notificationHistoryPath,
+          position: ItemPosition.mid),
       _destination('通知收纳与计划', '通知收纳、批次计划和应用通知记录', Icons.inbox_outlined,
           AppRoutes.legacyHomePath,
           arguments: {'tab': 2}, position: ItemPosition.bottom),
+      _destination('选择应用', '手填或用列表挑选包名；未选中的包不会进入 AI 请求', Icons.apps_outlined,
+          AppRoutes.appPickerPath,
+          position: ItemPosition.fit),
       _HomeReadStatus(_model),
       const ContentSectionHeader(title: '最近的监督提醒'),
       if (snapshot == null)
@@ -234,6 +239,12 @@ extension _AssistantHomeTabs on _AssistantHomeScreenState {
               '使用情况：${_permissionLabel(snapshot?.usageAccess)}\n'
               '服务：${snapshot == null ? '待确认' : snapshot.serviceRunning ? '运行中' : '未运行'}'),
       const ContentSectionHeader(title: '权限与后台'),
+      _destination('权限总览', '逐项查看使用情况、通知、闹钟、勿扰等真实授权状态',
+          Icons.verified_user_outlined, AppRoutes.permissionsPath,
+          position: ItemPosition.top),
+      _destination('勿扰访问', '部分机型无法自动授予，需手动在系统设置里开启',
+          Icons.do_not_disturb_on_outlined, AppRoutes.dndHelpPath,
+          position: ItemPosition.mid),
       _destination('Shizuku', '查看真实后端、授权及四项权限；每次授予均需明确操作',
           Icons.admin_panel_settings_outlined, AppRoutes.shizukuPath,
           position: ItemPosition.top),
@@ -279,9 +290,13 @@ extension _AssistantHomeTabs on _AssistantHomeScreenState {
           arguments: {'tab': 2}),
       _destination('更新日志', '查看版本变更记录', Icons.history, AppRoutes.changeLogsPath,
           position: ItemPosition.bottom),
+      const ContentSectionHeader(title: '执行沙箱'),
+      _destination('执行沙箱', '尚未启用；只说明启用后的约束，不提供运行入口', Icons.terminal_outlined,
+          AppRoutes.sandboxPath,
+          position: ItemPosition.fit),
       const ContentSectionHeader(title: '尚未接入'),
-      const _HomeMessage(
-          '执行沙箱与完整会话', '沙箱执行、后台主动 AI、多轮会话与 Momentum 尚未接入。当前可通过对话页使用策略草案和近期复盘。'),
+      const _HomeMessage('后台主动 AI 与 Momentum',
+          '多轮对话、权限总览、规则详情已在本地可用；沙箱执行、后台主动发起对话与 Momentum 接入仍未实现。'),
     ];
   }
 }

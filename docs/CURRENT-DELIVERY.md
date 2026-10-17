@@ -1,5 +1,32 @@
 # 当前可安装增量
 
+## 前端 Flutter 实现（2026-10-17，未提交、未安装）
+
+HTML 48 页已全部有对应 Flutter 实现：20 页复用既有页面，7 页本轮与上轮新写，其余为既有功能页。
+
+**新增（`app/lib/`）**
+
+| 文件 | 页面 |
+|---|---|
+| `features/assistant_home/assistant_chat_controller.dart` | 多轮对话状态：显式发送、可取消、代次保护、失败保留消息、密钥仅内存 |
+| `features/assistant_home/assistant_chat_view.dart` | 对话 UI：四类气泡、空状态建议、未配置引导 |
+| `features/assistant_home/assistant_permissions_screen.dart` | 权限总览：逐项真实状态，resume 后重读 |
+| `features/assistant_home/assistant_app_picker_screen.dart` | 选择应用：搜索、手填包名、返回选中列表 |
+| `features/assistant_home/assistant_sandbox_screen.dart` | 执行沙箱：未启用，只说明约束，无执行入口 |
+| `features/assistant_home/assistant_notification_history_screen.dart` | 通知历史：已发送提醒 |
+| `features/assistant_home/assistant_dnd_help_screen.dart` | 勿扰访问：说明为何无法自动授予 + 手动路径 |
+| `features/supervision/supervision_rule_editor.dart` | 规则编辑器（从监督页抽出） |
+| `features/supervision/supervision_rule_detail_screen.dart` | 规则详情：状态、记录、版本 |
+
+新路由：`/permissions`、`/ruleDetail`、`/appPicker`、`/sandbox`、`/notificationHistory`、`/dndHelp`
+
+**刻意不重复实现**：应用详情、AI 草案与预览、AI 复盘、通知回复详情、设置 6 子页、Shizuku 单项授予 —— 现有实现已完整，复制会绕开既有 CAS/版本/停用默认等约束。
+
+**验证**：`flutter analyze` 零问题；`assistant_home + supervision` 48/48；`assembleDebug` 42s 成功；APK `app/build/app/outputs/apk/debug/app-debug.apk` 215183771 字节，SHA256 `606FFA165FE35E4F9C32EC56051BC7815917B9D3FB3DB933CDAA3622BE1ED313`；kernel 内 7 个新类实测入包。
+
+**实施中修复的真实缺陷**：`saveRules` 为整批替换，规则详情页初版编辑会删除其他全部规则；已改为先读最新快照再合并写回，并加回归测试。
+
+**未验证**：真机未安装（用户要求）、真实应用列表、真实通知事件、vivo 勿扰跳转、小屏与大字号布局。
 ## 当前Flutter产品候选（F5，尚未设备验收）
 
 安装包：`C:/Projects/Jiii/artifacts/current-candidate/Jiii-current-debug.apk`，215183771字节，SHA256 `41F876CB91D7B5104D70CD6544433A1F229D62A256008E2267E923068277DA9C`。构建源码00016a7，F5卡37f2a3c；主控核真实文件hash及Flutter/assets/package任务实际执行成功。包名com.mindful.android.jiii.debug，v120/1.2.0，min24/target36。
