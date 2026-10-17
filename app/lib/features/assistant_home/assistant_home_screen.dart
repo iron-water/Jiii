@@ -278,9 +278,18 @@ class _AssistantTabBody extends ConsumerStatefulWidget {
   ConsumerState<_AssistantTabBody> createState() => _AssistantTabBodyState();
 }
 
-class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
+class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody>
+    with AutomaticKeepAliveClientMixin {
   TabController? _tabs;
   bool _active = false;
+
+  /// Keep every tab mounted. `TabBarView` otherwise disposes distant tabs, and
+  /// the conversation tab owns its transcript, API key and unsent input —
+  /// losing them on a tab switch would break the advertised multi-turn chat.
+  /// Polling is unaffected: `_active` is reported to the controller on every
+  /// tab change, so a kept-alive but hidden tab still stops reading.
+  @override
+  bool get wantKeepAlive => true;
 
   bool get _selected =>
       _tabs?.index == widget.index &&
@@ -330,6 +339,7 @@ class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final children = widget.buildChildren(context);
     final animate = _active && !MediaQuery.of(context).disableAnimations;
     final scroll = CustomScrollView(
