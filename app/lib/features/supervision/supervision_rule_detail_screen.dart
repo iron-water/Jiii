@@ -459,6 +459,13 @@ class _EditorHost extends StatelessWidget {
           }
           await saveRules(rules);
           await onSaved();
+          // The editor itself does not dismiss: the original supervision
+          // screen popped the dialog from its own onSave. Close it here too,
+          // otherwise a successful save leaves the modal open and the detail
+          // screen stuck in its busy state.
+          if (context.mounted) {
+            Navigator.of(context).pop(true);
+          }
           return true;
         } catch (_) {
           return false;

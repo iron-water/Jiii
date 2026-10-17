@@ -167,9 +167,10 @@ extension _AssistantHomeTabs on _AssistantHomeScreenState {
   List<Widget> _conversation(BuildContext context) => [
         AssistantChatView(
           snapshot: _model.snapshotStale ? null : _model.snapshot,
-          onOpenConfig: _navigating
-              ? null
-              : () => unawaited(_open(AppRoutes.aiPolicyPath)),
+          // Must be awaited so the chat view can re-read the saved endpoint
+          // when the user returns from setup.
+          onOpenConfig:
+              _navigating ? null : () => _open(AppRoutes.aiPolicyPath),
         ),
         const ContentSectionHeader(title: '把对话变成确定的事'),
         _destination('写一份策略草案', '用自然语言说明目标，预览后再确认规则',
@@ -198,8 +199,9 @@ extension _AssistantHomeTabs on _AssistantHomeScreenState {
       _destination('通知收纳与计划', '通知收纳、批次计划和应用通知记录', Icons.inbox_outlined,
           AppRoutes.legacyHomePath,
           arguments: {'tab': 2}, position: ItemPosition.bottom),
-      _destination('选择应用', '手填或用列表挑选包名；未选中的包不会进入 AI 请求', Icons.apps_outlined,
-          AppRoutes.appPickerPath,
+      // 选中结果直接进入策略草案，而不是被丢弃：先选允许的应用，再写目标。
+      _destination('选择允许的应用', '挑好包名后进入策略草案；未选中的包不会进入 AI 请求',
+          Icons.apps_outlined, AppRoutes.appPickerPath,
           position: ItemPosition.fit),
       _HomeReadStatus(_model),
       const ContentSectionHeader(title: '最近的监督提醒'),

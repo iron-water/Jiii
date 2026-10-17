@@ -20,10 +20,18 @@ class AssistantAppPickerScreen extends StatefulWidget {
     super.key,
     this.initialPackages = const <String>{},
     this.loader,
+    this.onDone,
   });
 
   final Set<String> initialPackages;
   final Future<List<AppInfo>> Function()? loader;
+
+  /// Receives the chosen package names when the user confirms.
+  ///
+  /// When provided, the caller decides what to do with the selection (for
+  /// example, push it into the policy draft). Otherwise the names are returned
+  /// through `Navigator.pop`.
+  final Future<void> Function(List<String> packages)? onDone;
 
   @override
   State<AssistantAppPickerScreen> createState() =>
@@ -78,6 +86,17 @@ class _AssistantAppPickerScreenState extends State<AssistantAppPickerScreen> {
     });
   }
 
+  Future<void> _finish() async {
+    final packages = _selected.toList(growable: false);
+    final done = widget.onDone;
+    if (done != null) {
+      await done(packages);
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop(packages);
+  }
+
   void _addManual() {
     final value = _manual.text.trim();
     if (value.isEmpty) return;
@@ -113,8 +132,7 @@ class _AssistantAppPickerScreenState extends State<AssistantAppPickerScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: TextButton(
-              onPressed: () =>
-                  Navigator.of(context).pop(_selected.toList(growable: false)),
+              onPressed: _finish,
               child: const Text('完成'),
             ),
           ),

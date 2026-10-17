@@ -187,6 +187,37 @@ void main() {
       expect(content.contains('rules'), isTrue);
       expect(content.contains('serviceRunning'), isTrue);
     });
+
+    test('第二轮请求带上上一轮的用户与助手消息', () async {
+      // 回归：Codex 审核 P1 —— 每轮只发当前一句会让"改成 30 分钟"失去上下文。
+      final transport = _FakeTransport(reply: '好的，已改为 30 分钟');
+      final controller = _controller(transport);
+      await controller.loadConfig();
+      await controller.send(text: '定一个 10 分钟的提醒', apiKey: 'k');
+      await controller.send(text: '改成 30 分钟', apiKey: 'k');
+
+      final messages = transport.lastBody!['messages'] as List;
+      final roles = messages.map((m) => (m as Map)['role']).toList();
+      expect(roles.where((r) => r == 'user').length, 2,
+          reason: '历史 user 消息必须重放');
+      expect(roles.contains('assistant'), isTrue,
+          reason: '历史 assistant 消息必须重放');
+      expect((messages.first as Map)['role'], 'system');
+      expect((messages.last as Map)['content'], '改成 30 分钟');
+    });
+
+    test('历史 replay 有上限，不会无限增长', () async {
+      final transport = _FakeTransport();
+      final controller = _controller(transport);
+      await controller.loadConfig();
+      for (var i = 0; i < AssistantChatController.maxContextTurns + 10; i++) {
+        await controller.send(text: 'm$i', apiKey: 'k');
+      }
+      final messages = transport.lastBody!['messages'] as List;
+      final historyTurns = messages.length - 3; // 2 条 system + 1 条当前 user
+      expect(historyTurns,
+          lessThanOrEqualTo(AssistantChatController.maxContextTurns));
+    });
   });
 
   group('AssistantChatView', () {
@@ -201,7 +232,7 @@ void main() {
           body: SingleChildScrollView(
             child: AssistantChatView(
               controller: controller,
-              onOpenConfig: () {},
+              onOpenConfig: () async {},
             ),
           ),
         ),

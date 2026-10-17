@@ -118,7 +118,20 @@ class AppRoutes {
     aiPolicyPath: (context) => const AiPolicyScreen(),
     supervisionPath: (context) => const SupervisionScreen(),
     permissionsPath: (context) => const AssistantPermissionsScreen(),
-    appPickerPath: (context) => const AssistantAppPickerScreen(),
+    // Selection must lead somewhere: hand the chosen packages to the policy
+    // draft, otherwise the picker is inert.
+    appPickerPath: (context) => AssistantAppPickerScreen(
+          onDone: (packages) async {
+            if (!context.mounted) return;
+            await Navigator.of(context).pushReplacement<void, void>(
+              MaterialPageRoute<void>(
+                builder: (_) => AiPolicyScreen(
+                  initialAllowedPackages: Set<String>.unmodifiable(packages),
+                ),
+              ),
+            );
+          },
+        ),
     sandboxPath: (context) => const AssistantSandboxScreen(),
     notificationHistoryPath: (context) =>
         const AssistantNotificationHistoryScreen(),

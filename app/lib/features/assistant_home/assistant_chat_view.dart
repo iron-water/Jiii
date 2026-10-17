@@ -31,7 +31,11 @@ class AssistantChatView extends StatefulWidget {
   final AiPolicyConfigStore? configStore;
   final AiPolicyTransport? transport;
   final SupervisionSnapshot? snapshot;
-  final VoidCallback? onOpenConfig;
+
+  /// Opens the endpoint setup flow. Awaited so the view can reload the saved
+  /// endpoint/model when the user comes back; without that the first visit
+  /// would keep rejecting every send until the whole home widget was rebuilt.
+  final Future<void> Function()? onOpenConfig;
   final VoidCallback? onOpenInbox;
   final VoidCallback? onOpenDraft;
 
@@ -82,6 +86,19 @@ class _AssistantChatViewState extends State<AssistantChatView> {
   void _onChanged() {
     if (!mounted) return;
     setState(() {});
+  }
+
+  /// Opens endpoint setup, then re-reads the saved endpoint/model.
+  ///
+  /// The chat view stays mounted while the setup route is pushed, so without
+  /// this reload an initially-unconfigured user would keep seeing "尚未配置"
+  /// after saving and returning.
+  Future<void> _openConfig() async {
+    final open = widget.onOpenConfig;
+    if (open == null) return;
+    await open();
+    if (!mounted) return;
+    await _chat.loadConfig();
   }
 
   Future<void> _send() async {
@@ -171,7 +188,7 @@ class _AssistantChatViewState extends State<AssistantChatView> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
-                  onPressed: widget.onOpenConfig,
+                  onPressed: _openConfig,
                   icon: const Icon(Icons.tune, size: 18),
                   label: const Text('去配置端点'),
                 ),

@@ -45,6 +45,13 @@ class AssistantChatController extends ChangeNotifier {
   static const maxInputChars = 4000;
   static const maxSystemContextRules = 20;
 
+  /// How many prior turns (user + assistant) to replay to the model.
+  ///
+  /// Multi-turn only works if earlier turns are actually sent. The bound keeps
+  /// the request small enough for long conversations while preserving enough
+  /// context for follow-ups like "改成 30 分钟".
+  static const maxContextTurns = 20;
+
   final AiPolicyTransport _transport;
   final AiPolicyConfigSupplier _config;
 
@@ -228,12 +235,42 @@ class AssistantChatController extends ChangeNotifier {
           'role': 'system',
           'content': '结构化事实：${_jsonLike(facts)}',
         },
+        ..._historyForRequest(),
         {
           'role': 'user',
           'content': userText,
         },
       ],
     };
+  }
+
+  /// Prior user/assistant turns, newest last, bounded by [maxContextTurns].
+  ///
+  /// System and step rows are transport/UI artefacts and are never replayed:
+  /// system rows would duplicate the fixed instructions, and step rows describe
+  /// tool receipts that the model did not actually produce this turn.
+  List<Map<String, String>> _historyForRequest() {
+    final turns = <Map<String, String>>[];
+    // The current user message has already been appended to _messages before
+    // the request is built, so skip the final entry.
+    final history = _messages.length > 1
+        ? _messages.sublist(0, _messages.length - 1)
+        : const <AssistantChatMessage>[];
+    for (final message in history) {
+      final role = switch (message.role) {
+        AssistantChatRole.user => 'user',
+        AssistantChatRole.assistant => 'assistant',
+        _ => null,
+      };
+      if (role == null) continue;
+      final text = message.text.trim();
+      if (text.isEmpty) continue;
+      turns.add({'role': role, 'content': text});
+    }
+    if (turns.length > maxContextTurns) {
+      return turns.sublist(turns.length - maxContextTurns);
+    }
+    return turns;
   }
 
   /// Stable, key-sorted JSON so tests can assert on exact request shape
