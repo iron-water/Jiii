@@ -5,6 +5,8 @@ import 'package:mindful/features/ai_policy/ai_policy_models.dart';
 import 'package:mindful/features/ai_policy/ai_policy_transport.dart';
 import 'package:mindful/features/supervision/supervision_api.dart';
 
+import 'assistant_home_controller.dart' show AssistantUsageSample;
+
 /// Who said a message. [step] marks a tool/execution receipt rendered as code.
 enum AssistantChatRole { user, assistant, system, step }
 
@@ -134,6 +136,7 @@ class AssistantChatController extends ChangeNotifier {
     required String text,
     required String apiKey,
     SupervisionSnapshot? snapshot,
+    AssistantUsageSample? usage,
   }) async {
     if (_disposed) return const AssistantChatSendResult(error: '页面已关闭');
     final trimmed = text.trim();
@@ -165,7 +168,7 @@ class AssistantChatController extends ChangeNotifier {
       final reply = await _transport.generate(
         config: _loaded,
         apiKey: apiKey,
-        body: _requestBody(trimmed, snapshot),
+        body: _requestBody(trimmed, snapshot, usage),
         cancellation: cancellation,
       );
       if (_disposed || generation != _generation || cancellation.cancelled) {
@@ -203,8 +206,8 @@ class AssistantChatController extends ChangeNotifier {
     }
   }
 
-  Map<String, Object> _requestBody(
-      String userText, SupervisionSnapshot? snapshot) {
+  Map<String, Object> _requestBody(String userText,
+      SupervisionSnapshot? snapshot, AssistantUsageSample? usage) {
     final now = DateTime.now();
     final tz = now.timeZoneOffset.inMinutes;
     final facts = <String, Object>{
@@ -221,6 +224,14 @@ class AssistantChatController extends ChangeNotifier {
       facts['supervisionEnabled'] = snapshot.enabled;
       facts['serviceRunning'] = snapshot.serviceRunning;
       facts['rules'] = rules.toList(growable: false);
+      // Bounded, countable facts so the built-in prompts ("今天用了多久"、
+      // "最近的提醒有什么") can be answered from data instead of guessed.
+      facts['recentReminderCount'] = snapshot.events.length;
+      facts['observationCount'] = snapshot.observations.length;
+    }
+    if (usage != null) {
+      facts['screenTimeSeconds'] = usage.seconds;
+      facts['screenTimeAppCount'] = usage.appCount;
     }
     return <String, Object>{
       'model': _loaded.model.trim(),

@@ -213,7 +213,8 @@ class _AssistantAppPickerScreenState extends State<AssistantAppPickerScreen> {
                   ),
                   10.vBox,
                   StyledText(
-                    '只会把这里选中的应用放进请求范围；未选中的包不会出现在任何 AI 请求里。',
+                    '选中的应用决定建议可以落在哪些包上。'
+                    '已有规则会作为基线整体发送（用于版本校验），其中可能包含其他包名。',
                     isSubtitle: true,
                     height: 1.5,
                   ),

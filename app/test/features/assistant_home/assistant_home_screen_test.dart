@@ -250,6 +250,27 @@ void main() {
         reason: '进入对话 tab 必须读取一次快照，否则聊天没有监督事实');
   });
 
+  testWidgets('a forced read queued behind an in-flight read still runs',
+      (tester) async {
+    // 回归：Codex 审核 P2 —— 强制刷新撞上在途读取时，排队条件只认 poll 标签页，
+    // 导致旧结果被 generation 丢弃、新读取也不启动，聊天永远拿到 null。
+    bigView(tester);
+    final gate = Completer<void>();
+    final api = FakeSupervisionApi()
+      ..snapshot = _snapshot(enabled: true, serviceRunning: true)
+      ..gate = gate;
+    await tester.pumpWidget(_app(api: api, overrides: _overrides()));
+    // 不 settle：首个读取被 gate 挂住。
+    await tester.pump();
+    await tester.tap(find.text('对话'), warnIfMissed: false);
+    await tester.pump();
+    // 释放首个读取，让排队的强制刷新得以执行。
+    gate.complete();
+    await _settle(tester);
+    // 排队读取必须真的跑过：调用数应比"仅首个读取"多。
+    expect(api.calls, greaterThan(1));
+  });
+
   testWidgets('legacy route still maps Map tab argument to legacy HomeScreen',
       (tester) async {
     bigView(tester);

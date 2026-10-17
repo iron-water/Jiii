@@ -136,9 +136,13 @@ class AppRoutes {
     notificationHistoryPath: (context) =>
         const AssistantNotificationHistoryScreen(),
     dndHelpPath: (context) => AssistantDndHelpScreen(),
-    ruleDetailPath: (context) => SupervisionRuleDetailScreen.routeFromArgument(
-          context.resolveParam<Object?>("rule"),
-        ),
+    // Read the raw argument: `resolveParam` stringifies values and only parses
+    // primitives, so an object would always arrive as null.
+    ruleDetailPath: (context) {
+      final arguments = ModalRoute.of(context)?.settings.arguments;
+      final rule = arguments is Map ? arguments['rule'] : arguments;
+      return SupervisionRuleDetailScreen.routeFromArgument(rule);
+    },
 
     /// Root
     rootSplashPath: (context) => const SplashScreen(),

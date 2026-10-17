@@ -167,6 +167,7 @@ extension _AssistantHomeTabs on _AssistantHomeScreenState {
   List<Widget> _conversation(BuildContext context) => [
         AssistantChatView(
           snapshot: _model.snapshotStale ? null : _model.snapshot,
+          usage: _model.usageIsCurrent ? _model.usage : null,
           // Must be awaited so the chat view can re-read the saved endpoint
           // when the user returns from setup.
           onOpenConfig:

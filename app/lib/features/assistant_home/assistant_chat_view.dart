@@ -7,6 +7,7 @@ import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 
 import 'assistant_chat_controller.dart';
+import 'assistant_home_controller.dart' show AssistantUsageSample;
 
 /// Multi-turn conversation surface.
 ///
@@ -22,6 +23,7 @@ class AssistantChatView extends StatefulWidget {
     this.configStore,
     this.transport,
     this.snapshot,
+    this.usage,
     this.onOpenConfig,
     this.onOpenInbox,
     this.onOpenDraft,
@@ -31,6 +33,10 @@ class AssistantChatView extends StatefulWidget {
   final AiPolicyConfigStore? configStore;
   final AiPolicyTransport? transport;
   final SupervisionSnapshot? snapshot;
+
+  /// Today's screen-time sample, when the home controller has a current one.
+  /// Passing it lets the built-in prompts answer with real numbers.
+  final AssistantUsageSample? usage;
 
   /// Opens the endpoint setup flow. Awaited so the view can reload the saved
   /// endpoint/model when the user comes back; without that the first visit
@@ -107,6 +113,7 @@ class _AssistantChatViewState extends State<AssistantChatView> {
       text: text,
       apiKey: _apiKey.text,
       snapshot: widget.snapshot,
+      usage: widget.usage,
     );
     if (!mounted) return;
     if (result.ok) {

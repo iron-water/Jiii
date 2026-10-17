@@ -51,6 +51,11 @@ class AssistantHomeController extends ChangeNotifier {
   bool _queuedUsage = false;
   bool _usageQueued = false;
 
+  /// Whether the queued snapshot read was a forced one (conversation tab).
+  /// Without this the queued read is dropped, because the drain condition
+  /// below only recognises poll-owning tabs.
+  bool _queuedForce = false;
+
   bool get _live => !_disposed && _visible && _canRead();
   bool get _needsSnapshot => _live && _tab != 1;
   bool get _needsUsage =>
@@ -74,6 +79,7 @@ class AssistantHomeController extends ChangeNotifier {
     _snapshotQueued = false;
     _queuedUsage = false;
     _usageQueued = false;
+    _queuedForce = false;
     snapshotStale = true;
     usageStale = true;
     snapshotLoading = false;
@@ -101,6 +107,7 @@ class AssistantHomeController extends ChangeNotifier {
       if (_snapshotGeneration != _generation) {
         _snapshotQueued = true;
         _queuedUsage = _queuedUsage || includeUsage;
+        _queuedForce = _queuedForce || force;
       }
       return _snapshotPending!;
     }
@@ -165,11 +172,13 @@ class AssistantHomeController extends ChangeNotifier {
       if (!_disposed) {
         final queued = _snapshotQueued;
         final withUsage = _queuedUsage;
+        final forced = _queuedForce;
         _snapshotQueued = false;
         _queuedUsage = false;
-        if (queued && _needsSnapshot) {
-          scheduleMicrotask(
-              () => unawaited(refreshSnapshot(includeUsage: withUsage)));
+        _queuedForce = false;
+        if (queued && (_needsSnapshot || forced)) {
+          scheduleMicrotask(() => unawaited(
+              refreshSnapshot(includeUsage: withUsage, force: forced)));
         } else {
           _armPoll();
         }
