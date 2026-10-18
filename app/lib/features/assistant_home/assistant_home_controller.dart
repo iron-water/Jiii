@@ -51,6 +51,15 @@ class AssistantHomeController extends ChangeNotifier {
   bool _queuedUsage = false;
   bool _usageQueued = false;
 
+  /// Whether the queued snapshot read was a forced one (conversation tab).
+  /// Without this the queued read is dropped, because the drain condition
+  /// below only recognises poll-owning tabs.
+  bool _queuedForce = false;
+  /// Same idea for usage: the conversation tab's forced read must survive an
+  /// in-flight dashboard read, which would otherwise drop it because the
+  /// replay condition only knows poll-owning tabs.
+  bool _usageQueuedForce = false;
+
   bool get _live => !_disposed && _visible && _canRead();
   bool get _needsSnapshot => _live && _tab != 1;
   bool get _needsUsage =>
@@ -74,23 +83,36 @@ class AssistantHomeController extends ChangeNotifier {
     _snapshotQueued = false;
     _queuedUsage = false;
     _usageQueued = false;
+    _queuedForce = false;
+    _usageQueuedForce = false;
     snapshotStale = true;
     usageStale = true;
     snapshotLoading = false;
     usageLoading = false;
     _notify();
-    if (_needsSnapshot) unawaited(refresh());
+    if (_needsSnapshot) {
+      unawaited(refresh());
+    } else if (_tab == 1 && _visible) {
+      // The conversation tab needs current facts for chat requests but must not
+      // own a polling loop. Read once on entry, so a chat started here still
+      // carries the real supervision status and rules instead of `null`.
+      unawaited(refreshSnapshot(force: true));
+    }
     _armMidnight();
   }
 
   Future<void> refresh() => refreshSnapshot(includeUsage: _tab == 0);
 
-  Future<void> refreshSnapshot({bool includeUsage = false}) {
-    if (!_needsSnapshot) return Future<void>.value();
+  /// [force] bypasses the "this tab owns a poll" guard so one-shot reads can
+  /// run on tabs that deliberately do not poll (the conversation tab).
+  Future<void> refreshSnapshot(
+      {bool includeUsage = false, bool force = false}) {
+    if (!force && !_needsSnapshot) return Future<void>.value();
     if (_snapshotPending != null) {
       if (_snapshotGeneration != _generation) {
         _snapshotQueued = true;
         _queuedUsage = _queuedUsage || includeUsage;
+        _queuedForce = _queuedForce || force;
       }
       return _snapshotPending!;
     }
@@ -105,7 +127,9 @@ class AssistantHomeController extends ChangeNotifier {
 
   Future<void> _loadSnapshot(int generation, bool includeUsage) async {
     try {
-      if (!_current(generation) || !_needsSnapshot) return;
+      // `activate()` bumps generation on every tab/lifecycle change, so this
+      // check alone prevents a stale read from publishing into another tab.
+      if (!_current(generation)) return;
       snapshotLoading = true;
       _notify();
       final fresh =
@@ -153,11 +177,13 @@ class AssistantHomeController extends ChangeNotifier {
       if (!_disposed) {
         final queued = _snapshotQueued;
         final withUsage = _queuedUsage;
+        final forced = _queuedForce;
         _snapshotQueued = false;
         _queuedUsage = false;
-        if (queued && _needsSnapshot) {
-          scheduleMicrotask(
-              () => unawaited(refreshSnapshot(includeUsage: withUsage)));
+        _queuedForce = false;
+        if (queued && (_needsSnapshot || forced)) {
+          scheduleMicrotask(() => unawaited(
+              refreshSnapshot(includeUsage: withUsage, force: forced)));
         } else {
           _armPoll();
         }
@@ -165,29 +191,34 @@ class AssistantHomeController extends ChangeNotifier {
     }
   }
 
-  Future<void> refreshUsage() {
-    if (!_needsUsage) return Future<void>.value();
+  /// [force] lets the conversation tab pull a fresh usage sample before a
+  /// chat request even though that tab deliberately owns no polling loop.
+  Future<void> refreshUsage({bool force = false}) {
+    if (!force && !_needsUsage) return Future<void>.value();
     if (_usagePending != null) {
-      if (_usageGeneration != _generation) _usageQueued = true;
+      if (_usageGeneration != _generation) {
+        _usageQueued = true;
+        _usageQueuedForce = _usageQueuedForce || force;
+      }
       return _usagePending!;
     }
     final generation = _generation;
     _usageGeneration = generation;
-    final future = Future<void>.microtask(() => _loadUsage(generation));
+    final future = Future<void>.microtask(() => _loadUsage(generation, force));
     _usagePending = future;
     return future;
   }
 
-  Future<void> _loadUsage(int generation) async {
+  Future<void> _loadUsage(int generation, [bool force = false]) async {
     final started = DateTime.now();
     try {
-      if (!_current(generation) || !_needsUsage) return;
+      if (!_current(generation) || (!force && !_needsUsage)) return;
       usageLoading = true;
       usageStale = true;
       usageError = null;
       _notify();
       final data = await _readUsage().timeout(const Duration(seconds: 10));
-      if (!_current(generation) || !_needsUsage) return;
+      if (!_current(generation) || (!force && !_needsUsage)) return;
       // The legacy reader swallows errors into {}. Empty therefore cannot prove zero usage.
       if (data.isEmpty) throw const FormatException('empty_or_unavailable');
       if (!sameDay(started, DateTime.now())) {
@@ -213,8 +244,12 @@ class AssistantHomeController extends ChangeNotifier {
       }
       _usagePending = null;
       if (!_disposed && _usageQueued) {
+        final forced = _usageQueuedForce;
         _usageQueued = false;
-        if (_needsUsage) scheduleMicrotask(() => unawaited(refreshUsage()));
+        _usageQueuedForce = false;
+        if (_needsUsage || forced) {
+          scheduleMicrotask(() => unawaited(refreshUsage(force: forced)));
+        }
       }
     }
   }

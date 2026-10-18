@@ -21,6 +21,7 @@ import 'package:mindful/ui/controllers/tab_controller_provider.dart';
 import 'package:mindful/ui/transitions/default_effects.dart';
 
 import 'assistant_home_controller.dart';
+import 'assistant_chat_view.dart';
 
 part 'assistant_home_tabs.dart';
 part 'assistant_home_widgets.dart';
@@ -129,7 +130,11 @@ class _AssistantHomeScreenState extends ConsumerState<AssistantHomeScreen>
 
   /// Reuse the existing usage provider; do not create an alternate native usage API.
   Future<Map<String, UsageModel>> _readUsage() async {
-    if (!_canRead || _selected != 0) throw StateError('hidden');
+    // Tab gating lives in the controller (`_needsUsage`), which already keeps
+    // the dashboard-only polling honest. Blocking on `_selected != 0` here would
+    // also kill the conversation tab's explicit forced read, leaving
+    // "今天用了多久" unanswerable.
+    if (!_canRead) throw StateError('hidden');
     final value = ref.read(todaysAppsUsageProvider);
     final notifier = ref.read(todaysAppsUsageProvider.notifier);
     if (value.isLoading) {
@@ -277,9 +282,18 @@ class _AssistantTabBody extends ConsumerStatefulWidget {
   ConsumerState<_AssistantTabBody> createState() => _AssistantTabBodyState();
 }
 
-class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
+class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody>
+    with AutomaticKeepAliveClientMixin {
   TabController? _tabs;
   bool _active = false;
+
+  /// Keep every tab mounted. `TabBarView` otherwise disposes distant tabs, and
+  /// the conversation tab owns its transcript, API key and unsent input —
+  /// losing them on a tab switch would break the advertised multi-turn chat.
+  /// Polling is unaffected: `_active` is reported to the controller on every
+  /// tab change, so a kept-alive but hidden tab still stops reading.
+  @override
+  bool get wantKeepAlive => true;
 
   bool get _selected =>
       _tabs?.index == widget.index &&
@@ -329,6 +343,7 @@ class _AssistantTabBodyState extends ConsumerState<_AssistantTabBody> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final children = widget.buildChildren(context);
     final animate = _active && !MediaQuery.of(context).disableAnimations;
     final scroll = CustomScrollView(

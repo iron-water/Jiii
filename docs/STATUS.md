@@ -1,3 +1,19 @@
+2026-10-17 用户侧前端 P1/P2 收尾（未提交、未装手机）：按用户「把P1P2通通做完之后再问」完成。
+- 新增 4 页：`assistant_app_picker_screen.dart`（选择应用，支持搜索/手填/返回选中列表）、`assistant_sandbox_screen.dart`（沙箱未启用，只说明约束、无执行入口）、`assistant_notification_history_screen.dart`（已发送提醒历史）、`assistant_dnd_help_screen.dart`（勿扰无法自动授予，手册路径 + resume 重读）。
+- 新路由 `/appPicker` `/sandbox` `/notificationHistory` `/dndHelp`；提醒 tab 加通知历史与应用选择入口；能力 tab 加勿扰入口与沙箱入口。
+- 刻意不重复实现 7 类页面：应用详情（复用 appDashboard）、AI 草案/预览（草案页已内置预览+确认）、AI 复盘、通知回复详情、设置 6 子页（已在 tab_general）、Shizuku 单项授予（页内完成）。HTML 是结构参考，不是必须一比一复刻。
+- 验证：analyze 零问题（3 个改动目录）；assistant_home+supervision 48/48；assembleDebug 42s 成功；APK SHA256 606FFA16…D313；kernel 内 7 个新类实测入包。
+- 未验证：真机未安装、选择器真实应用列表、通知历史真实事件、勿扰在 vivo 上的跳转。
+- 格式化只作用于本轮新增文件，未误改 supervision_api/legacy_home 等既有文件。
+2026-10-17 用户侧前端实现（未提交、未装手机）：按用户「直接做得了 + 继续做 + 更新docs」完成第二批 Flutter 前端。
+- 对话页真多轮：`assistant_chat_controller.dart` 显式发送/可取消/代次保护/失败保留用户消息/密钥仅内存不落盘；`assistant_chat_view.dart` 四类气泡，复用 RoundedContainer/StyledText。
+- 权限总览 `assistant_permissions_screen.dart`：逐项真实状态，resume 后重读，不做「全部已授权」假汇总；勿扰标注为无法经 ADB/Shizuku 授予。
+- 规则编辑器从监督页抽出为 `supervision_rule_editor.dart`；新增 `supervision_rule_detail_screen.dart`（状态/记录/版本）。
+- 新路由 `/permissions`、`/ruleDetail`；对话 tab 换真对话；能力 tab 加权限总览；监督页规则菜单加「查看详情」。
+- 修复实施中发现的真实缺陷：`saveRules` 整批替换，详情页初版编辑会删光其他规则；改为先读最新快照再合并写回，并加防回归测试。
+- 验证：flutter analyze 零错误（全项目 7 条既有 warning/info）；supervision+assistant_home 48/48（新增 20 项）；assembleDebug 34s 成功；APK SHA256 8247AE7D…4A51，5 个新类实测入包。
+- 未验证：真机未安装（用户明确不装）、对话网络与键盘、真实授权流程、真实规则数据渲染、小屏与大字号。48 页仍有约 20 页未实现。
+- 文档：CURRENT-DELIVERY 顶部已更新；FRONTEND-HTML-TO-FLUTTER-MAP 新增 §10 实施进度。
 # 开发状态
 
 F5已收取37f2a3c卡/回传/停写/idle，主控核APK真实SHA256=41F876…DA9C及构建日志Flutter/assets/package实际执行成功。当前单份产品候选artifacts/current-candidate/Jiii-current-debug.apk，CURRENT-DELIVERY已更新，包含真实四tab/F2/Shizuku只读命令；未安装或视觉验收，旧S5/releases未覆盖。构建首次参数拆分失败与后续成功分别保留，不改成全程无失败；整体48页/设备/AI/release仍未完成。

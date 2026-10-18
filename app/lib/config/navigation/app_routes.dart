@@ -20,6 +20,12 @@ import 'package:mindful/ui/permissions/usage_access_permission_tile.dart';
 import 'package:mindful/ui/permissions/display_overlay_permission_tile.dart';
 import 'package:mindful/ui/permissions/alarm_permission_tile.dart';
 import 'package:mindful/features/supervision/supervision_screen.dart';
+import 'package:mindful/features/supervision/supervision_rule_detail_screen.dart';
+import 'package:mindful/features/assistant_home/assistant_permissions_screen.dart';
+import 'package:mindful/features/assistant_home/assistant_app_picker_screen.dart';
+import 'package:mindful/features/assistant_home/assistant_dnd_help_screen.dart';
+import 'package:mindful/features/assistant_home/assistant_notification_history_screen.dart';
+import 'package:mindful/features/assistant_home/assistant_sandbox_screen.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/ui/onboarding/onboarding_screen.dart';
@@ -38,6 +44,12 @@ import 'package:mindful/ui/splash_screen.dart';
 
 class AppRoutes {
   static const String shizukuPath = '/shizuku';
+  static const String permissionsPath = '/permissions';
+  static const String ruleDetailPath = '/ruleDetail';
+  static const String appPickerPath = '/appPicker';
+  static const String sandboxPath = '/sandbox';
+  static const String notificationHistoryPath = '/notificationHistory';
+  static const String dndHelpPath = '/dndHelp';
   static const String notificationRepliesPath = '/notificationReplies';
   static const String aiReviewPath = '/aiReview';
   static const String aiPolicyPath = '/aiPolicy';
@@ -48,6 +60,7 @@ class AppRoutes {
   static const String settingsPath = '/settings';
 
   static const String homePath = '/home';
+
   /// Keeps the original dashboard/statistics/notifications/bedtime tab semantics.
   static const String legacyHomePath = '/legacyHome';
   static const String activeSessionPath = '/activeSession';
@@ -104,6 +117,32 @@ class AppRoutes {
         ),
     aiPolicyPath: (context) => const AiPolicyScreen(),
     supervisionPath: (context) => const SupervisionScreen(),
+    permissionsPath: (context) => const AssistantPermissionsScreen(),
+    // Selection must lead somewhere: hand the chosen packages to the policy
+    // draft, otherwise the picker is inert.
+    appPickerPath: (context) => AssistantAppPickerScreen(
+          onDone: (packages) async {
+            if (!context.mounted) return;
+            await Navigator.of(context).pushReplacement<void, void>(
+              MaterialPageRoute<void>(
+                builder: (_) => AiPolicyScreen(
+                  initialAllowedPackages: Set<String>.unmodifiable(packages),
+                ),
+              ),
+            );
+          },
+        ),
+    sandboxPath: (context) => const AssistantSandboxScreen(),
+    notificationHistoryPath: (context) =>
+        const AssistantNotificationHistoryScreen(),
+    dndHelpPath: (context) => AssistantDndHelpScreen(),
+    // Read the raw argument: `resolveParam` stringifies values and only parses
+    // primitives, so an object would always arrive as null.
+    ruleDetailPath: (context) {
+      final arguments = ModalRoute.of(context)?.settings.arguments;
+      final rule = arguments is Map ? arguments['rule'] : arguments;
+      return SupervisionRuleDetailScreen.routeFromArgument(rule);
+    },
 
     /// Root
     rootSplashPath: (context) => const SplashScreen(),
